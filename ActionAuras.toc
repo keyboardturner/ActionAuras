@@ -1,0 +1,8 @@
+## Interface: 120100
+## Title: ActionAuras
+## Notes: ActionAuras Test
+## Author: Keyboardturner
+## Version: 0.0.1
+
+AuraData.lua
+ActionAuras.lua
