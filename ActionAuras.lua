@@ -58,9 +58,10 @@ local function CreateAuraContainer(namePrefix, actionID, auraEntry)
 	local unit = (type(auraEntry) == "table" and auraEntry.unit) or DEFAULT_UNIT;
 	local isSelfBuff = (unit == DEFAULT_UNIT);
 
+	local allowAnySource = (type(auraEntry) == "table" and auraEntry.anySource) or false;
 	local auraFilter = isSelfBuff and AuraUtil.AuraFilters.Helpful or AuraUtil.AuraFilters.Harmful;
 	local candidateFilters = { includeSpellIDs = includeSpellIDs };
-	if not isSelfBuff then
+	if not allowAnySource then
 		candidateFilters.isFromPlayerOrPlayerPet = true;
 	end
 

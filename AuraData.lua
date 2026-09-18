@@ -9,10 +9,14 @@ local spellData = {
 	[257040] = {				-- Spacial Rift Active Use (Void Elf)
 		auras = { 256948, },
 	},
+	[1259705] = {				-- Read Ley Line (Skyborne)
+		auras = { 1270842, 1259691, },
+	},
 
 	--Bloodlusts etc.
 	[390386] = {			-- Fury of the Aspects
 		auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
+		anySource = true,
 	},
 
 
@@ -316,6 +320,26 @@ local spellData = {
 	[360827] = {			-- Blistering Scales
 		auras = { 360827 },
 	},
+
+	-- Druid
+	[8921] = {				-- Moonfire
+		auras = { 8921 },
+		unit = "target",
+	},
+	[1126] = {				-- Mark of the Wild
+		auras = { 1126 },
+	},
+	[467] = {				-- Thorns
+		auras = { 467 },
+	},
+
+	-- Balance
+
+	-- Guardian
+
+	-- Feral
+
+	-- Restoration
 
 };
 
