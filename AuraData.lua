@@ -21,6 +21,10 @@ local spellData = {
 		auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
 		anySource = true,
 	},
+	[80353] = {				-- Time Warp
+		auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
+		anySource = true,
+	},
 
 
 	-- Priest
@@ -241,6 +245,7 @@ local spellData = {
 		unit = "target",
 	},
 
+
 	--Evoker
 	[360806] = {			-- Sleep Walk
 		auras = { 360806 },
@@ -324,6 +329,7 @@ local spellData = {
 		auras = { 360827 },
 	},
 
+
 	-- Druid
 	[8921] = {				-- Moonfire (Rank 1)
 		auras = { 8921, 8924 },
@@ -382,6 +388,7 @@ local spellData = {
 	-- Feral
 
 	-- Restoration
+
 
 	-- Hunter
 	[1978] = {				-- Serpent Sting (Rank 1)
@@ -592,6 +599,7 @@ local spellData = {
 		auras = { 871 },
 	},
 
+
 	-- Paladin
 	[433568] = {				-- Rite of Sanctification
 		auras = { 433550 },
@@ -630,9 +638,6 @@ local spellData = {
 		auras = { 403876 },
 	},
 
-
-
-
 	-- Holy
 	[275773] = {				-- Judgment
 		auras = { 414022 },
@@ -644,7 +649,6 @@ local spellData = {
 	[498] = {					-- Divine Protection
 		auras = { 498 },
 	},
-
 
 	-- Retribution
 	[24275] = {					-- Hammer of Wrath (Judgment)
@@ -673,7 +677,6 @@ local spellData = {
 		auras = { 383346 },
 		unit = "target",
 	},
-
 
 
 	-- Protection
@@ -720,6 +723,195 @@ local spellData = {
 	[1241413] = {				-- Hammer of Wrath (Judgment)
 		auras = { 197277 },
 		unit = "target",
+	},
+
+
+	-- Warlock
+	[104773] = {				-- Unending Resolve
+		auras = { 104773 },
+	},
+	[108416] = {				-- Dark Pact
+		auras = { 108416 },
+	},
+	[111771] = {				-- Demonic Gateway
+		auras = { 113942 },
+	},
+	[385899] = {				-- Soulburn
+		auras = { 387626 },
+	},
+	[334275] = {				-- Curse of Exhaustion
+		auras = { 334275 },
+		unit = "target",
+	},
+	[334275] = {				-- Curse of Exhaustion
+		auras = { 334275 },
+		unit = "target",
+	},
+	[702] = {					-- Curse of Weakness
+		auras = { 702 },
+		unit = "target",
+	},
+	[1714] = {					-- Curse of Weakness
+		auras = { 1714 },
+		unit = "target",
+	},
+	[48018] = {					-- Demonic Circle
+		auras = { 48018 },
+	},
+	[20707] = {					-- Soulstone
+		auras = { 20707 },
+	},
+	[6789] = {					-- Mortal Coil
+		auras = { 6789 },
+		unit = "target",
+	},
+	[5782] = {					-- Fear
+		auras = { 118699 },
+		unit = "target",
+	},
+	[445468] = {				-- Wither
+		auras = { 445474 },
+		unit = "target",
+	},
+	[5484] = {					-- Howl of Terror
+		auras = { 5484 },
+		unit = "target",
+	},
+	[442804] = {				-- Curse of the Satyr
+		auras = { 442804 },
+		unit = "target",
+	},
+
+	-- Affliction
+	[48181] = {					-- Haunt
+		auras = { 48181 },
+		unit = "target",
+	},
+	--[172] = {					-- Corruption
+	--	auras = { 146739 }, -- infinite duration once applied, may need to add in talent modifier
+	--	unit = "target",
+	--},
+	[980] = {					-- Haunt
+		auras = { 980 },
+		unit = "target",
+	},
+	[205180] = {				-- Summon Darkglare
+		auras = { 205180 },
+	},
+	[1259790] = {				-- Unstable Affliction
+		auras = { 1259790 },
+		unit = "target",
+	},
+	[27243] = {					-- Seed of Corruption
+		auras = { 27243 },
+		unit = "target",
+	},
+	[30283] = {					-- Shadowfury
+		auras = { 30283 },
+		unit = "target",
+	},
+	[710] = {					-- Banish
+		auras = { 710 },
+		unit = "target",
+	},
+	[5697] = {					-- Unending Breath
+		auras = { 5697 },
+	},
+
+	-- Demonology
+	[264178] = {				-- Demonbolt
+		auras = { 264173 },
+	},
+	[119914] = {				-- Axe Toss
+		auras = { 89766 },
+		unit = "target",
+	},
+	[1276672] = {				-- Summon Doomguard
+		auras = { 1276672 },
+	},
+	[1276467] = {				-- Grimoire: Fel Ravager
+		auras = { 1288950 },
+	},
+	[388215] = {				-- Devour Magic (Grimoire: Fel Ravager)
+		auras = { 1276610 },
+	},
+
+	-- Destruction
+	[17962] = {					-- Backdraft (Conflagrate)
+		auras = { 117828 },
+	},
+	[17877] = {					-- Shadowburn
+		auras = { 1311913 },
+		unit = "target",
+	},
+	[1122] = {					-- Rain of Chaos
+		auras = { 266087 },
+	},
+
+
+	-- Mage
+	[130] = {					-- Slow Fall
+		auras = { 130 },
+	},
+	[342245] = {				-- Alter Time
+		auras = { 342246 },
+	},
+	[342247] = {				-- Alter Time (On Use)
+		auras = { 342246 },
+	},
+	[55342] = {					-- Mirror Image
+		auras = { 55342 },
+	},
+	[45438] = {					-- Ice Block
+		auras = { 45438 },
+	},
+	[110959] = {				-- Greater Invisibility
+		auras = { 110960 },
+	},
+	[122] = {					-- Frost Nova
+		auras = { 122 },
+		unit = "target",
+	},
+	[118] = {					-- Polymorph
+		auras = { 219393 },
+		unit = "target",
+	},
+	[414658] = {				-- Ice Cold (Ice Block Talent)
+		auras = { 414658 },
+	},
+	[31661] = {					-- Dragon's Breath
+		auras = { 31661 },
+		unit = "target",
+	},
+	
+
+
+	-- Arcane
+	[5143] = {					-- Arcane Missiles
+		auras = { 263725 },
+	},
+	[321507] = {				-- Touch of the Magi
+		auras = { 210824 },
+		unit = "target",
+	},
+	[235450] = {				-- Prismatic Barrier
+		auras = { 235450 },
+	},
+	[365350] = {				-- Arcane Surge
+		auras = { 365362 },
+	},
+
+	-- Fire
+	[235313] = {				-- Blazing Barrier
+		auras = { 235313 },
+	},
+	[190319] = {				-- Combustion
+		auras = { 190319 },
+	},
+
+	-- Frost
+	[11426] = {				-- Ice Barrier
+		auras = { 11426 },
 	},
 
 
