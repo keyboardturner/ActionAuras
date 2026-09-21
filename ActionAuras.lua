@@ -7,6 +7,10 @@ local DEFAULT_UNIT = "player";
 local ICON_SIZE = 45;
 local ICON_TEXTURE_PATH = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_White.png";
 
+local build = select(4, GetBuildInfo());
+local IsForever = build >= 16000 and build < 20000;
+AuraDataAddon.IsForever = IsForever;
+
 
 local function InitializeAuraButton(button)
 	button:SetSize(ICON_SIZE, ICON_SIZE);
@@ -128,7 +132,8 @@ local function AnchorContainer(containerTable, key, button)
 	return false;
 end
 
-local function UpdateContainerAnchor()
+local function UpdateContainerAnchor(eventthing, event)
+	--print("firing event", event); -- spammy debug
 	ResetContainers(activeSpellContainers);
 	ResetContainers(activeItemContainers);
 
@@ -166,11 +171,13 @@ local function UpdateContainerAnchor()
 		end
 	end
 end
-;
+
 local anchorFrame = CreateFrame("Frame");
 anchorFrame:RegisterEvent("PLAYER_ENTERING_WORLD");
 anchorFrame:RegisterEvent("ACTIONBAR_SLOT_CHANGED");
 anchorFrame:RegisterEvent("ACTIONBAR_PAGE_CHANGED");
+--anchorFrame:RegisterEvent("ACTIONBAR_UPDATE_STATE");
+--anchorFrame:RegisterEvent("ACTIONBAR_UPDATE_USABLE"); -- both of these cause a bit higher CPU usage than i'd like atm?
 anchorFrame:RegisterEvent("UPDATE_BONUS_ACTIONBAR");
 anchorFrame:SetScript("OnEvent", UpdateContainerAnchor);
 
@@ -185,3 +192,44 @@ targetRefreshFrame:SetScript("OnEvent", function()
 		container:UpdateAllAuras();
 	end
 end);
+
+--[[
+--
+local antTypes = {
+	Enum.VisualAlertType.MarchingAnts,
+	Enum.VisualAlertType.MarchingAntsCyan,
+	Enum.VisualAlertType.MarchingAntsRed,
+	Enum.VisualAlertType.MarchingAntsGreen,
+	Enum.VisualAlertType.MarchingAntsBlue,
+	Enum.VisualAlertType.Flash,
+	Enum.VisualAlertType.FlashCyan,
+	Enum.VisualAlertType.FlashRed,
+	Enum.VisualAlertType.FlashGreen,
+	Enum.VisualAlertType.FlashBlue,
+};
+
+local container = CreateFrame("Frame", "MarchingAntsGallery", UIParent);
+container:SetSize((100 * #antTypes) + (20 * (#antTypes - 1)), 100);
+container:SetPoint("CENTER");
+
+container:RegisterEvent("PLAYER_LOGIN");
+container:SetScript("OnEvent", function(self, event)
+	for i, alertType in ipairs(antTypes) do
+		local frame = CreateFrame("Frame", nil, self);
+		frame:SetSize(100, 100);
+		frame:SetPoint("LEFT", (i - 1) * 120, 0);
+
+		local bg = frame:CreateTexture(nil, "BACKGROUND");
+		bg:SetAllPoints();
+		bg:SetColorTexture(0, 0, 0, 1);
+
+		Mixin(frame, VisualAlertTargetMixin);
+		
+		local alert = VisualAlertsManager:AcquireAlert(alertType, frame);
+		if alert then
+			alert:SetManualRelease(true);
+		end
+	end
+end);
+
+]]
