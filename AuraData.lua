@@ -15,6 +15,9 @@ local spellData = {
 	[1259416] = {				-- Walk on Air (Skyborne)
 		auras = { 1259416, 1259417 },
 	},
+	[59547] = {					-- Gift of the Naaru (Draenei)
+		auras = { 59547 },
+	},
 
 	--Bloodlusts etc.
 	[390386] = {			-- Fury of the Aspects
@@ -22,6 +25,18 @@ local spellData = {
 		anySource = true,
 	},
 	[80353] = {				-- Time Warp
+		auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
+		anySource = true,
+	},
+	[272678] = {			-- Primal Rage
+		auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
+		anySource = true,
+	},
+	[32182] = {				-- Heroism
+		auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
+		anySource = true,
+	},
+	[2825] = {				-- Bloodlust
 		auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
 		anySource = true,
 	},
@@ -332,9 +347,9 @@ local spellData = {
 
 	-- Druid
 	[8921] = {				-- Moonfire (Rank 1)
-		auras = { 8921, 8924 },
+		auras = { 8921, 8924, 164812 },
 		unit = "target",
-		forever = true,
+		--forever = true, -- compatible on both
 	},
 	[8924] = {				-- Moonfire (Rank 2)
 		auras = { 8921, 8924 },
@@ -343,7 +358,7 @@ local spellData = {
 	},
 	[1126] = {				-- Mark of the Wild (Rank 1)
 		auras = { 1126, 5232 },
-		forever = true,
+		--forever = true, -- compatible on both
 	},
 	[5232] = {				-- Mark of the Wild (Rank 2)
 		auras = { 1126, 5232 },
@@ -364,16 +379,67 @@ local spellData = {
 	[339] = {				-- Entanling Roots (Rank 1)
 		auras = { 339 },
 		unit = "target",
-		forever = true,
+		--forever = true, -- compatible on both
+	},
+	[6795] = {				-- Growl
+		auras = { 6795 },
+		unit = "target",
+	},
+	[77761] = {				-- Stampeding Roar (Bear)
+		auras = { 77761, 77764, 106898 },
+	},
+	[77764] = {				-- Stampeding Roar (Cat)
+		auras = { 77761, 77764, 106898 },
+	},
+	[16979] = {				-- Wild Charge (Bear)
+		auras = { 45334, 50259 },
+		unit = "target",
+	},
+	[49376] = {				-- Wild Charge (Cat)
+		auras = { 45334, 50259 },
+		unit = "target",
+	},
+	[102359] = {			-- Mass Entanglement
+		auras = { 102359 },
+		unit = "target",
+	},
+	[22812] = {				-- Barkskin
+		auras = { 22812 },
+	},
+	[1850] = {				-- Dash
+		auras = { 1850 },
+	},
+	[102793] = {			-- Ursol's Vortex
+		duration = 10,
 	},
 
 	-- Balance
+	[93402] = {				-- Sunfire
+		auras = { 164815 },
+		unit = "target",
+	},
+	[194223] = {			-- Celestial Alignment
+		auras = { 164815 },
+	},
+	[78675] = {				-- Solar Beam
+		duration = 8,
+	},
+	[1233272] = {			-- Lunar Eclipse
+		auras = { 48518 },
+	},
+	[1233346] = {			-- Solar Eclipse
+		auras = { 48517 },
+	},
+	[191034] = {			-- Starfall
+		auras = { 191034 },
+	},
+
 
 	-- Guardian
-	[99] = {				-- Demoralizing Roar (Rank 1)
+	[99] = {				-- Demoralizing Roar (Rank 1) / Incapacitating Roar
 		auras = { 99 },
 		unit = "target",
-		forever = true,
+		--forever = true, -- compatible on both
 	},
 	[5229] = {				-- Enrage
 		auras = { 5229 },
@@ -384,10 +450,97 @@ local spellData = {
 		unit = "target",
 		forever = true,
 	},
+	[77758] = {				-- Thrash
+		auras = { 192090 },
+		unit = "target",
+	},
+	[22842] = {				-- Frenzied Regeneration
+		auras = { 22842 },
+	},
+	[192081] = {			-- Ironfur
+		auras = { 192081 },
+	},
+	[50334] = {				-- Berserk (Bear)
+		auras = { 50334, 106951, 102558 },
+	},
+	[102558] = {			-- Incarnation: Guardian of Ursoc
+		auras = { 50334, 106951, 102558 },
+	},
+	[6807] = {				-- Ravage (Maul)
+		auras = { 451177 },
+		unit = "target",
+	},
+	[400254] = {			-- Ravage (Raze)
+		auras = { 451177 },
+		unit = "target",
+	},
+	[441605] = {			-- Ravage
+		auras = { 451177 },
+		unit = "target",
+	},
+	[204066] = {			-- Lunar Beam
+		auras = { 1270292 },
+		unit = "target",
+	},
 
 	-- Feral
+	[106951] = {			-- Berserk (Cat)
+		auras = { 50334, 106951, 102558 },
+	},
+	[5217] = {				-- Tiger's Fury
+		auras = { 5217 },
+	},
+	[61336] = {				-- Survival Instincts
+		auras = { 61336 },
+	},
+	[1822] = {				-- Rake
+		auras = { 155722 },
+		unit = "target",
+	},
+	[1079] = {				-- Rip
+		auras = { 1079 },
+		unit = "target",
+	},
+	[1243807] = {			-- Frantic Frenzy
+		auras = { 274838, 1244079 },
+		unit = "target",
+	},
+	[274837] = {			-- Feral Frenzy
+		auras = { 274838, 1244079 },
+		unit = "target",
+	},
+	[22568] = {				-- Ravage (Ferocious Bite)
+		auras = { 441812 },
+		unit = "target",
+	},
+	[441591] = {			-- Ravage
+		auras = { 441812 },
+		unit = "target",
+	},
 
 	-- Restoration
+	[8936] = {				-- Regrowth
+		auras = { 8936 },
+	},
+	[48438] = {				-- Wild Growth
+		auras = { 48438 },
+	},
+	[145205] = {			-- Efflorescence
+		auras = { 145205 },
+	},
+	[774] = {				-- Rejuvenation
+		auras = { 774 },
+	},
+	[33763] = {				-- Lifebloom
+		auras = { 33763 },
+	},
+	[102342] = {			-- Ironbark
+		auras = { 102342 },
+	},
+	[474750] = {			-- Symbiotic Relationship
+		auras = { 474754, 474750 },
+	},
+
 
 
 	-- Hunter
@@ -396,12 +549,105 @@ local spellData = {
 		unit = "target",
 		forever = true,
 	},
+	[109248] = {			-- Binding Shot
+		auras = { 117526 },
+		unit = "target",
+	},
+	[19577] = {				-- Intimidation
+		auras = { 24394 },
+		unit = "target",
+	},
+	[187650] = {			-- Freezing Trap
+		auras = { 3355 },
+		unit = "target",
+	},
+	[5384] = {				-- Feign Death
+		auras = { 5384 },
+	},
+	[109304] = {			-- Exhilaration
+		auras = { 385540 },
+	},
+	[781] = {				-- Disengage
+		auras = { 118922 },
+	},
+	[195645] = {			-- Wing Clip
+		auras = { 195645 },
+		unit = "target",
+	},
+	[1543] = {				-- Flare
+		duration = 20,
+	},
+	[34477] = {				-- Misdirection
+		auras = { 34477,35079 },
+	},
+	[136] = {				-- Mend Pet
+		auras = { 136 },
+		unit = "pet", -- need to add support
+	},
+	[264735] = {			-- Survival of the Fittest
+		auras = { 264735 },
+	},
+	[186265] = {			-- Aspect of the Turtle
+		auras = { 186265 },
+	},
+	[186257] = {			-- Aspect of the Cheetah
+		auras = { 186257, 186258 },
+	},
+	[321297] = {			-- Eyes of the Beast
+		auras = { 321297 },
+	},
+	[1462] = {				-- Beast Lore
+		auras = { 1462 },
+		unit = "target",
+	},
+	[199483] = {			-- Camouflage
+		auras = { 199483 },
+	},
 
 	-- Marksman
+	[288613] = {			-- Trueshot
+		auras = { 288613 },
+	},
+	[260243] = {			-- Volley
+		auras = { 260243 },
+	},
+	[257620] = {			-- Multi-Shot
+		auras = { 257622 },
+	},
+	[212431] = {			-- Explosive Shot
+		auras = { 212431 },
+		unit = "target",
+	},
+	[474421] = {			-- Intimidation
+		auras = { 474421 },
+		unit = "target",
+	},
 
 	-- Beast Mastery
+	[217200] = {			-- Barbed Shot
+		auras = { 246152 },
+	},
+	[1264359] = {			-- Wild Thrash (Beast Cleave)
+		auras = { 268877 },
+	},
+	[19574] = {				-- Bestial Wrath
+		auras = { 19574 },
+	},
 
 	-- Survival
+	[1250646] = {			-- Takedown
+		auras = { 1250646 },
+	},
+	[259489] = {			-- Tip of the Spear (Kill Command)
+		auras = { 260286 },
+	},
+	[259495] = {			-- Wildfire Bomb
+		auras = { 1253171, 269747 },
+		unit = "target",
+	},
+	[186289] = {			-- Aspect of the Eagle
+		auras = { 186289 },
+	},
 
 
 	-- Death Knight
@@ -883,8 +1129,6 @@ local spellData = {
 		auras = { 31661 },
 		unit = "target",
 	},
-	
-
 
 	-- Arcane
 	[5143] = {					-- Arcane Missiles
@@ -910,9 +1154,186 @@ local spellData = {
 	},
 
 	-- Frost
-	[11426] = {				-- Ice Barrier
+	[11426] = {					-- Ice Barrier
 		auras = { 11426 },
 	},
+
+
+	-- Shaman
+	[108271] = {				-- Astral Shift
+		auras = { 108271 },
+	},
+	[58875] = {					-- Spirit Walk
+		auras = { 58875 },
+	},
+	[51485] = {					-- Earthgrab Totem
+		auras = { 64695 },
+	},
+	[192106] = {				-- Lightning Shield
+		auras = { 192106 },
+	},
+	[462854] = {				-- Skyfury
+		auras = { 462854 },
+	},
+	[974] = {					-- Earth Shield
+		auras = { 383648 },
+	},
+	[470411] = {				-- Flame Shock
+		auras = { 188389 },
+		unit = "target",
+	},
+	[470057] = {				-- Voltaic Blaze (Flame Shock)
+		auras = { 188389 },
+		unit = "target",
+	},
+	[79206] = {					-- Spiritwalker's Grace
+		auras = { 79206 },
+	},
+	[51514] = {					-- Hex
+		auras = { 51514 },
+		unit = "target",
+	},
+
+	-- Enhancement
+	[187874] = {				-- Crash Lightning
+		auras = { 1252415 },
+	},
+	[114051] = {				-- Ascendance
+		auras = { 114051 },
+	},
+
+	-- Elemental
+	[51505] = {					-- Lava Burst
+		auras = { 77762 },
+	},
+	[191634] = {				-- Stormkeeper
+		auras = { 191634 },
+	},
+	[117014] = {				-- Elemental Blast
+		auras = { 173184, 173183, 118522 },
+	},
+	[114050] = {				-- Ascendance
+		auras = { 114050 },
+	},
+
+	-- Restoration
+	[73920] = {					-- Healing Rain
+		auras = { 1307888 },
+	},
+	[444995] = {				-- Surging Totem (Healing Rain)
+		auras = { 1307888 },
+	},
+	[52127] = {					-- Water Shield
+		auras = { 52127 },
+	},
+	[114052] = {				-- Ascendance
+		auras = { 114052 },
+	},
+	[61295] = {					-- Riptide
+		auras = { 61295 },
+	},
+
+
+	-- Rogue
+	[5277] = {					-- Evasion
+		auras = { 5277 },
+	},
+	[1966] = {					-- Feint
+		auras = { 1966 },
+	},
+	[2094] = {					-- Blind
+		auras = { 2094, 427773 },
+		unit = "target",
+	},
+	[408] = {					-- Kidney Shot
+		auras = { 408 },
+		unit = "target",
+	},
+	[1833] = {					-- Cheap Shot
+		auras = { 1833 },
+		unit = "target",
+	},
+	[2983] = {					-- Sprint
+		auras = { 2983 },
+	},
+	[185311] = {				-- Crimson Vial
+		auras = { 185311 },
+	},
+	[31224] = {					-- Cloak of Shadows
+		auras = { 31224 },
+	},
+	[315496] = {				-- Slice and Dice
+		auras = { 315496 },
+	},
+	[1856] = {					-- Vanish
+		auras = { 11327 },
+	},
+	[114018] = {				-- Shroud of Concealment
+		auras = { 114018 },
+	},
+	[6770] = {					-- Sap
+		auras = { 6770 },
+		unit = "target",
+	},
+	[115191] = {				-- Subterfuge (Stealth)
+		auras = { 115192 },
+	},
+
+
+	-- Outlaw
+	[1214909] = {				-- Roll the Bones
+		auras = { 1214933, 1214934, 1214935, 1214937 }, -- 1, 2, 3, jackpot
+	},
+	[271877] = {				-- Blade Rush
+		auras = { 271896, },
+	},
+	[13877] = {					-- Blade Flurry
+		auras = { 13877 },
+	},
+	[13750] = {					-- Adrenaline Rush
+		auras = { 13750 },
+	},
+	[381989] = {				-- Keep It Rolling
+		auras = { 1214937 }, -- jackpot
+	},
+
+	-- Assassination
+	[703] = {					-- Garrote
+		auras = { 703 },
+		unit = "target",
+	},
+	[1943] = {					-- Rupture
+		auras = { 1943 },
+		unit = "target",
+	},
+	[385627] = {				-- Kingsbane
+		auras = { 385627 },
+		unit = "target",
+	},
+	[36554] = {					-- Shadowstep
+		auras = { 36554 },
+	},
+	[32645] = {					-- Envenom
+		auras = { 32645 },
+	},
+	[360194] = {				-- Deathmark
+		auras = { 360194 },
+		unit = "target",
+	},
+
+
+	-- Subtlety
+	[185313] = {				-- Shadow Dance
+		auras = { 185422 },
+	},
+	[426591] = {				-- Goremaw's Bite
+		auras = { 426593	 },
+		unit = "target",
+	},
+	[121471] = {				-- Shadow Blades
+		auras = { 121471 },
+	},
+
 
 
 
