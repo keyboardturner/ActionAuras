@@ -5,4 +5,5 @@
 ## Version: 0.0.1
 
 AuraData.lua
+ActionAurasSettings.lua
 ActionAuras.lua

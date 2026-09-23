@@ -1279,7 +1279,6 @@ local spellData = {
 		auras = { 115192 },
 	},
 
-
 	-- Outlaw
 	[1214909] = {				-- Roll the Bones
 		auras = { 1214933, 1214934, 1214935, 1214937 }, -- 1, 2, 3, jackpot
@@ -1321,7 +1320,6 @@ local spellData = {
 		unit = "target",
 	},
 
-
 	-- Subtlety
 	[185313] = {				-- Shadow Dance
 		auras = { 185422 },
@@ -1335,6 +1333,85 @@ local spellData = {
 	},
 
 
+	-- Monk
+	[116841] = {				-- Tiger's Lust
+		auras = { 116841 },
+	},
+	[109132] = {				-- Lighter Than Air (Roll)
+		auras = { 449609 },
+	},
+	[115203] = {				-- Fortifying Brew
+		auras = { 120954 },
+	},
+	[116844] = {				-- Ring of Peace
+		duration = 5,
+	},
+	[115078] = {				-- Paralysis
+		auras = { 115078 },
+		unit = "target",
+	},
+	[119381] = {				-- Leg Sweep
+		auras = { 119381 },
+		unit = "target",
+	},
+	[101643] = {				-- Transcendance
+		auras = { 101643 },
+	},
+	[115546] = {				-- Provoke
+		auras = { 116189 },
+		unit = "target",
+	},
+	[116680] = {				-- Thunder Focus Tea
+		auras = { 116680 },
+	},
+
+	-- Brewmaster
+	[132578] = {				-- Invoke Niuzao, the Black Ox
+		auras = { 132578 },
+	},
+	[115181] = {				-- Breath of Fire
+		auras = { 123725 },
+		unit = "target",
+	},
+	[121253] = {				-- Keg Smash
+		auras = { 121253 },
+		unit = "target",
+	},
+	[1241059] = {				-- Celestial Infusion
+		auras = { 1241059 },
+	},
+	[205523] = {				-- Elusive Brawler (Blackout Kick)
+		auras = { 195630 },
+	},
+
+	-- Mistweaver
+	[115151] = {				-- Renewing Mists
+		auras = { 119611 },
+	},
+	[116849] = {				-- Life Cocoon
+		auras = { 116849 },
+	},
+	[124682] = {				-- Enveloping Mist
+		auras = { 124682 },
+	},
+	[325197] = {				-- Invoke Chi-Ji, the Red Crane
+		auras = { 325197 },
+	},
+	[115294] = {				-- Mana Tea
+		auras = { 115867 },
+	},
+
+	-- Windwalker
+	[122470] = {				-- Touch of Karma
+		auras = { 122470 },
+		unit = "target",
+	},
+	[1249625] = {				-- Zenith
+		auras = { 1249625 },
+	},
+	[1272696] = {				-- Zenith Stomp
+		auras = { 1249625 },
+	},
 
 
 
