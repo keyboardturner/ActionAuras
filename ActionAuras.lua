@@ -44,8 +44,9 @@ local activeSpellContainers = {};
 local activeItemContainers = {};
 local targetRefreshContainers = {};
 
-local function CreateAuraContainer(namePrefix, actionID, auraEntry)
-	local container = CreateFrame("AuraContainer", namePrefix..actionID, UIParent, "CustomAuraContainerTemplate");
+local function CreateAuraContainer(namePrefix, actionID, auraEntry, uniqueSuffix)
+	local uniqueKey = actionID..(uniqueSuffix and ("_"..uniqueSuffix) or "");
+	local container = CreateFrame("AuraContainer", namePrefix..uniqueKey, UIParent, "CustomAuraContainerTemplate");
 	container:SetSize(ICON_SIZE, ICON_SIZE);
 	container:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal);
 	container:SetFlowLayoutAnchorPoint("TOPLEFT");
@@ -76,7 +77,7 @@ local function CreateAuraContainer(namePrefix, actionID, auraEntry)
 		table.insert(targetRefreshContainers, container);
 	end
 
-	local groupKey = "TrackedAura_"..actionID;
+	local groupKey = "TrackedAura_"..uniqueKey;
 	--[[
 		so the longest duration aura is given priority combined with maxframecount
 		there's probably some creative way to show multiple stacks or something but idk how yet
@@ -92,12 +93,17 @@ local function CreateAuraContainer(namePrefix, actionID, auraEntry)
 	return container;
 end
 
-for actionSpellID, auraEntry in pairs(spellData) do
-	activeSpellContainers[actionSpellID] = CreateAuraContainer("ActionAuraContainer_Spell_", actionSpellID, auraEntry);
+for index, entry in ipairs(spellData) do
+	local actionSpellID, auraEntry = next(entry);
+	local container = CreateAuraContainer("ActionAuraContainer_Spell_", actionSpellID, auraEntry, index);
+	activeSpellContainers[actionSpellID] = activeSpellContainers[actionSpellID] or {};
+	table.insert(activeSpellContainers[actionSpellID], container);
 end
 
 for actionItemID, auraEntry in pairs(itemData) do
-	activeItemContainers[actionItemID] = CreateAuraContainer("ActionAuraContainer_Item_", actionItemID, auraEntry);
+	local container = CreateAuraContainer("ActionAuraContainer_Item_", actionItemID, auraEntry);
+	activeItemContainers[actionItemID] = activeItemContainers[actionItemID] or {};
+	table.insert(activeItemContainers[actionItemID], container);
 end
 
 local actionBarMappings = {
@@ -114,22 +120,31 @@ local actionBarMappings = {
 };
 
 local function ResetContainers(containerTable)
-	for _, container in pairs(containerTable) do
-		container:ClearAllPoints();
-		container:SetPoint("CENTER", UIParent, "BOTTOMLEFT", -9999, -9999); -- yeah uhhh don't look at this :^)
-		container.isAnchored = false;
+	for _, containers in pairs(containerTable) do
+		for _, container in ipairs(containers) do
+			container:ClearAllPoints();
+			container:SetPoint("CENTER", UIParent, "BOTTOMLEFT", -9999, -9999); -- yeah uhhh don't look at this :^)
+			container.isAnchored = false;
+		end
 	end
 end
 
 local function AnchorContainer(containerTable, key, button)
-	if key and containerTable[key] and not containerTable[key].isAnchored then
-		local containerToMove = containerTable[key];
-		containerToMove:SetPoint("CENTER", button, "CENTER", 0, 0);
-		containerToMove:SetFrameStrata("HIGH");
-		containerToMove.isAnchored = true;
-		return true;
+	local containers = key and containerTable[key];
+	if not containers then
+		return false;
 	end
-	return false;
+
+	local anchoredAny = false;
+	for _, container in ipairs(containers) do
+		if not container.isAnchored then
+			container:SetPoint("CENTER", button, "CENTER", 0, 0);
+			container:SetFrameStrata("HIGH");
+			container.isAnchored = true;
+			anchoredAny = true;
+		end
+	end
+	return anchoredAny;
 end
 
 local function UpdateContainerAnchor(eventthing, event)

@@ -3,1414 +3,2528 @@ local AddonName, AuraDataAddon = ...;
 local spellData = {
 
 	-- Racials
-	[256948] = {				-- Spacial Rift (Void Elf)
-		auras = { 256948, },
+	{
+		[256948] = {				-- Spacial Rift (Void Elf)
+			auras = { 256948, },
+			races = { 29 },
+		},
 	},
-	[257040] = {				-- Spacial Rift Active Use (Void Elf)
-		auras = { 256948, },
+	{
+		[257040] = {				-- Spacial Rift Active Use (Void Elf)
+			auras = { 256948, },
+			races = { 29 },
+		},
 	},
-	[1259705] = {				-- Read Ley Line (Skyborne)
-		auras = { 1270842, 1259691, },
+	{
+		[1259705] = {				-- Read Ley Line (Skyborne)
+			auras = { 1270842, 1259691, },
+			races = { 95, 96 },
+		},
 	},
-	[1259416] = {				-- Walk on Air (Skyborne)
-		auras = { 1259416, 1259417 },
+	{
+		[1259416] = {				-- Walk on Air (Skyborne)
+			auras = { 1259416, 1259417 },
+			races = { 95, 96 },
+		},
 	},
-	[59547] = {					-- Gift of the Naaru (Draenei)
-		auras = { 59547 },
+	{
+		[59547] = {					-- Gift of the Naaru (Draenei)
+			auras = { 59547 },
+			races = { 11 },
+		},
 	},
 
 	--Bloodlusts etc.
-	[390386] = {			-- Fury of the Aspects
-		auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
-		anySource = true,
+	{
+		[390386] = {			-- Fury of the Aspects
+			auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
+			anySource = true,
+			classes = { 13 },
+		},
 	},
-	[80353] = {				-- Time Warp
-		auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
-		anySource = true,
+	{
+		[80353] = {				-- Time Warp
+			auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
+			anySource = true,
+			classes = { 8 },
+		},
 	},
-	[272678] = {			-- Primal Rage
-		auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
-		anySource = true,
+	{
+		[272678] = {			-- Primal Rage
+			auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
+			anySource = true,
+			classes = { 3 },
+		},
 	},
-	[32182] = {				-- Heroism
-		auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
-		anySource = true,
+	{
+		[32182] = {				-- Heroism
+			auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
+			anySource = true,
+			classes = { 7 },
+		},
 	},
-	[2825] = {				-- Bloodlust
-		auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
-		anySource = true,
+	{
+		[2825] = {				-- Bloodlust
+			auras = { 390386, 90355, 32182, 2825, 160452, 264667, 80353, 80354, 466904, 35476, 146555, 178207, 230935, 256740, 309658, 381301, 441076, 444257, 1243972 },
+			anySource = true,
+			classes = { 7 },
+		},
 	},
 
 
 	-- Priest
-	[586] = {				-- Fade
-		auras = { 586, },
+	{
+		[586] = {				-- Fade
+			auras = { 586, },
+			classes = { 5 },
+		},
 	},
-	[19236] = {				-- Desperate Prayer
-		auras = { 19236, },
+	{
+		[19236] = {				-- Desperate Prayer
+			auras = { 19236, },
+			classes = { 5 },
+		},
 	},
-	[15286] = {				-- Vampiric Embrace
-		auras = { 15286, },
+	{
+		[15286] = {				-- Vampiric Embrace
+			auras = { 15286, },
+			classes = { 5 },
+		},
 	},
-	[10060] = {				-- Power Infusion
-		auras = { 10060, },
+	{
+		[10060] = {				-- Power Infusion
+			auras = { 10060, },
+			classes = { 5 },
+		},
 	},
-	[121536] = {			-- Angelic Feather
-		auras = { 121557, },
+	{
+		[121536] = {			-- Angelic Feather
+			auras = { 121557, },
+			classes = { 5 },
+		},
 	},
-	[17] = {				-- Power Word: Shield
-		auras = { 17, },
+	{
+		[17] = {				-- Power Word: Shield
+			auras = { 17, },
+			classes = { 5 },
+		},
 	},
 	
 
 	-- Discipline
 
-	[33206] = {				-- Pain Suppression
-		auras = { 33206, },
+	{
+		[33206] = {				-- Pain Suppression
+			auras = { 33206, },
+			classes = { 5 },
+		},
 	},
-	[47536] = {				-- Rapture
-		auras = { 47536, },
+	{
+		[47536] = {				-- Rapture
+			auras = { 47536, },
+			classes = { 5 },
+		},
 	},
-	[472433] = {			-- Evangelism
-		auras = { 81700, },
+	{
+		[472433] = {			-- Evangelism
+			auras = { 81700, },
+			classes = { 5 },
+		},
 	},
-	[246287] = {			-- Evangelism (old)
-		auras = { 246287, },
+	--[246287] = {			-- Evangelism (old)
+	--	auras = { 246287, },
+	--	classes = { 5 },
+	--},
+	{
+		[271466] = {			-- Luminous Barrier
+			auras = { 271466, },
+			classes = { 5 },
+		},
 	},
-	[271466] = {			-- Luminous Barrier
-		auras = { 271466, },
+	{
+		[8092] = {				-- Mind Blast (Entropic Rift)
+			auras = { 450193, },
+			classes = { 5 },
+		},
 	},
-	[8092] = {				-- Mind Blast (Entropic Rift)
-		auras = { 450193, },
+	{
+		[62618] = {				 -- Power Word: Barrier
+			duration = 10,
+			classes = { 5 },
+		},
 	},
-	--[62618] = { duration = 10 },		 -- Power Word: Barrier
 
 	-- Holy
 	--[21562] = 21562,		-- Power Word: Fortitude (test)
-	[33076] = {				-- Prayer of Mending (self test)
-		auras = { 41635, },
+	{
+		[33076] = {				-- Prayer of Mending (self test)
+			auras = { 41635, },
+			classes = { 5 },
+		},
 	},
-	[200183] = {			-- Apotheosis
-		auras = { 200183, },
+	{
+		[200183] = {			-- Apotheosis
+			auras = { 200183, },
+			classes = { 5 },
+		},
 	},
-	[64843] = {				-- Divine Hymn
-		auras = { 64843, },
+	{
+		[64843] = {				-- Divine Hymn
+			auras = { 64843, },
+			classes = { 5 },
+		},
 	},
-	[47788] = {				-- Guardian Spirit
-		auras = { 47788, },
+	{
+		[47788] = {				-- Guardian Spirit
+			auras = { 47788, },
+			classes = { 5 },
+		},
 	},
-	[64901] = {				-- Symbol of Hope
-		auras = { 64901, },
+	{
+		[64901] = {				-- Symbol of Hope
+			auras = { 64901, },
+			classes = { 5 },
+		},
 	},
-	[14914] = {				-- Holy Fire
-		auras = { 14914, },
-		unit = "target",
+	{
+		[14914] = {				-- Holy Fire
+			auras = { 14914, },
+			unit = "target",
+			classes = { 5 },
+		},
 	},
 
 	--Shadow
-	[34914] = {				-- Vampiric Touch (target debuff test)
-		auras = { 34914, },
-		unit = "target",
+	{
+		[34914] = {				-- Vampiric Touch (target debuff test)
+			auras = { 34914, },
+			unit = "target",
+			classes = { 5 },
+		},
 	},
-	[589] = {				-- Shadow Word: Pain
-		auras = { 589, },
-		unit = "target",
+	{
+		[589] = {				-- Shadow Word: Pain
+			auras = { 589, },
+			unit = "target",
+			classes = { 5 },
+		},
 	},
-	[335467] = {			-- Shadow Word: Madness
-		auras = { 335467, },
-		unit = "target",
+	{
+		[335467] = {			-- Shadow Word: Madness
+			auras = { 335467, },
+			unit = "target",
+			classes = { 5 },
+		},
 	},
-	[335467] = {			-- Devouring Plague
-		auras = { 335467, },
-		unit = "target",
+	{
+		[204197] = {			-- Purge the Wicked
+			auras = { 204197, },
+			unit = "target",
+			classes = { 5 },
+		},
 	},
-	[204197] = {			-- Purge the Wicked
-		auras = { 204197, },
-		unit = "target",
+	{
+		[228260] = {			-- Voidform
+			auras = { 194249, },
+			classes = { 5 },
+		},
 	},
-	[228260] = {			-- Voidform
-		auras = { 194249, },
+	{
+		[1242173] = {			-- Void Volley (Voidform)
+			auras = { 194249, },
+			classes = { 5 },
+		},
 	},
-	[1242173] = {			-- Void Volley (Voidform)
-		auras = { 194249, },
+	{
+		[120644] = {			-- Halo (Power Surge)
+			auras = { 453113, },
+			classes = { 5 },
+		},
 	},
-	[228260] = {			-- Voidform
-		auras = { 194249, },
+	{
+		[47585] = {				-- Dispersion
+			auras = { 47585, },
+			classes = { 5 },
+		},
 	},
-	[120644] = {			-- Halo (Power Surge)
-		auras = { 453113, },
+	{
+		[391109] = {			-- Dark Ascension
+			auras = { 391109, },
+			classes = { 5 },
+		},
 	},
-	[47585] = {				-- Dispersion
-		auras = { 47585, },
-	},
-	[391109] = {			-- Dark Ascension
-		auras = { 391109, },
-	},
-	[15487] = {				-- Silence
-		auras = { 15487, },
-		unit = "target",
+	{
+		[15487] = {				-- Silence
+			auras = { 15487, },
+			unit = "target",
+			classes = { 5 },
+		},
 	},
 
 
 
 	-- Demon Hunter
-	[196718] = {			-- Darkness
-		auras = { 209426, 398130, 398131, 398132, },
+	{
+		[196718] = {			-- Darkness
+			auras = { 209426, 398130, 398131, 398132, },
+			classes = { 12 },
+		},
 	},
-	[207684] = {			-- Sigil of Misery (Effect)
-		auras = { 207685 },
-		unit = "target",
+	{
+		[207684] = {			-- Sigil of Misery (Effect)
+			auras = { 207685 },
+			unit = "target",
+			classes = { 12 },
+		},
 	},
-	[217832] = {			-- Imprison
-		auras = { 217832 },
-		unit = "target",
+	{
+		[217832] = {			-- Imprison
+			auras = { 217832 },
+			unit = "target",
+			classes = { 12 },
+		},
 	},
-	[185245] = {			-- Torment (taunt)
-		auras = { 185245 },
-		unit = "target",
+	{
+		[185245] = {			-- Torment (taunt)
+			auras = { 185245 },
+			unit = "target",
+			classes = { 12 },
+		},
 	},
-	[179057] = {			-- Chaos Nova
-		auras = { 179057 },
-		unit = "target",
+	{
+		[179057] = {			-- Chaos Nova
+			auras = { 179057 },
+			unit = "target",
+			classes = { 12 },
+		},
 	},
-	[202138] = {			-- Sigil of Chains (Effect)
-		auras = { 204843 },
-		unit = "target",
+	{
+		[202138] = {			-- Sigil of Chains (Effect)
+			auras = { 204843 },
+			unit = "target",
+			classes = { 12 },
+		},
 	},
-	[202137] = {			-- Sigil of Chains (Effect)
-		auras = { 204843 },
-		unit = "target",
+	{
+		[188501] = {			-- Spectral Sight
+			auras = { 188501, 1251417 },
+			classes = { 12 },
+		},
 	},
-	[188501] = {			-- Spectral Sight
-		auras = { 188501, 1251417 },
+	{
+		[1251417] = {			-- Spectral Sight (Devourer)
+			auras = { 188501, 1251417 },
+			classes = { 12 },
+		},
 	},
-	[1251417] = {			-- Spectral Sight (Devourer)
-		auras = { 188501, 1251417 },
+	{
+		[198589] = {			-- Blur
+			auras = { 198589, 212800 },
+			classes = { 12 },
+		},
 	},
 
 	-- Havoc
-	[191427] = {			-- Metamorphosis
-		auras = { 162264 },
+	{
+		[191427] = {			-- Metamorphosis
+			auras = { 162264 },
+			classes = { 12 },
+		},
 	},
-	[258920] = {			-- Immolation Aura (primary)
-		auras = { 258920, 427912, 427913, 427914, },
+	{
+		[258920] = {			-- Immolation Aura (primary)
+			auras = { 258920, 427912, 427913, 427914, },
+			classes = { 12 },
+		},
 	},
-	[427917] = {			-- Immolation Aura (secondary)
-		auras = { 258920, 427912, 427913, 427914, },
+	{
+		[427917] = {			-- Immolation Aura (secondary)
+			auras = { 258920, 427912, 427913, 427914, },
+			classes = { 12 },
+		},
 	},
-	[456640] = {			-- Immolation Aura (primary - meta)
-		auras = { 258920, 427912, 427913, 427914, },
+	{
+		[456640] = {			-- Immolation Aura (primary - meta)
+			auras = { 258920, 427912, 427913, 427914, },
+			classes = { 12 },
+		},
 	},
-	[452487] = {			-- Immolation Aura (secondary - meta)
-		auras = { 258920, 427912, 427913, 427914, },
-	},
-	[198589] = {			-- Blur
-		auras = { 198589 },
+	{
+		[452487] = {			-- Immolation Aura (secondary - meta)
+			auras = { 258920, 427912, 427913, 427914, },
+			classes = { 12 },
+		},
 	},
 
 	-- Devourer
-	[198589] = {			-- Blur
-		auras = { 212800 },
+	{
+		[1241937] = {			-- Soul Immolation
+			auras = { 1241937 },
+			classes = { 12 },
+		},
 	},
-	[1241937] = {			-- Soul Immolation
-		auras = { 1241937 },
+	{
+		[1245412] = {			-- Voidblade
+			auras = { 1241532 },
+			unit = "target",
+			classes = { 12 },
+		},
 	},
-	[1245412] = {			-- Voidblade
-		auras = { 1241532 },
-		unit = "target",
+	{
+		[1245483] = {			-- Pierce the Veil (Voidblade)
+			auras = { 1241532 },
+			unit = "target",
+			classes = { 12 },
+		},
 	},
-	[1245483] = {			-- Pierce the Veil (Voidblade)
-		auras = { 1241532 },
-		unit = "target",
+	{
+		[1245470] = {			-- Reaper's Toll (Voidblade)
+			auras = { 1241532 },
+			unit = "target",
+			classes = { 12 },
+		},
 	},
-	[1245470] = {			-- Reaper's Toll (Voidblade)
-		auras = { 1241532 },
-		unit = "target",
+	{
+		[1239123] = {			-- Hungering Slash (Voidblade)
+			auras = { 1241532 },
+			unit = "target",
+			classes = { 12 },
+		},
 	},
-	[1239123] = {			-- Hungering Slash (Voidblade)
-		auras = { 1241532 },
-		unit = "target",
-	},
-	[1234195] = {			-- Void Nova
-		auras = { 1234195 },
-		unit = "target",
+	{
+		[1234195] = {			-- Void Nova
+			auras = { 1234195 },
+			unit = "target",
+			classes = { 12 },
+		},
 	},
 
 	-- Vengeance
-	[203720] = {			-- Demon Spikes
-		auras = { 203819 },
+	{
+		[203720] = {			-- Demon Spikes
+			auras = { 203819 },
+			classes = { 12 },
+		},
 	},
-	[204021] = {			-- Fiery Brand
-		auras = { 207771 },
-		unit = "target",
+	{
+		[204021] = {			-- Fiery Brand
+			auras = { 207771 },
+			unit = "target",
+			classes = { 12 },
+		},
 	},
-	[204596] = {			-- Sigil of Flame (Effect)
-		auras = { 204598 },
-		unit = "target",
+	{
+		[204596] = {			-- Sigil of Flame (Effect)
+			auras = { 204598 },
+			unit = "target",
+			classes = { 12 },
+		},
 	},
-	[187827] = {			-- Metamorphosis
-		auras = { 187827 },
+	{
+		[187827] = {			-- Metamorphosis
+			auras = { 187827 },
+			classes = { 12 },
+		},
 	},
-	[202137] = {			-- Sigil of Silence (Effect)
-		auras = { 204490 },
-		unit = "target",
+	{
+		[202137] = {			-- Sigil of Silence (Effect)
+			auras = { 204490 },
+			unit = "target",
+			classes = { 12 },
+		},
 	},
-	[207407] = {			-- Soul Carver
-		auras = { 207407 },
-		unit = "target",
+	{
+		[207407] = {			-- Soul Carver
+			auras = { 207407 },
+			unit = "target",
+			classes = { 12 },
+		},
 	},
 
 
 	--Evoker
-	[360806] = {			-- Sleep Walk
-		auras = { 360806 },
-		unit = "target",
+	{
+		[360806] = {			-- Sleep Walk
+			auras = { 360806 },
+			unit = "target",
+			classes = { 13 },
+		},
 	},
-	[358385] = {			-- Landslide
-		auras = { 355689 },
-		unit = "target",
+	{
+		[358385] = {			-- Landslide
+			auras = { 355689 },
+			unit = "target",
+			classes = { 13 },
+		},
 	},
-	[363916] = {			-- Obsidian Scales
-		auras = { 363916 },
+	{
+		[363916] = {			-- Obsidian Scales
+			auras = { 363916 },
+			classes = { 13 },
+		},
 	},
-	[358267] = {			-- Hover
-		auras = { 358267 },
+	{
+		[358267] = {			-- Hover
+			auras = { 358267 },
+			classes = { 13 },
+		},
 	},
-	[357208] = {			-- Fire Breath
-		auras = { 357209 },
-		unit = "target",
+	{
+		[357208] = {			-- Fire Breath
+			auras = { 357209 },
+			unit = "target",
+			classes = { 13 },
+		},
 	},
-	[374227] = {			-- Zephyr
-		auras = { 374227 },
+	{
+		[374227] = {			-- Zephyr
+			auras = { 374227 },
+			classes = { 13 },
+		},
 	},
-	[372048] = {			-- Oppressing Roar
-		auras = { 372048 },
+	{
+		[372048] = {			-- Oppressing Roar
+			auras = { 372048 },
+			classes = { 13 },
+		},
 	},
-	[374968] = {			-- Time Spiral
-		auras = { 375234 },
+	{
+		[374968] = {			-- Time Spiral
+			auras = { 375234 },
+			classes = { 13 },
+		},
 	},
-	[406732] = {			-- Spatial Paradox
-		auras = { 406732 },
+	{
+		[406732] = {			-- Spatial Paradox
+			auras = { 406732 },
+			classes = { 13 },
+		},
 	},
 
 	-- Devastation
-	[356995] = {			-- Disintegrate
-		auras = { 436336 },
+	{
+		[356995] = {			-- Disintegrate
+			auras = { 436336 },
+			classes = { 13 },
+		},
 	},
-	[375087] = {			-- Dragonrage
-		auras = { 375087 },
+	{
+		[375087] = {			-- Dragonrage
+			auras = { 375087 },
+			classes = { 13 },
+		},
 	},
-	[1292321] = {			-- Unbound Flame (Dragonrage)
-		auras = { 1292323 },
+	{
+		[1292321] = {			-- Unbound Flame (Dragonrage)
+			auras = { 1292323 },
+			classes = { 13 },
+		},
 	},
 
 	-- Preservation
-	[442204] = {			-- Breath of Eons
-		auras = { 442204 },
+	{
+		[442204] = {			-- Breath of Eons
+			auras = { 442204 },
+			classes = { 13 },
+		},
 	},
-	[374348] = {			-- Renewing Blaze
-		auras = { 374348 },
+	{
+		[374348] = {			-- Renewing Blaze
+			auras = { 374348 },
+			classes = { 13 },
+		},
 	},
-	[355936] = {			-- Dream Breath
-		auras = { 355941 },
+	{
+		[355936] = {			-- Dream Breath
+			auras = { 355941 },
+			classes = { 13 },
+		},
 	},
-	[363534] = {			-- Rewind
-		auras = { 363534 },
+	{
+		[363534] = {			-- Rewind
+			auras = { 363534 },
+			classes = { 13 },
+		},
 	},
-	[366155] = {			-- Reversion
-		auras = { 366155 },
+	{
+		[366155] = {			-- Reversion
+			auras = { 366155 },
+			classes = { 13 },
+		},
 	},
-	[357170] = {			-- Time Dilation
-		auras = { 357170 },
+	{
+		[357170] = {			-- Time Dilation
+			auras = { 357170 },
+			classes = { 13 },
+		},
 	},
-	[370564] = {			-- Stasis
-		auras = { 370562 },
+	{
+		[370564] = {			-- Stasis
+			auras = { 370562 },
+			classes = { 13 },
+		},
 	},
-	[370537] = {			-- Stasis
-		auras = { 370562 },
+	{
+		[370537] = {			-- Stasis
+			auras = { 370562 },
+			classes = { 13 },
+		},
 	},
-	[1291636] = {			-- Temporal Barrier
-		auras = { 1291636 },
+	{
+		[1291636] = {			-- Temporal Barrier
+			auras = { 1291636 },
+			classes = { 13 },
+		},
 	},
 
 	-- Augmentation
-	[442204] = {			-- Breath of Eons
-		auras = { 442204 },
+	{
+		[395152] = {			-- Ebon Might
+			auras = { 395152 },
+			classes = { 13 },
+		},
 	},
-	[395152] = {			-- Ebon Might
-		auras = { 395152 },
-	},
-	[360827] = {			-- Blistering Scales
-		auras = { 360827 },
+	{
+		[360827] = {			-- Blistering Scales
+			auras = { 360827 },
+			classes = { 13 },
+		},
 	},
 
 
 	-- Druid
-	[8921] = {				-- Moonfire (Rank 1)
-		auras = { 8921, 8924, 164812 },
-		unit = "target",
-		--forever = true, -- compatible on both
+	{
+		[8921] = {				-- Moonfire
+			auras = { 8921, 8924, 164812 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
-	[8924] = {				-- Moonfire (Rank 2)
-		auras = { 8921, 8924 },
-		unit = "target",
-		forever = true,
+	{
+		[8921] = {				-- Moonfire (Rank 1)
+			auras = { 8921, 8924, 164812 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
 	},
-	[1126] = {				-- Mark of the Wild (Rank 1)
-		auras = { 1126, 5232 },
-		--forever = true, -- compatible on both
+	{
+		[8924] = {				-- Moonfire (Rank 2)
+			auras = { 8921, 8924 },
+			unit = "target",
+			forever = true,
+			classes = { 11 },
+		},
 	},
-	[5232] = {				-- Mark of the Wild (Rank 2)
-		auras = { 1126, 5232 },
-		forever = true,
+	{
+		[1126] = {				-- Mark of the Wild
+			auras = { 1126, 5232 },
+			classes = { 11 },
+		},
 	},
-	[467] = {				-- Thorns (Rank 1)
-		auras = { 467, 782 },
-		forever = true,
+	{
+		[1126] = {				-- Mark of the Wild (Rank 1)
+			auras = { 1126, 5232 },
+			classes = { 11 },
+			forever = true,
+		},
 	},
-	[782] = {				-- Thorns (Rank 2)
-		auras = { 467, 782 },
-		forever = true,
+	{
+		[5232] = {				-- Mark of the Wild (Rank 2)
+			auras = { 1126, 5232 },
+			forever = true,
+			classes = { 11 },
+		},
 	},
-	[16689] = {				-- Nature's Grasp (Rank 1)
-		auras = { 16689 },
-		forever = true,
+	{
+		[467] = {				-- Thorns (Rank 1)
+			auras = { 467, 782 },
+			forever = true,
+			classes = { 11 },
+		},
 	},
-	[339] = {				-- Entanling Roots (Rank 1)
-		auras = { 339 },
-		unit = "target",
-		--forever = true, -- compatible on both
+	{
+		[782] = {				-- Thorns (Rank 2)
+			auras = { 467, 782 },
+			forever = true,
+			classes = { 11 },
+		},
 	},
-	[6795] = {				-- Growl
-		auras = { 6795 },
-		unit = "target",
+	{
+		[16689] = {				-- Nature's Grasp (Rank 1)
+			auras = { 16689 },
+			forever = true,
+			classes = { 11 },
+		},
 	},
-	[77761] = {				-- Stampeding Roar (Bear)
-		auras = { 77761, 77764, 106898 },
+	{
+		[339] = {				-- Entangling Roots
+			auras = { 339 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
-	[77764] = {				-- Stampeding Roar (Cat)
-		auras = { 77761, 77764, 106898 },
+	{
+		[339] = {				-- Entangling Roots (Rank 1)
+			auras = { 339 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
 	},
-	[16979] = {				-- Wild Charge (Bear)
-		auras = { 45334, 50259 },
-		unit = "target",
+	{
+		[6795] = {				-- Growl
+			auras = { 6795 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
-	[49376] = {				-- Wild Charge (Cat)
-		auras = { 45334, 50259 },
-		unit = "target",
+	{
+		[77761] = {				-- Stampeding Roar (Bear)
+			auras = { 77761, 77764, 106898 },
+			classes = { 11 },
+		},
 	},
-	[102359] = {			-- Mass Entanglement
-		auras = { 102359 },
-		unit = "target",
+	{
+		[77764] = {				-- Stampeding Roar (Cat)
+			auras = { 77761, 77764, 106898 },
+			classes = { 11 },
+		},
 	},
-	[22812] = {				-- Barkskin
-		auras = { 22812 },
+	{
+		[16979] = {				-- Wild Charge (Bear)
+			auras = { 45334, 50259 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
-	[1850] = {				-- Dash
-		auras = { 1850 },
+	{
+		[49376] = {				-- Wild Charge (Cat)
+			auras = { 45334, 50259 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
-	[102793] = {			-- Ursol's Vortex
-		duration = 10,
+	{
+		[102359] = {			-- Mass Entanglement
+			auras = { 102359 },
+			unit = "target",
+			classes = { 11 },
+		},
+	},
+	{
+		[22812] = {				-- Barkskin
+			auras = { 22812 },
+			classes = { 11 },
+		},
+	},
+	{
+		[1850] = {				-- Dash
+			auras = { 1850 },
+			classes = { 11 },
+		},
+	},
+	{
+		[102793] = {			-- Ursol's Vortex
+			duration = 10,
+			classes = { 11 },
+		},
 	},
 
 	-- Balance
-	[93402] = {				-- Sunfire
-		auras = { 164815 },
-		unit = "target",
+	{
+		[93402] = {				-- Sunfire
+			auras = { 164815 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
-	[194223] = {			-- Celestial Alignment
-		auras = { 164815 },
+	{
+		[194223] = {			-- Celestial Alignment
+			auras = { 164815 },
+			classes = { 11 },
+		},
 	},
-	[78675] = {				-- Solar Beam
-		duration = 8,
+	{
+		[78675] = {				-- Solar Beam
+			duration = 8,
+			classes = { 11 },
+		},
 	},
-	[1233272] = {			-- Lunar Eclipse
-		auras = { 48518 },
+	{
+		[1233272] = {			-- Lunar Eclipse
+			auras = { 48518 },
+			classes = { 11 },
+		},
 	},
-	[1233346] = {			-- Solar Eclipse
-		auras = { 48517 },
+	{
+		[1233346] = {			-- Solar Eclipse
+			auras = { 48517 },
+			classes = { 11 },
+		},
 	},
-	[191034] = {			-- Starfall
-		auras = { 191034 },
+	{
+		[191034] = {			-- Starfall
+			auras = { 191034 },
+			classes = { 11 },
+		},
 	},
 
 
 	-- Guardian
-	[99] = {				-- Demoralizing Roar (Rank 1) / Incapacitating Roar
-		auras = { 99 },
-		unit = "target",
-		--forever = true, -- compatible on both
+	{
+		[99] = {				-- Incapacitating Roar
+			auras = { 99 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
-	[5229] = {				-- Enrage
-		auras = { 5229 },
-		forever = true,
+	{
+		[99] = {				-- Demoralizing Roar (Rank 1)
+			auras = { 99 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
 	},
-	[5211] = {				-- Bash (Rank 1)
-		auras = { 5211 },
-		unit = "target",
-		forever = true,
+	{
+		[5229] = {				-- Enrage
+			auras = { 5229 },
+			forever = true,
+			classes = { 11 },
+		},
 	},
-	[77758] = {				-- Thrash
-		auras = { 192090 },
-		unit = "target",
+	{
+		[5211] = {				-- Bash (Rank 1)
+			auras = { 5211 },
+			unit = "target",
+			forever = true,
+			classes = { 11 },
+		},
 	},
-	[22842] = {				-- Frenzied Regeneration
-		auras = { 22842 },
+	{
+		[77758] = {				-- Thrash
+			auras = { 192090 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
-	[192081] = {			-- Ironfur
-		auras = { 192081 },
+	{
+		[22842] = {				-- Frenzied Regeneration
+			auras = { 22842 },
+			classes = { 11 },
+		},
 	},
-	[50334] = {				-- Berserk (Bear)
-		auras = { 50334, 106951, 102558 },
+	{
+		[192081] = {			-- Ironfur
+			auras = { 192081 },
+			classes = { 11 },
+		},
 	},
-	[102558] = {			-- Incarnation: Guardian of Ursoc
-		auras = { 50334, 106951, 102558 },
+	{
+		[50334] = {				-- Berserk (Bear)
+			auras = { 50334, 106951, 102558 },
+			classes = { 11 },
+		},
 	},
-	[6807] = {				-- Ravage (Maul)
-		auras = { 451177 },
-		unit = "target",
+	{
+		[102558] = {			-- Incarnation: Guardian of Ursoc
+			auras = { 50334, 106951, 102558 },
+			classes = { 11 },
+		},
 	},
-	[400254] = {			-- Ravage (Raze)
-		auras = { 451177 },
-		unit = "target",
+	{
+		[6807] = {				-- Ravage (Maul)
+			auras = { 451177 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
-	[441605] = {			-- Ravage
-		auras = { 451177 },
-		unit = "target",
+	{
+		[400254] = {			-- Ravage (Raze)
+			auras = { 451177 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
-	[204066] = {			-- Lunar Beam
-		auras = { 1270292 },
-		unit = "target",
+	{
+		[441605] = {			-- Ravage
+			auras = { 451177 },
+			unit = "target",
+			classes = { 11 },
+		},
+	},
+	{
+		[204066] = {			-- Lunar Beam
+			auras = { 1270292 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
 
 	-- Feral
-	[106951] = {			-- Berserk (Cat)
-		auras = { 50334, 106951, 102558 },
+	{
+		[106951] = {			-- Berserk (Cat)
+			auras = { 50334, 106951, 102558 },
+			classes = { 11 },
+		},
 	},
-	[5217] = {				-- Tiger's Fury
-		auras = { 5217 },
+	{
+		[5217] = {				-- Tiger's Fury
+			auras = { 5217 },
+			classes = { 11 },
+		},
 	},
-	[61336] = {				-- Survival Instincts
-		auras = { 61336 },
+	{
+		[61336] = {				-- Survival Instincts
+			auras = { 61336 },
+			classes = { 11 },
+		},
 	},
-	[1822] = {				-- Rake
-		auras = { 155722 },
-		unit = "target",
+	{
+		[1822] = {				-- Rake
+			auras = { 155722 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
-	[1079] = {				-- Rip
-		auras = { 1079 },
-		unit = "target",
+	{
+		[1079] = {				-- Rip
+			auras = { 1079 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
-	[1243807] = {			-- Frantic Frenzy
-		auras = { 274838, 1244079 },
-		unit = "target",
+	{
+		[1243807] = {			-- Frantic Frenzy
+			auras = { 274838, 1244079 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
-	[274837] = {			-- Feral Frenzy
-		auras = { 274838, 1244079 },
-		unit = "target",
+	{
+		[274837] = {			-- Feral Frenzy
+			auras = { 274838, 1244079 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
-	[22568] = {				-- Ravage (Ferocious Bite)
-		auras = { 441812 },
-		unit = "target",
+	{
+		[22568] = {				-- Ravage (Ferocious Bite)
+			auras = { 441812 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
-	[441591] = {			-- Ravage
-		auras = { 441812 },
-		unit = "target",
+	{
+		[441591] = {			-- Ravage
+			auras = { 441812 },
+			unit = "target",
+			classes = { 11 },
+		},
 	},
 
 	-- Restoration
-	[8936] = {				-- Regrowth
-		auras = { 8936 },
+	{
+		[8936] = {				-- Regrowth
+			auras = { 8936 },
+			classes = { 11 },
+		},
 	},
-	[48438] = {				-- Wild Growth
-		auras = { 48438 },
+	{
+		[48438] = {				-- Wild Growth
+			auras = { 48438 },
+			classes = { 11 },
+		},
 	},
-	[145205] = {			-- Efflorescence
-		auras = { 145205 },
+	{
+		[145205] = {			-- Efflorescence
+			auras = { 145205 },
+			classes = { 11 },
+		},
 	},
-	[774] = {				-- Rejuvenation
-		auras = { 774 },
+	{
+		[774] = {				-- Rejuvenation
+			auras = { 774 },
+			classes = { 11 },
+		},
 	},
-	[33763] = {				-- Lifebloom
-		auras = { 33763 },
+	{
+		[33763] = {				-- Lifebloom
+			auras = { 33763 },
+			classes = { 11 },
+		},
 	},
-	[102342] = {			-- Ironbark
-		auras = { 102342 },
+	{
+		[102342] = {			-- Ironbark
+			auras = { 102342 },
+			classes = { 11 },
+		},
 	},
-	[474750] = {			-- Symbiotic Relationship
-		auras = { 474754, 474750 },
+	{
+		[474750] = {			-- Symbiotic Relationship
+			auras = { 474754, 474750 },
+			classes = { 11 },
+		},
 	},
 
 
 
 	-- Hunter
-	[1978] = {				-- Serpent Sting (Rank 1)
-		auras = { 1978 },
-		unit = "target",
-		forever = true,
+	{
+		[1978] = {				-- Serpent Sting (Rank 1)
+			auras = { 1978 },
+			unit = "target",
+			forever = true,
+			classes = { 3 },
+		},
 	},
-	[109248] = {			-- Binding Shot
-		auras = { 117526 },
-		unit = "target",
+	{
+		[109248] = {			-- Binding Shot
+			auras = { 117526 },
+			unit = "target",
+			classes = { 3 },
+		},
 	},
-	[19577] = {				-- Intimidation
-		auras = { 24394 },
-		unit = "target",
+	{
+		[19577] = {				-- Intimidation
+			auras = { 24394 },
+			unit = "target",
+			classes = { 3 },
+		},
 	},
-	[187650] = {			-- Freezing Trap
-		auras = { 3355 },
-		unit = "target",
+	{
+		[187650] = {			-- Freezing Trap
+			auras = { 3355 },
+			unit = "target",
+			classes = { 3 },
+		},
 	},
-	[5384] = {				-- Feign Death
-		auras = { 5384 },
+	{
+		[5384] = {				-- Feign Death
+			auras = { 5384 },
+			classes = { 3 },
+		},
 	},
-	[109304] = {			-- Exhilaration
-		auras = { 385540 },
+	{
+		[109304] = {			-- Exhilaration
+			auras = { 385540 },
+			classes = { 3 },
+		},
 	},
-	[781] = {				-- Disengage
-		auras = { 118922 },
+	{
+		[781] = {				-- Disengage
+			auras = { 118922 },
+			classes = { 3 },
+		},
 	},
-	[195645] = {			-- Wing Clip
-		auras = { 195645 },
-		unit = "target",
+	{
+		[195645] = {			-- Wing Clip
+			auras = { 195645 },
+			unit = "target",
+			classes = { 3 },
+		},
 	},
-	[1543] = {				-- Flare
-		duration = 20,
+	{
+		[1543] = {				-- Flare
+			duration = 20,
+			classes = { 3 },
+		},
 	},
-	[34477] = {				-- Misdirection
-		auras = { 34477,35079 },
+	{
+		[34477] = {				-- Misdirection
+			auras = { 34477,35079 },
+			classes = { 3 },
+		},
 	},
-	[136] = {				-- Mend Pet
-		auras = { 136 },
-		unit = "pet", -- need to add support
+	{
+		[136] = {				-- Mend Pet
+			auras = { 136 },
+			unit = "pet", -- need to add support
+			classes = { 3 },
+		},
 	},
-	[264735] = {			-- Survival of the Fittest
-		auras = { 264735 },
+	{
+		[264735] = {			-- Survival of the Fittest
+			auras = { 264735 },
+			classes = { 3 },
+		},
 	},
-	[186265] = {			-- Aspect of the Turtle
-		auras = { 186265 },
+	{
+		[186265] = {			-- Aspect of the Turtle
+			auras = { 186265 },
+			classes = { 3 },
+		},
 	},
-	[186257] = {			-- Aspect of the Cheetah
-		auras = { 186257, 186258 },
+	{
+		[186257] = {			-- Aspect of the Cheetah
+			auras = { 186257, 186258 },
+			classes = { 3 },
+		},
 	},
-	[321297] = {			-- Eyes of the Beast
-		auras = { 321297 },
+	{
+		[321297] = {			-- Eyes of the Beast
+			auras = { 321297 },
+			classes = { 3 },
+		},
 	},
-	[1462] = {				-- Beast Lore
-		auras = { 1462 },
-		unit = "target",
+	{
+		[1462] = {				-- Beast Lore
+			auras = { 1462 },
+			unit = "target",
+			classes = { 3 },
+		},
 	},
-	[199483] = {			-- Camouflage
-		auras = { 199483 },
+	{
+		[199483] = {			-- Camouflage
+			auras = { 199483 },
+			classes = { 3 },
+		},
 	},
 
 	-- Marksman
-	[288613] = {			-- Trueshot
-		auras = { 288613 },
+	{
+		[288613] = {			-- Trueshot
+			auras = { 288613 },
+			classes = { 3 },
+		},
 	},
-	[260243] = {			-- Volley
-		auras = { 260243 },
+	{
+		[260243] = {			-- Volley
+			auras = { 260243 },
+			classes = { 3 },
+		},
 	},
-	[257620] = {			-- Multi-Shot
-		auras = { 257622 },
+	{
+		[257620] = {			-- Multi-Shot
+			auras = { 257622 },
+			classes = { 3 },
+		},
 	},
-	[212431] = {			-- Explosive Shot
-		auras = { 212431 },
-		unit = "target",
+	{
+		[212431] = {			-- Explosive Shot
+			auras = { 212431 },
+			unit = "target",
+			classes = { 3 },
+		},
 	},
-	[474421] = {			-- Intimidation
-		auras = { 474421 },
-		unit = "target",
+	{
+		[474421] = {			-- Intimidation
+			auras = { 474421 },
+			unit = "target",
+			classes = { 3 },
+		},
 	},
 
 	-- Beast Mastery
-	[217200] = {			-- Barbed Shot
-		auras = { 246152 },
+	{
+		[217200] = {			-- Barbed Shot
+			auras = { 246152 },
+			classes = { 3 },
+		},
 	},
-	[1264359] = {			-- Wild Thrash (Beast Cleave)
-		auras = { 268877 },
+	{
+		[1264359] = {			-- Wild Thrash (Beast Cleave)
+			auras = { 268877 },
+			classes = { 3 },
+		},
 	},
-	[19574] = {				-- Bestial Wrath
-		auras = { 19574 },
+	{
+		[19574] = {				-- Bestial Wrath
+			auras = { 19574 },
+			classes = { 3 },
+		},
 	},
 
 	-- Survival
-	[1250646] = {			-- Takedown
-		auras = { 1250646 },
+	{
+		[1250646] = {			-- Takedown
+			auras = { 1250646 },
+			classes = { 3 },
+		},
 	},
-	[259489] = {			-- Tip of the Spear (Kill Command)
-		auras = { 260286 },
+	{
+		[259489] = {			-- Tip of the Spear (Kill Command)
+			auras = { 260286 },
+			classes = { 3 },
+		},
 	},
-	[259495] = {			-- Wildfire Bomb
-		auras = { 1253171, 269747 },
-		unit = "target",
+	{
+		[259495] = {			-- Wildfire Bomb
+			auras = { 1253171, 269747 },
+			unit = "target",
+			classes = { 3 },
+		},
 	},
-	[186289] = {			-- Aspect of the Eagle
-		auras = { 186289 },
+	{
+		[186289] = {			-- Aspect of the Eagle
+			auras = { 186289 },
+			classes = { 3 },
+		},
 	},
 
 
 	-- Death Knight
-	[49039] = {				-- Lichborne
-		auras = { 49039 },
+	{
+		[49039] = {				-- Lichborne
+			auras = { 49039 },
+			classes = { 6 },
+		},
 	},
-	[43265] = {				-- Death and Decay
-		auras = { 43265, 188290 },
+	{
+		[43265] = {				-- Death and Decay
+			auras = { 43265, 188290 },
+			classes = { 6 },
+		},
 	},
-	[56222] = {				-- Dark Command
-		auras = { 56222 },
-		unit = "target",
+	{
+		[56222] = {				-- Dark Command
+			auras = { 56222 },
+			unit = "target",
+			classes = { 6 },
+		},
 	},
-	[45524] = {				-- Chains of Ice
-		auras = { 45524 },
-		unit = "target",
+	{
+		[45524] = {				-- Chains of Ice
+			auras = { 45524 },
+			unit = "target",
+			classes = { 6 },
+		},
 	},
-	[48707] = {				-- Anti-Magic Shell
-		auras = { 48707 },
+	{
+		[48707] = {				-- Anti-Magic Shell
+			auras = { 48707 },
+			classes = { 6 },
+		},
 	},
-	[48265] = {				-- Death's Advance
-		auras = { 48265 },
+	{
+		[48265] = {				-- Death's Advance
+			auras = { 48265 },
+			classes = { 6 },
+		},
 	},
-	[3714] = {				-- Path of Frost
-		auras = { 3714 },
+	{
+		[3714] = {				-- Path of Frost
+			auras = { 3714 },
+			classes = { 6 },
+		},
 	},
-	[207167] = {			-- Blinding Sleet
-		auras = { 207167 },
-		unit = "target",
+	{
+		[207167] = {			-- Blinding Sleet
+			auras = { 207167 },
+			unit = "target",
+			classes = { 6 },
+		},
 	},
-	[46585] = {				-- Raise Dead
-		duration = 60, -- can't grab totem data because secret in combat
+	{
+		[46585] = {				-- Raise Dead
+			duration = 60, -- can't grab totem data because secret in combat
+			classes = { 6 },
+		},
 	},
-	[51052] = {				-- Anti-Magic Zone
-		duration = 8,
+	{
+		[51052] = {				-- Anti-Magic Zone
+			duration = 8,
+			classes = { 6 },
+		},
 	},
-	[48792] = {				-- Icebound Fortitude
-		auras = { 48792 },
+	{
+		[48792] = {				-- Icebound Fortitude
+			auras = { 48792 },
+			classes = { 6 },
+		},
 	},
-	[439843] = {			-- Reaper's Mark
-		auras = { 434765 },
-		unit = "target",
+	{
+		[439843] = {			-- Reaper's Mark
+			auras = { 434765 },
+			unit = "target",
+			classes = { 6 },
+		},
 	},
 
 	-- Blood
-	[195292] = {			-- Death's Caress (Blood Plague)
-		auras = { 55078 },
-		unit = "target",
+	{
+		[195292] = {			-- Death's Caress (Blood Plague)
+			auras = { 55078 },
+			unit = "target",
+			classes = { 6 },
+		},
 	},
-	[108199] = {			-- Gorefiend's Grasp
-		auras = { 108199 },
-		unit = "target",
+	{
+		[108199] = {			-- Gorefiend's Grasp
+			auras = { 108199 },
+			unit = "target",
+			classes = { 6 },
+		},
 	},
-	[195182] = {			-- Marrowrend
-		auras = { 195181 },
+	{
+		[195182] = {			-- Marrowrend
+			auras = { 195181 },
+			classes = { 6 },
+		},
 	},
-	[221562] = {			-- Asphyxiate
-		auras = { 221562 },
-		unit = "target",
+	{
+		[221562] = {			-- Asphyxiate
+			auras = { 221562 },
+			unit = "target",
+			classes = { 6 },
+		},
 	},
-	[49028] = {				-- Dancing Rune Weapon
-		auras = { 81256 },
+	{
+		[49028] = {				-- Dancing Rune Weapon
+			auras = { 81256 },
+			classes = { 6 },
+		},
 	},
-	[50842] = {				-- Blood Boil (Blood Plague)
-		auras = { 55078 },
-		unit = "target",
+	{
+		[50842] = {				-- Blood Boil (Blood Plague)
+			auras = { 55078 },
+			unit = "target",
+			classes = { 6 },
+		},
 	},
-	[49998] = {				-- Death Strike (Blood Shield)
-		auras = { 77535 },
+	{
+		[49998] = {				-- Death Strike (Blood Shield)
+			auras = { 77535 },
+			classes = { 6 },
+		},
 	},
 
 	-- Frost
-	[196770] = {			-- Remorseless Winter
-		auras = { 196770 },
+	{
+		[196770] = {			-- Remorseless Winter
+			auras = { 196770 },
+			classes = { 6 },
+		},
 	},
-	[49184] = {				-- Howling Blast (Frost Fever)
-		auras = { 55095 },
-		unit = "target",
+	{
+		[49184] = {				-- Howling Blast (Frost Fever)
+			auras = { 55095 },
+			unit = "target",
+			classes = { 6 },
+		},
 	},
-	[51271] = {				-- Pillar of Frost
-		auras = { 51271 },
+	{
+		[51271] = {				-- Pillar of Frost
+			auras = { 51271 },
+			classes = { 6 },
+		},
 	},
-	[1249658] = {			-- Breath of Sindragosa
-		auras = { 1249658 },
+	{
+		[1249658] = {			-- Breath of Sindragosa
+			auras = { 1249658 },
+			classes = { 6 },
+		},
 	},
 
 	-- Unholy
-	[77575] = {				-- Outbreak (Dread Plague)
-		auras = { 1240996 },
-		unit = "target",
+	{
+		[77575] = {				-- Outbreak (Dread Plague)
+			auras = { 1240996 },
+			unit = "target",
+			classes = { 6 },
+		},
 	},
-	[55090] = {				-- Scourge Strike (Virulent Plague)
-		auras = { 191587 },
-		unit = "target",
+	{
+		[55090] = {				-- Scourge Strike (Virulent Plague)
+			auras = { 191587 },
+			unit = "target",
+			classes = { 6 },
+		},
 	},
-	[85948] = {				-- Festering Strike (Lesser Ghoul)
-		auras = { 1254252 },
+	{
+		[85948] = {				-- Festering Strike (Lesser Ghoul)
+			auras = { 1254252 },
+			classes = { 6 },
+		},
 	},
-	[444347] = {			-- Death Charge
-		auras = { 444347 },
+	{
+		[444347] = {			-- Death Charge
+			auras = { 444347 },
+			classes = { 6 },
+		},
 	},
-	[212552] = {			-- Wraith Walk
-		auras = { 444347 },
+	{
+		[212552] = {			-- Wraith Walk
+			auras = { 444347 },
+			classes = { 6 },
+		},
 	},
-	[42650] = {				-- Army of the Dead
-		auras = { 42650 },
+	{
+		[42650] = {				-- Army of the Dead
+			auras = { 42650 },
+			classes = { 6 },
+		},
 	},
-	[343294] = {			-- Soul Reaper
-		auras = { 1241521 },
-		unit = "target",
+	{
+		[343294] = {			-- Soul Reaper
+			auras = { 1241521 },
+			unit = "target",
+			classes = { 6 },
+		},
 	},
 
 
 	-- Warrior
-	[23920] = {				-- Spell Reflection
-		auras = { 23920 },
+	{
+		[23920] = {				-- Spell Reflection
+			auras = { 23920 },
+			classes = { 1 },
+		},
 	},
-	[18499] = {				-- Berserker Rage
-		auras = { 18499 },
+	{
+		[18499] = {				-- Berserker Rage
+			auras = { 18499 },
+			classes = { 1 },
+		},
 	},
-	[46968] = {				-- Shockwave
-		auras = { 132168 },
-		unit = "target",
+	{
+		[46968] = {				-- Shockwave
+			auras = { 132168 },
+			unit = "target",
+			classes = { 1 },
+		},
 	},
-	[107570] = {			-- Storm Bolt
-		auras = { 132169 },
-		unit = "target",
+	{
+		[107570] = {			-- Storm Bolt
+			auras = { 132169 },
+			unit = "target",
+			classes = { 1 },
+		},
 	},
-	[1715] = {				-- Hamstring
-		auras = { 1715 },
-		unit = "target",
+	{
+		[1715] = {				-- Hamstring
+			auras = { 1715 },
+			unit = "target",
+			classes = { 1 },
+		},
 	},
-	[97462] = {				-- Rallying Cry
-		auras = { 97462 },
+	{
+		[97462] = {				-- Rallying Cry
+			auras = { 97462 },
+			classes = { 1 },
+		},
 	},
-	[355] = {				-- Taunt
-		auras = { 355 },
-		unit = "target",
+	{
+		[355] = {				-- Taunt
+			auras = { 355 },
+			unit = "target",
+			classes = { 1 },
+		},
 	},
-	[100] = {				-- Charge
-		auras = { 105771 },
-		unit = "target",
+	{
+		[100] = {				-- Charge
+			auras = { 105771 },
+			unit = "target",
+			classes = { 1 },
+		},
 	},
 
 	-- Arms
-	[446035] = {				-- Bladestorm
-		auras = { 446035 },
+	{
+		[446035] = {				-- Bladestorm
+			auras = { 446035 },
+			classes = { 1 },
+		},
 	},
-	[118038] = {				-- Die by the Sword
-		auras = { 118038 },
+	{
+		[118038] = {				-- Die by the Sword
+			auras = { 118038 },
+			classes = { 1 },
+		},
 	},
-	[167105] = {				-- Colossus Smash
-		auras = { 208086 },
-		unit = "target",
+	{
+		[167105] = {				-- Colossus Smash
+			auras = { 208086 },
+			unit = "target",
+			classes = { 1 },
+		},
 	},
-	[772] = {					-- Rend
-		auras = { 388539 },
-		unit = "target",
+	{
+		[772] = {					-- Rend
+			auras = { 388539 },
+			unit = "target",
+			classes = { 1 },
+		},
 	},
 
 	-- Fury
-	[190411] = {				-- Whirlwind
-		auras = { 85739 },
+	{
+		[190411] = {				-- Whirlwind
+			auras = { 85739 },
+			classes = { 1 },
+		},
 	},
-	[1719] = {					-- Recklessness
-		auras = { 1719 },
+	{
+		[1719] = {					-- Recklessness
+			auras = { 1719 },
+			classes = { 1 },
+		},
 	},
-	[107574] = {				-- Avatar
-		auras = { 107574 },
+	{
+		[107574] = {				-- Avatar
+			auras = { 107574 },
+			classes = { 1 },
+		},
 	},
-	[5308] = {					-- Execute (Sudden Death)
-		auras = { 52437 },
+	{
+		[5308] = {					-- Execute (Sudden Death)
+			auras = { 52437 },
+			classes = { 1 },
+		},
 	},
 
 	-- Protection
-	[190456] = {				-- Ignore Pain
-		auras = { 190456 },
+	{
+		[190456] = {				-- Ignore Pain
+			auras = { 190456 },
+			classes = { 1 },
+		},
 	},
-	[2565] = {					-- Shield Block
-		auras = { 132404 },
+	{
+		[2565] = {					-- Shield Block
+			auras = { 132404 },
+			classes = { 1 },
+		},
 	},
-	[386071] = {				-- Disrupting Shout
-		auras = { 386071 },
-		unit = "target",
+	{
+		[386071] = {				-- Disrupting Shout
+			auras = { 386071 },
+			unit = "target",
+			classes = { 1 },
+		},
 	},
-	[1160] = {					-- Demoralizing Shout
-		auras = { 1160 },
-		unit = "target",
+	{
+		[1160] = {					-- Demoralizing Shout
+			auras = { 1160 },
+			unit = "target",
+			classes = { 1 },
+		},
 	},
-	[12323] = {					-- Piercing Howl
-		auras = { 12323 },
-		unit = "target",
+	{
+		[12323] = {					-- Piercing Howl
+			auras = { 12323 },
+			unit = "target",
+			classes = { 1 },
+		},
 	},
-	[871] = {					-- Shield Wall
-		auras = { 871 },
+	{
+		[871] = {					-- Shield Wall
+			auras = { 871 },
+			classes = { 1 },
+		},
 	},
 
 
 	-- Paladin
-	[433568] = {				-- Rite of Sanctification
-		auras = { 433550 },
+	{
+		[433568] = {				-- Rite of Sanctification
+			auras = { 433550 },
+			classes = { 2 },
+		},
 	},
-	[642] = {					-- Divine Shield
-		auras = { 642 },
+	{
+		[642] = {					-- Divine Shield
+			auras = { 642 },
+			classes = { 2 },
+		},
 	},
-	[190784] = {				-- Divine Steed
-		auras = { 254474 },
+	{
+		[190784] = {				-- Divine Steed
+			auras = { 254474 },
+			classes = { 2 },
+		},
 	},
-	[1044] = {					-- Blessing of Freedom
-		auras = { 1044 },
+	{
+		[1044] = {					-- Blessing of Freedom
+			auras = { 1044 },
+			classes = { 2 },
+		},
 	},
-	[1022] = {					-- Blessing of Protection
-		auras = { 1022 },
+	{
+		[1022] = {					-- Blessing of Protection
+			auras = { 1022 },
+			classes = { 2 },
+		},
 	},
-	[6940] = {					-- Blessing of Sacrifice
-		auras = { 6940 },
+	{
+		[6940] = {					-- Blessing of Sacrifice
+			auras = { 6940 },
+			classes = { 2 },
+		},
 	},
-	[62124] = {					-- Hand of Reckoning
-		auras = { 62124 },
-		unit = "target",
+	{
+		[62124] = {					-- Hand of Reckoning
+			auras = { 62124 },
+			unit = "target",
+			classes = { 2 },
+		},
 	},
-	[853] = {					-- Hammer of Justice
-		auras = { 853 },
-		unit = "target",
+	{
+		[853] = {					-- Hammer of Justice
+			auras = { 853 },
+			unit = "target",
+			classes = { 2 },
+		},
 	},
-	[115750] = {				-- Blinding Light
-		auras = { 105421 },
-		unit = "target",
+	{
+		[115750] = {				-- Blinding Light
+			auras = { 105421 },
+			unit = "target",
+			classes = { 2 },
+		},
 	},
-	[375576] = {				-- Divine Hammer (Divine Toll)
-		auras = { 198034 },
+	{
+		[375576] = {				-- Divine Hammer (Divine Toll)
+			auras = { 198034 },
+			classes = { 2 },
+		},
 	},
-	[403876] = {				-- Divine Protection
-		auras = { 403876 },
+	{
+		[403876] = {				-- Divine Protection
+			auras = { 403876 },
+			classes = { 2 },
+		},
 	},
 
 	-- Holy
-	[275773] = {				-- Judgment
-		auras = { 414022 },
-		unit = "target",
+	{
+		[275773] = {				-- Judgment
+			auras = { 414022 },
+			unit = "target",
+			classes = { 2 },
+		},
 	},
-	[31821] = {					-- Aura Mastery
-		auras = { 31821 },
+	{
+		[31821] = {					-- Aura Mastery
+			auras = { 31821 },
+			classes = { 2 },
+		},
 	},
-	[498] = {					-- Divine Protection
-		auras = { 498 },
+	{
+		[498] = {					-- Divine Protection
+			auras = { 498 },
+			classes = { 2 },
+		},
 	},
 
 	-- Retribution
-	[24275] = {					-- Hammer of Wrath (Judgment)
-		auras = { 197277 },
-		unit = "target",
+	{
+		[24275] = {					-- Hammer of Wrath (Judgment)
+			auras = { 197277 },
+			unit = "target",
+			classes = { 2 },
+		},
 	},
-	[20271] = {					-- Judgment
-		auras = { 197277 },
-		unit = "target",
+	{
+		[20271] = {					-- Judgment
+			auras = { 197277 },
+			unit = "target",
+			classes = { 2 },
+		},
 	},
-	[255937] = {				-- Truth's Wake (Wake of Ashes)
-		auras = { 403695 },
-		unit = "target",
+	{
+		[255937] = {				-- Truth's Wake (Wake of Ashes)
+			auras = { 403695 },
+			unit = "target",
+			classes = { 2 },
+		},
 	},
-	[427453] = {				-- Hammer of Light (Wake of Ashes - Templar)
-		auras = { 427441 }, --requires ACTIONBAR_UPDATE_USABLE, look into better solution later
+	{
+		[427453] = {				-- Hammer of Light (Wake of Ashes - Templar)
+			auras = { 427441 }, --requires ACTIONBAR_UPDATE_USABLE, look into better solution later
+			classes = { 2 },
+		},
 	},
-	[31884] = {					-- Avenging Wrath
-		auras = { 31884 },
+	{
+		[31884] = {					-- Avenging Wrath
+			auras = { 31884 },
+			classes = { 2 },
+		},
 	},
-	[343527] = {				-- Execution Sentence
-		auras = { 1260251 },
-		unit = "target",
+	{
+		[343527] = {				-- Execution Sentence
+			auras = { 1260251 },
+			unit = "target",
+			classes = { 2 },
+		},
 	},
-	[184575] = {				-- Execution Sentence
-		auras = { 383346 },
-		unit = "target",
+	{
+		[184575] = {				-- Execution Sentence
+			auras = { 383346 },
+			unit = "target",
+			classes = { 2 },
+		},
 	},
 
 
 	-- Protection
-	[31884] = {					-- Avenging Wrath
-		auras = { 31884 },
+	{
+		[389539] = {				-- Avenging Wrath (Sentinel)
+			auras = { 389539 },
+			classes = { 2 },
+		},
 	},
-	[389539] = {				-- Avenging Wrath (Sentinel)
-		auras = { 389539 },
+	{
+		[432472] = {				-- Sacred Weapon / Holy Bulwark
+			auras = { 432496, 432502 },
+			classes = { 2 },
+		},
 	},
-	[432472] = {				-- Sacred Weapon / Holy Bulwark
-		auras = { 432496, 432502 },
+	{
+		[432459] = {				-- Sacred Weapon / Holy Bulwark
+			auras = { 432496, 432502 },
+			classes = { 2 },
+		},
 	},
-	[432459] = {				-- Sacred Weapon / Holy Bulwark
-		auras = { 432496, 432502 },
+	{
+		[31935] = {					-- Avenger's Shield
+			auras = { 31935 },
+			unit = "target",
+			classes = { 2 },
+		},
 	},
-	[31935] = {					-- Avenger's Shield
-		auras = { 31935 },
-		unit = "target",
+	{
+		[31850] = {					-- Ardent Defender
+			auras = { 31850 },
+			classes = { 2 },
+		},
 	},
-	[31850] = {					-- Ardent Defender
-		auras = { 31850 },
+	{
+		[26573] = {					-- Concecration
+			auras = { 204242 },
+			unit = "target",
+			classes = { 2 },
+		},
 	},
-	[26573] = {					-- Concecration
-		auras = { 204242 },
-		unit = "target",
+	{
+		[53600] = {					-- Shield of the Righteous
+			auras = { 132403 },
+			classes = { 2 },
+		},
 	},
-	[53600] = {					-- Shield of the Righteous
-		auras = { 132403 },
+	{
+		[204019] = {				-- Blessed Hammer
+			auras = { 204301 },
+			unit = "target",
+			classes = { 2 },
+		},
 	},
-	[204019] = {				-- Blessed Hammer
-		auras = { 204301 },
-		unit = "target",
+	{
+		[86659] = {					-- Guardian of Ancient Kings
+			auras = { 212641 },
+			classes = { 2 },
+		},
 	},
-	[86659] = {					-- Guardian of Ancient Kings
-		auras = { 212641 },
+	{
+		[204018] = {				-- Blessing of Spellwarding
+			auras = { 204018 },
+			classes = { 2 },
+		},
 	},
-	[204018] = {				-- Blessing of Spellwarding
-		auras = { 204018 },
+	{
+		[275779] = {				-- Judgment
+			auras = { 197277 },
+			unit = "target",
+			classes = { 2 },
+		},
 	},
-	[275779] = {				-- Judgment
-		auras = { 197277 },
-		unit = "target",
-	},
-	[1241413] = {				-- Hammer of Wrath (Judgment)
-		auras = { 197277 },
-		unit = "target",
+	{
+		[1241413] = {				-- Hammer of Wrath (Judgment)
+			auras = { 197277 },
+			unit = "target",
+			classes = { 2 },
+		},
 	},
 
 
 	-- Warlock
-	[104773] = {				-- Unending Resolve
-		auras = { 104773 },
+	{
+		[104773] = {				-- Unending Resolve
+			auras = { 104773 },
+			classes = { 9 },
+		},
 	},
-	[108416] = {				-- Dark Pact
-		auras = { 108416 },
+	{
+		[108416] = {				-- Dark Pact
+			auras = { 108416 },
+			classes = { 9 },
+		},
 	},
-	[111771] = {				-- Demonic Gateway
-		auras = { 113942 },
+	{
+		[111771] = {				-- Demonic Gateway
+			auras = { 113942 },
+			classes = { 9 },
+		},
 	},
-	[385899] = {				-- Soulburn
-		auras = { 387626 },
+	{
+		[385899] = {				-- Soulburn
+			auras = { 387626 },
+			classes = { 9 },
+		},
 	},
-	[334275] = {				-- Curse of Exhaustion
-		auras = { 334275 },
-		unit = "target",
+	{
+		[334275] = {				-- Curse of Exhaustion
+			auras = { 334275 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
-	[334275] = {				-- Curse of Exhaustion
-		auras = { 334275 },
-		unit = "target",
+	{
+		[702] = {					-- Curse of Weakness
+			auras = { 702 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
-	[702] = {					-- Curse of Weakness
-		auras = { 702 },
-		unit = "target",
+	{
+		[1714] = {					-- Curse of Weakness
+			auras = { 1714 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
-	[1714] = {					-- Curse of Weakness
-		auras = { 1714 },
-		unit = "target",
+	{
+		[48018] = {					-- Demonic Circle
+			auras = { 48018 },
+			classes = { 9 },
+		},
 	},
-	[48018] = {					-- Demonic Circle
-		auras = { 48018 },
+	{
+		[20707] = {					-- Soulstone
+			auras = { 20707 },
+			classes = { 9 },
+		},
 	},
-	[20707] = {					-- Soulstone
-		auras = { 20707 },
+	{
+		[6789] = {					-- Mortal Coil
+			auras = { 6789 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
-	[6789] = {					-- Mortal Coil
-		auras = { 6789 },
-		unit = "target",
+	{
+		[5782] = {					-- Fear
+			auras = { 118699 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
-	[5782] = {					-- Fear
-		auras = { 118699 },
-		unit = "target",
+	{
+		[445468] = {				-- Wither
+			auras = { 445474 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
-	[445468] = {				-- Wither
-		auras = { 445474 },
-		unit = "target",
+	{
+		[5484] = {					-- Howl of Terror
+			auras = { 5484 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
-	[5484] = {					-- Howl of Terror
-		auras = { 5484 },
-		unit = "target",
-	},
-	[442804] = {				-- Curse of the Satyr
-		auras = { 442804 },
-		unit = "target",
+	{
+		[442804] = {				-- Curse of the Satyr
+			auras = { 442804 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
 
 	-- Affliction
-	[48181] = {					-- Haunt
-		auras = { 48181 },
-		unit = "target",
+	{
+		[48181] = {					-- Haunt
+			auras = { 48181 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
 	--[172] = {					-- Corruption
 	--	auras = { 146739 }, -- infinite duration once applied, may need to add in talent modifier
 	--	unit = "target",
+	--	classes = { 9 },
 	--},
-	[980] = {					-- Haunt
-		auras = { 980 },
-		unit = "target",
+	{
+		[980] = {					-- Haunt
+			auras = { 980 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
-	[205180] = {				-- Summon Darkglare
-		auras = { 205180 },
+	{
+		[205180] = {				-- Summon Darkglare
+			auras = { 205180 },
+			classes = { 9 },
+		},
 	},
-	[1259790] = {				-- Unstable Affliction
-		auras = { 1259790 },
-		unit = "target",
+	{
+		[1259790] = {				-- Unstable Affliction
+			auras = { 1259790 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
-	[27243] = {					-- Seed of Corruption
-		auras = { 27243 },
-		unit = "target",
+	{
+		[27243] = {					-- Seed of Corruption
+			auras = { 27243 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
-	[30283] = {					-- Shadowfury
-		auras = { 30283 },
-		unit = "target",
+	{
+		[30283] = {					-- Shadowfury
+			auras = { 30283 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
-	[710] = {					-- Banish
-		auras = { 710 },
-		unit = "target",
+	{
+		[710] = {					-- Banish
+			auras = { 710 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
-	[5697] = {					-- Unending Breath
-		auras = { 5697 },
+	{
+		[5697] = {					-- Unending Breath
+			auras = { 5697 },
+			classes = { 9 },
+		},
 	},
 
 	-- Demonology
-	[264178] = {				-- Demonbolt
-		auras = { 264173 },
+	{
+		[264178] = {				-- Demonbolt
+			auras = { 264173 },
+			classes = { 9 },
+		},
 	},
-	[119914] = {				-- Axe Toss
-		auras = { 89766 },
-		unit = "target",
+	{
+		[119914] = {				-- Axe Toss
+			auras = { 89766 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
-	[1276672] = {				-- Summon Doomguard
-		auras = { 1276672 },
+	{
+		[1276672] = {				-- Summon Doomguard
+			auras = { 1276672 },
+			classes = { 9 },
+		},
 	},
-	[1276467] = {				-- Grimoire: Fel Ravager
-		auras = { 1288950 },
+	{
+		[1276467] = {				-- Grimoire: Fel Ravager
+			auras = { 1288950 },
+			classes = { 9 },
+		},
 	},
-	[388215] = {				-- Devour Magic (Grimoire: Fel Ravager)
-		auras = { 1276610 },
+	{
+		[388215] = {				-- Devour Magic (Grimoire: Fel Ravager)
+			auras = { 1276610 },
+			classes = { 9 },
+		},
 	},
 
 	-- Destruction
-	[17962] = {					-- Backdraft (Conflagrate)
-		auras = { 117828 },
+	{
+		[17962] = {					-- Backdraft (Conflagrate)
+			auras = { 117828 },
+			classes = { 9 },
+		},
 	},
-	[17877] = {					-- Shadowburn
-		auras = { 1311913 },
-		unit = "target",
+	{
+		[17877] = {					-- Shadowburn
+			auras = { 1311913 },
+			unit = "target",
+			classes = { 9 },
+		},
 	},
-	[1122] = {					-- Rain of Chaos
-		auras = { 266087 },
+	{
+		[1122] = {					-- Rain of Chaos
+			auras = { 266087 },
+			classes = { 9 },
+		},
 	},
 
 
 	-- Mage
-	[130] = {					-- Slow Fall
-		auras = { 130 },
+	{
+		[130] = {					-- Slow Fall
+			auras = { 130 },
+			classes = { 8 },
+		},
 	},
-	[342245] = {				-- Alter Time
-		auras = { 342246 },
+	{
+		[342245] = {				-- Alter Time
+			auras = { 342246 },
+			classes = { 8 },
+		},
 	},
-	[342247] = {				-- Alter Time (On Use)
-		auras = { 342246 },
+	{
+		[342247] = {				-- Alter Time (On Use)
+			auras = { 342246 },
+			classes = { 8 },
+		},
 	},
-	[55342] = {					-- Mirror Image
-		auras = { 55342 },
+	{
+		[55342] = {					-- Mirror Image
+			auras = { 55342 },
+			classes = { 8 },
+		},
 	},
-	[45438] = {					-- Ice Block
-		auras = { 45438 },
+	{
+		[45438] = {					-- Ice Block
+			auras = { 45438 },
+			classes = { 8 },
+		},
 	},
-	[110959] = {				-- Greater Invisibility
-		auras = { 110960 },
+	{
+		[110959] = {				-- Greater Invisibility
+			auras = { 110960 },
+			classes = { 8 },
+		},
 	},
-	[122] = {					-- Frost Nova
-		auras = { 122 },
-		unit = "target",
+	{
+		[122] = {					-- Frost Nova
+			auras = { 122 },
+			unit = "target",
+			classes = { 8 },
+		},
 	},
-	[118] = {					-- Polymorph
-		auras = { 219393 },
-		unit = "target",
+	{
+		[118] = {					-- Polymorph
+			auras = { 219393 },
+			unit = "target",
+			classes = { 8 },
+		},
 	},
-	[414658] = {				-- Ice Cold (Ice Block Talent)
-		auras = { 414658 },
+	{
+		[414658] = {				-- Ice Cold (Ice Block Talent)
+			auras = { 414658 },
+			classes = { 8 },
+		},
 	},
-	[31661] = {					-- Dragon's Breath
-		auras = { 31661 },
-		unit = "target",
+	{
+		[31661] = {					-- Dragon's Breath
+			auras = { 31661 },
+			unit = "target",
+			classes = { 8 },
+		},
 	},
 
 	-- Arcane
-	[5143] = {					-- Arcane Missiles
-		auras = { 263725 },
+	{
+		[5143] = {					-- Arcane Missiles
+			auras = { 263725 },
+			classes = { 8 },
+		},
 	},
-	[321507] = {				-- Touch of the Magi
-		auras = { 210824 },
-		unit = "target",
+	{
+		[321507] = {				-- Touch of the Magi
+			auras = { 210824 },
+			unit = "target",
+			classes = { 8 },
+		},
 	},
-	[235450] = {				-- Prismatic Barrier
-		auras = { 235450 },
+	{
+		[235450] = {				-- Prismatic Barrier
+			auras = { 235450 },
+			classes = { 8 },
+		},
 	},
-	[365350] = {				-- Arcane Surge
-		auras = { 365362 },
+	{
+		[365350] = {				-- Arcane Surge
+			auras = { 365362 },
+			classes = { 8 },
+		},
 	},
 
 	-- Fire
-	[235313] = {				-- Blazing Barrier
-		auras = { 235313 },
+	{
+		[235313] = {				-- Blazing Barrier
+			auras = { 235313 },
+			classes = { 8 },
+		},
 	},
-	[190319] = {				-- Combustion
-		auras = { 190319 },
+	{
+		[190319] = {				-- Combustion
+			auras = { 190319 },
+			classes = { 8 },
+		},
 	},
 
 	-- Frost
-	[11426] = {					-- Ice Barrier
-		auras = { 11426 },
+	{
+		[11426] = {					-- Ice Barrier
+			auras = { 11426 },
+			classes = { 8 },
+		},
 	},
 
 
 	-- Shaman
-	[108271] = {				-- Astral Shift
-		auras = { 108271 },
+	{
+		[108271] = {				-- Astral Shift
+			auras = { 108271 },
+			classes = { 7 },
+		},
 	},
-	[58875] = {					-- Spirit Walk
-		auras = { 58875 },
+	{
+		[58875] = {					-- Spirit Walk
+			auras = { 58875 },
+			classes = { 7 },
+		},
 	},
-	[51485] = {					-- Earthgrab Totem
-		auras = { 64695 },
+	{
+		[51485] = {					-- Earthgrab Totem
+			auras = { 64695 },
+			classes = { 7 },
+		},
 	},
-	[192106] = {				-- Lightning Shield
-		auras = { 192106 },
+	{
+		[192106] = {				-- Lightning Shield
+			auras = { 192106 },
+			classes = { 7 },
+		},
 	},
-	[462854] = {				-- Skyfury
-		auras = { 462854 },
+	{
+		[462854] = {				-- Skyfury
+			auras = { 462854 },
+			classes = { 7 },
+		},
 	},
-	[974] = {					-- Earth Shield
-		auras = { 383648 },
+	{
+		[974] = {					-- Earth Shield
+			auras = { 383648 },
+			classes = { 7 },
+		},
 	},
-	[470411] = {				-- Flame Shock
-		auras = { 188389 },
-		unit = "target",
+	{
+		[470411] = {				-- Flame Shock
+			auras = { 188389 },
+			unit = "target",
+			classes = { 7 },
+		},
 	},
-	[470057] = {				-- Voltaic Blaze (Flame Shock)
-		auras = { 188389 },
-		unit = "target",
+	{
+		[470057] = {				-- Voltaic Blaze (Flame Shock)
+			auras = { 188389 },
+			unit = "target",
+			classes = { 7 },
+		},
 	},
-	[79206] = {					-- Spiritwalker's Grace
-		auras = { 79206 },
+	{
+		[79206] = {					-- Spiritwalker's Grace
+			auras = { 79206 },
+			classes = { 7 },
+		},
 	},
-	[51514] = {					-- Hex
-		auras = { 51514 },
-		unit = "target",
+	{
+		[51514] = {					-- Hex
+			auras = { 51514 },
+			unit = "target",
+			classes = { 7 },
+		},
 	},
 
 	-- Enhancement
-	[187874] = {				-- Crash Lightning
-		auras = { 1252415 },
+	{
+		[187874] = {				-- Crash Lightning
+			auras = { 1252415 },
+			classes = { 7 },
+		},
 	},
-	[114051] = {				-- Ascendance
-		auras = { 114051 },
+	{
+		[114051] = {				-- Ascendance
+			auras = { 114051 },
+			classes = { 7 },
+		},
 	},
 
 	-- Elemental
-	[51505] = {					-- Lava Burst
-		auras = { 77762 },
+	{
+		[51505] = {					-- Lava Burst
+			auras = { 77762 },
+			classes = { 7 },
+		},
 	},
-	[191634] = {				-- Stormkeeper
-		auras = { 191634 },
+	{
+		[191634] = {				-- Stormkeeper
+			auras = { 191634 },
+			classes = { 7 },
+		},
 	},
-	[117014] = {				-- Elemental Blast
-		auras = { 173184, 173183, 118522 },
+	{
+		[117014] = {				-- Elemental Blast
+			auras = { 173184, 173183, 118522 },
+			classes = { 7 },
+		},
 	},
-	[114050] = {				-- Ascendance
-		auras = { 114050 },
+	{
+		[114050] = {				-- Ascendance
+			auras = { 114050 },
+			classes = { 7 },
+		},
 	},
 
 	-- Restoration
-	[73920] = {					-- Healing Rain
-		auras = { 1307888 },
+	{
+		[73920] = {					-- Healing Rain
+			auras = { 1307888 },
+			classes = { 7 },
+		},
 	},
-	[444995] = {				-- Surging Totem (Healing Rain)
-		auras = { 1307888 },
+	{
+		[444995] = {				-- Surging Totem (Healing Rain)
+			auras = { 1307888 },
+			classes = { 7 },
+		},
 	},
-	[52127] = {					-- Water Shield
-		auras = { 52127 },
+	{
+		[52127] = {					-- Water Shield
+			auras = { 52127 },
+			classes = { 7 },
+		},
 	},
-	[114052] = {				-- Ascendance
-		auras = { 114052 },
+	{
+		[114052] = {				-- Ascendance
+			auras = { 114052 },
+			classes = { 7 },
+		},
 	},
-	[61295] = {					-- Riptide
-		auras = { 61295 },
+	{
+		[61295] = {					-- Riptide
+			auras = { 61295 },
+			classes = { 7 },
+		},
 	},
 
 
 	-- Rogue
-	[5277] = {					-- Evasion
-		auras = { 5277 },
+	{
+		[5277] = {					-- Evasion
+			auras = { 5277 },
+			classes = { 4 },
+		},
 	},
-	[1966] = {					-- Feint
-		auras = { 1966 },
+	{
+		[1966] = {					-- Feint
+			auras = { 1966 },
+			classes = { 4 },
+		},
 	},
-	[2094] = {					-- Blind
-		auras = { 2094, 427773 },
-		unit = "target",
+	{
+		[2094] = {					-- Blind
+			auras = { 2094, 427773 },
+			unit = "target",
+			classes = { 4 },
+		},
 	},
-	[408] = {					-- Kidney Shot
-		auras = { 408 },
-		unit = "target",
+	{
+		[408] = {					-- Kidney Shot
+			auras = { 408 },
+			unit = "target",
+			classes = { 4 },
+		},
 	},
-	[1833] = {					-- Cheap Shot
-		auras = { 1833 },
-		unit = "target",
+	{
+		[1833] = {					-- Cheap Shot
+			auras = { 1833 },
+			unit = "target",
+			classes = { 4 },
+		},
 	},
-	[2983] = {					-- Sprint
-		auras = { 2983 },
+	{
+		[2983] = {					-- Sprint
+			auras = { 2983 },
+			classes = { 4 },
+		},
 	},
-	[185311] = {				-- Crimson Vial
-		auras = { 185311 },
+	{
+		[185311] = {				-- Crimson Vial
+			auras = { 185311 },
+			classes = { 4 },
+		},
 	},
-	[31224] = {					-- Cloak of Shadows
-		auras = { 31224 },
+	{
+		[31224] = {					-- Cloak of Shadows
+			auras = { 31224 },
+			classes = { 4 },
+		},
 	},
-	[315496] = {				-- Slice and Dice
-		auras = { 315496 },
+	{
+		[315496] = {				-- Slice and Dice
+			auras = { 315496 },
+			classes = { 4 },
+		},
 	},
-	[1856] = {					-- Vanish
-		auras = { 11327 },
+	{
+		[1856] = {					-- Vanish
+			auras = { 11327 },
+			classes = { 4 },
+		},
 	},
-	[114018] = {				-- Shroud of Concealment
-		auras = { 114018 },
+	{
+		[114018] = {				-- Shroud of Concealment
+			auras = { 114018 },
+			classes = { 4 },
+		},
 	},
-	[6770] = {					-- Sap
-		auras = { 6770 },
-		unit = "target",
+	{
+		[6770] = {					-- Sap
+			auras = { 6770 },
+			unit = "target",
+			classes = { 4 },
+		},
 	},
-	[115191] = {				-- Subterfuge (Stealth)
-		auras = { 115192 },
+	{
+		[115191] = {				-- Subterfuge (Stealth)
+			auras = { 115192 },
+			classes = { 4 },
+		},
 	},
 
 	-- Outlaw
-	[1214909] = {				-- Roll the Bones
-		auras = { 1214933, 1214934, 1214935, 1214937 }, -- 1, 2, 3, jackpot
+	{
+		[1214909] = {				-- Roll the Bones
+			auras = { 1214933, 1214934, 1214935, 1214937 }, -- 1, 2, 3, jackpot
+			classes = { 4 },
+		},
 	},
-	[271877] = {				-- Blade Rush
-		auras = { 271896, },
+	{
+		[271877] = {				-- Blade Rush
+			auras = { 271896, },
+			classes = { 4 },
+		},
 	},
-	[13877] = {					-- Blade Flurry
-		auras = { 13877 },
+	{
+		[13877] = {					-- Blade Flurry
+			auras = { 13877 },
+			classes = { 4 },
+		},
 	},
-	[13750] = {					-- Adrenaline Rush
-		auras = { 13750 },
+	{
+		[13750] = {					-- Adrenaline Rush
+			auras = { 13750 },
+			classes = { 4 },
+		},
 	},
-	[381989] = {				-- Keep It Rolling
-		auras = { 1214937 }, -- jackpot
+	{
+		[381989] = {				-- Keep It Rolling
+			auras = { 1214937 }, -- jackpot
+			classes = { 4 },
+		},
 	},
 
 	-- Assassination
-	[703] = {					-- Garrote
-		auras = { 703 },
-		unit = "target",
+	{
+		[703] = {					-- Garrote
+			auras = { 703 },
+			unit = "target",
+			classes = { 4 },
+		},
 	},
-	[1943] = {					-- Rupture
-		auras = { 1943 },
-		unit = "target",
+	{
+		[1943] = {					-- Rupture
+			auras = { 1943 },
+			unit = "target",
+			classes = { 4 },
+		},
 	},
-	[385627] = {				-- Kingsbane
-		auras = { 385627 },
-		unit = "target",
+	{
+		[385627] = {				-- Kingsbane
+			auras = { 385627 },
+			unit = "target",
+			classes = { 4 },
+		},
 	},
-	[36554] = {					-- Shadowstep
-		auras = { 36554 },
+	{
+		[36554] = {					-- Shadowstep
+			auras = { 36554 },
+			classes = { 4 },
+		},
 	},
-	[32645] = {					-- Envenom
-		auras = { 32645 },
+	{
+		[32645] = {					-- Envenom
+			auras = { 32645 },
+			classes = { 4 },
+		},
 	},
-	[360194] = {				-- Deathmark
-		auras = { 360194 },
-		unit = "target",
+	{
+		[360194] = {				-- Deathmark
+			auras = { 360194 },
+			unit = "target",
+			classes = { 4 },
+		},
 	},
 
 	-- Subtlety
-	[185313] = {				-- Shadow Dance
-		auras = { 185422 },
+	{
+		[185313] = {				-- Shadow Dance
+			auras = { 185422 },
+			classes = { 4 },
+		},
 	},
-	[426591] = {				-- Goremaw's Bite
-		auras = { 426593	 },
-		unit = "target",
+	{
+		[426591] = {				-- Goremaw's Bite
+			auras = { 426593	 },
+			unit = "target",
+			classes = { 4 },
+		},
 	},
-	[121471] = {				-- Shadow Blades
-		auras = { 121471 },
+	{
+		[121471] = {				-- Shadow Blades
+			auras = { 121471 },
+			classes = { 4 },
+		},
 	},
 
 
 	-- Monk
-	[116841] = {				-- Tiger's Lust
-		auras = { 116841 },
+	{
+		[116841] = {				-- Tiger's Lust
+			auras = { 116841 },
+			classes = { 10 },
+		},
 	},
-	[109132] = {				-- Lighter Than Air (Roll)
-		auras = { 449609 },
+	{
+		[109132] = {				-- Lighter Than Air (Roll)
+			auras = { 449609 },
+			classes = { 10 },
+		},
 	},
-	[115203] = {				-- Fortifying Brew
-		auras = { 120954 },
+	{
+		[115203] = {				-- Fortifying Brew
+			auras = { 120954 },
+			classes = { 10 },
+		},
 	},
-	[116844] = {				-- Ring of Peace
-		duration = 5,
+	{
+		[116844] = {				-- Ring of Peace
+			duration = 5,
+			classes = { 10 },
+		},
 	},
-	[115078] = {				-- Paralysis
-		auras = { 115078 },
-		unit = "target",
+	{
+		[115078] = {				-- Paralysis
+			auras = { 115078 },
+			unit = "target",
+			classes = { 10 },
+		},
 	},
-	[119381] = {				-- Leg Sweep
-		auras = { 119381 },
-		unit = "target",
+	{
+		[119381] = {				-- Leg Sweep
+			auras = { 119381 },
+			unit = "target",
+			classes = { 10 },
+		},
 	},
-	[101643] = {				-- Transcendance
-		auras = { 101643 },
+	{
+		[101643] = {				-- Transcendance
+			auras = { 101643 },
+			classes = { 10 },
+		},
 	},
-	[115546] = {				-- Provoke
-		auras = { 116189 },
-		unit = "target",
+	{
+		[115546] = {				-- Provoke
+			auras = { 116189 },
+			unit = "target",
+			classes = { 10 },
+		},
 	},
-	[116680] = {				-- Thunder Focus Tea
-		auras = { 116680 },
+	{
+		[116680] = {				-- Thunder Focus Tea
+			auras = { 116680 },
+			classes = { 10 },
+		},
 	},
 
 	-- Brewmaster
-	[132578] = {				-- Invoke Niuzao, the Black Ox
-		auras = { 132578 },
+	{
+		[132578] = {				-- Invoke Niuzao, the Black Ox
+			auras = { 132578 },
+			classes = { 10 },
+		},
 	},
-	[115181] = {				-- Breath of Fire
-		auras = { 123725 },
-		unit = "target",
+	{
+		[115181] = {				-- Breath of Fire
+			auras = { 123725 },
+			unit = "target",
+			classes = { 10 },
+		},
 	},
-	[121253] = {				-- Keg Smash
-		auras = { 121253 },
-		unit = "target",
+	{
+		[121253] = {				-- Keg Smash
+			auras = { 121253 },
+			unit = "target",
+			classes = { 10 },
+		},
 	},
-	[1241059] = {				-- Celestial Infusion
-		auras = { 1241059 },
+	{
+		[1241059] = {				-- Celestial Infusion
+			auras = { 1241059 },
+			classes = { 10 },
+		},
 	},
-	[205523] = {				-- Elusive Brawler (Blackout Kick)
-		auras = { 195630 },
+	{
+		[205523] = {				-- Elusive Brawler (Blackout Kick)
+			auras = { 195630 },
+			classes = { 10 },
+		},
 	},
 
 	-- Mistweaver
-	[115151] = {				-- Renewing Mists
-		auras = { 119611 },
+	{
+		[115151] = {				-- Renewing Mists
+			auras = { 119611 },
+			classes = { 10 },
+		},
 	},
-	[116849] = {				-- Life Cocoon
-		auras = { 116849 },
+	{
+		[116849] = {				-- Life Cocoon
+			auras = { 116849 },
+			classes = { 10 },
+		},
 	},
-	[124682] = {				-- Enveloping Mist
-		auras = { 124682 },
+	{
+		[124682] = {				-- Enveloping Mist
+			auras = { 124682 },
+			classes = { 10 },
+		},
 	},
-	[325197] = {				-- Invoke Chi-Ji, the Red Crane
-		auras = { 325197 },
+	{
+		[325197] = {				-- Invoke Chi-Ji, the Red Crane
+			auras = { 325197 },
+			classes = { 10 },
+		},
 	},
-	[115294] = {				-- Mana Tea
-		auras = { 115867 },
+	{
+		[115294] = {				-- Mana Tea
+			auras = { 115867 },
+			classes = { 10 },
+		},
 	},
 
 	-- Windwalker
-	[122470] = {				-- Touch of Karma
-		auras = { 122470 },
-		unit = "target",
+	{
+		[122470] = {				-- Touch of Karma
+			auras = { 122470 },
+			unit = "target",
+			classes = { 10 },
+		},
 	},
-	[1249625] = {				-- Zenith
-		auras = { 1249625 },
+	{
+		[1249625] = {				-- Zenith
+			auras = { 1249625 },
+			classes = { 10 },
+		},
 	},
-	[1272696] = {				-- Zenith Stomp
-		auras = { 1249625 },
+	{
+		[1272696] = {				-- Zenith Stomp
+			auras = { 1249625 },
+			classes = { 10 },
+		},
 	},
 
 

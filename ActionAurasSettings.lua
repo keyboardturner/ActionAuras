@@ -2,12 +2,12 @@ local AddonName, AuraDataAddon = ...;
 
 local ICON_SIZE = 36;
 local ICON_PADDING = 4;
-local ICONS_PER_ROW = 7;
+local ICONS_PER_ROW = 9;
 local SECTION_SPACING = 8;
 local CONTENT_TOP_PADDING = 4;
 local SELECTED_TEXTURE_ATLAS = "shop-gold-rim";
 local SELECTED_TEXTURE_PADDING = 1;
-local CUSTOMIZATION_FRAME_WIDTH = 220;
+local CUSTOMIZATION_FRAME_WIDTH = 300;
 local CUSTOMIZATION_FRAME_GAP = 3;
 local CUSTOMIZATION_ICON_SIZE = 32;
 
@@ -15,12 +15,23 @@ AuraSettingsListHeaderMixin = CreateFromMixins(ListHeaderMixin, ListHeaderVisual
 AuraSettingsIconButtonMixin = {};
 
 function AuraSettingsIconButtonMixin:OnLoad()
-	self:RegisterForClicks("LeftButtonUp");
+	self:RegisterForClicks("LeftButtonUp", "RightButtonUp");
 end
 
 function AuraSettingsIconButtonMixin:SetEntry(entry)
 	self.entry = entry;
-	self.Icon:SetTexture(entry.icon);
+	if entry.atlas then
+		self.Icon:SetAtlas(entry.atlas);
+	elseif entry.icon then
+		self.Icon:SetTexture(entry.icon);
+	end
+	
+	local actionID = entry.spellID or entry.itemID or 0;
+	local isInvalid = entry.disabled or (not entry.isNewButton and (type(actionID) == "string" or actionID <= 0));
+	
+	if self.Icon.SetDesaturated then
+		self.Icon:SetDesaturated(isInvalid);
+	end
 end
 
 function AuraSettingsIconButtonMixin:SetSelected(selected)
@@ -32,9 +43,49 @@ function AuraSettingsIconButtonMixin:IsSelected()
 	return self.selected;
 end
 
-function AuraSettingsIconButtonMixin:OnClick()
+function AuraSettingsIconButtonMixin:OnClick(button)
 	local entry = self.entry;
 	if not entry then
+		return;
+	end
+
+	if entry.isNewButton then
+		if button == "LeftButton" and self.owner then
+			self.owner:AddNewEntry(entry.categoryKey);
+		end
+		return;
+	end
+
+	if IsShiftKeyDown() and button == "LeftButton" then
+		entry.disabled = not entry.disabled;
+		
+		if entry.dbEntry then
+			entry.dbEntry.disabled = entry.disabled;
+		elseif entry.itemID then
+			local dbEntry = AuraDataAddon.itemData[entry.itemID];
+			if type(dbEntry) ~= "table" then
+				dbEntry = { auras = { dbEntry } };
+			elseif not dbEntry.auras then
+				dbEntry.auras = { dbEntry[1] };
+			end
+			dbEntry.disabled = entry.disabled;
+			AuraDataAddon.itemData[entry.itemID] = dbEntry;
+		end
+		
+		if self.owner then
+			self.owner:Refresh();
+		end
+		return;
+	end
+
+	if button == "RightButton" then
+		MenuUtil.CreateContextMenu(self, function(owner, rootDescription)
+			rootDescription:CreateButton("[PH] Delete", function()
+				if self.owner then
+					self.owner:DeleteEntry(entry);
+				end
+			end);
+		end);
 		return;
 	end
 
@@ -60,10 +111,14 @@ function AuraSettingsIconButtonMixin:OnEnter()
 	end
 
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-	if entry.itemID then
+	if entry.isNewButton then
+		GameTooltip:SetText("[PH] Add New Entry", 1, 1, 1);
+	elseif entry.itemID and type(entry.itemID) == "number" then
 		GameTooltip:SetItemByID(entry.itemID);
-	elseif entry.spellID then
+	elseif entry.spellID and type(entry.spellID) == "number" then
 		GameTooltip:SetSpellByID(entry.spellID);
+	else
+		GameTooltip:SetText(entry.name or "[PH] Placeholder Action", 1, 1, 1);
 	end
 	GameTooltip:Show();
 end
@@ -131,33 +186,43 @@ function AuraSettingsCategoryMixin:SetEntries(entries)
 	self.entries = entries;
 
 	for _, button in ipairs(self.buttons) do
-		if self.owner and self.owner:GetSelectedButton() == button then
-			self.owner:ClearSelection();
-		end
 		button:Hide();
 		button:SetParent(nil);
 	end
 	wipe(self.buttons);
 
-	local column, row = 0, 0;
+	local newButton = CreateIconButton(self.Content, self.owner);
+	newButton:SetEntry({
+		isNewButton = true,
+		categoryKey = self.key,
+		atlas = "cdm-empty",
+		name = "[PH] Add New Entry",
+	});
+	newButton:ClearAllPoints();
+	newButton:SetPoint("TOPLEFT", self.Content, "TOPLEFT", 0, 0);
+	newButton:Show();
+	table.insert(self.buttons, newButton);
+
+	local index = 1;
 	for _, entry in ipairs(entries) do
 		local button = CreateIconButton(self.Content, self.owner);
 		button:SetEntry(entry);
 		button:ClearAllPoints();
+
+		local column = index % ICONS_PER_ROW;
+		local row = math.floor(index / ICONS_PER_ROW);
 		local x = column * (ICON_SIZE + ICON_PADDING);
 		local y = -row * (ICON_SIZE + ICON_PADDING);
+
 		button:SetPoint("TOPLEFT", self.Content, "TOPLEFT", x, y);
 		button:Show();
 		table.insert(self.buttons, button);
 
-		column = column + 1;
-		if column >= ICONS_PER_ROW then
-			column = 0;
-			row = row + 1;
-		end
+		index = index + 1;
 	end
 
-	local numRows = (#entries == 0) and 0 or (math.floor((#entries - 1) / ICONS_PER_ROW) + 1);
+	local totalButtons = #entries + 1;
+	local numRows = math.ceil(totalButtons / ICONS_PER_ROW);
 	local contentHeight = (numRows > 0) and (numRows * (ICON_SIZE + ICON_PADDING) - ICON_PADDING) or 0;
 	self.Content:SetHeight(math.max(contentHeight, 1));
 
@@ -200,14 +265,189 @@ end
 
 AuraCustomizationFrameMixin = {};
 
+local function GetSpellDisplayInfo(spellID)
+	if not spellID or type(spellID) ~= "number" or spellID <= 0 then
+		return nil, nil;
+	end
+	local spellInfo = C_Spell.GetSpellInfo(spellID);
+	if not spellInfo then
+		return nil, nil;
+	end
+	return spellInfo.name, spellInfo.iconID;
+end
+
 function AuraCustomizationFrameMixin:SetEntry(entry)
 	self.entry = entry;
 	if not entry then
 		return;
 	end
 
-	self.Icon:SetTexture(entry.icon);
+	self.suppressEvents = true;
+
+	self.Icon:SetTexture(entry.icon or 134400);
 	self.Name:SetText(entry.name);
+	
+	if self.DisableCheckbox then
+		self.DisableCheckbox:SetChecked(entry.disabled or false);
+	end
+
+	local actionID = entry.spellID or entry.itemID or 0;
+	self.ActionLabel:SetText(string.format("[PH] Targeted Action: %s", entry.name));
+	
+	self.ActionEditBox:SetText((type(actionID) == "number" and actionID > 0) and tostring(actionID) or "");
+
+	local auraCount = entry.auras and #entry.auras or 0;
+	self.AuraLabel:SetText(string.format("[PH] Tracked Auras (%d)", auraCount));
+	self:RefreshAuraEditBoxText();
+
+	if self.AuraListFrame:IsShown() then
+		self.AuraListFrame:UpdateList(entry);
+	end
+
+	self.suppressEvents = false;
+end
+
+function AuraCustomizationFrameMixin:OnActionEditBoxChanged()
+	if self.suppressEvents or not self.entry then return; end
+
+	local rawText = self.ActionEditBox:GetText();
+	local newActionID = tonumber(rawText);
+
+	if not newActionID or newActionID <= 0 then
+		self.owner.nextCustomID = (self.owner.nextCustomID or 0) + 1;
+		newActionID = "custom_" .. self.owner.nextCustomID;
+	end
+
+	if self.entry.itemID then
+		local oldID = self.entry.itemID;
+		self.entry.itemID = newActionID;
+
+		local name = C_Item.GetItemNameByID(newActionID);
+		local icon = C_Item.GetItemIconByID(newActionID);
+		self.entry.name = name or (type(newActionID) == "number" and newActionID < 900000 and string.format("[PH] Item #%d", newActionID) or "[PH] New Item");
+		self.entry.icon = icon or 134400;
+
+		if oldID and oldID ~= newActionID then
+			AuraDataAddon.itemData[oldID] = nil;
+		end
+		
+		AuraDataAddon.itemData[newActionID] = AuraDataAddon.itemData[newActionID] or { self.entry.auraID or 0 };
+	else
+		local oldID = self.entry.spellID;
+		self.entry.spellID = newActionID;
+
+		local name, icon = GetSpellDisplayInfo(newActionID);
+		self.entry.name = name or (type(newActionID) == "number" and newActionID < 900000 and string.format("[PH] Spell #%d", newActionID) or "[PH] New Spell");
+		self.entry.icon = icon or 134400;
+
+		if self.entry.wrapper then
+			if oldID and oldID ~= newActionID then
+				local dbEntry = self.entry.wrapper[oldID];
+				self.entry.wrapper[oldID] = nil;
+				if dbEntry then
+					self.entry.wrapper[newActionID] = dbEntry;
+				else
+					local isTarget = (self.entry.categoryKey == "targetDebuffs");
+					self.entry.dbEntry = {
+						auras = { self.entry.auraID or 0 },
+						unit = isTarget and "target" or "player",
+						isCustom = true,
+					};
+					self.entry.wrapper[newActionID] = self.entry.dbEntry;
+				end
+			end
+		else
+			local isTarget = (self.entry.categoryKey == "targetDebuffs");
+			local dbEntry = {
+				auras = { self.entry.auraID or 0 },
+				unit = isTarget and "target" or "player",
+				isCustom = true,
+			};
+			local wrapper = { [newActionID] = dbEntry };
+			table.insert(AuraDataAddon.spellData, wrapper);
+			self.entry.wrapper = wrapper;
+			self.entry.dbEntry = dbEntry;
+		end
+	end
+
+	self.Icon:SetTexture(self.entry.icon);
+	self.Name:SetText(self.entry.name);
+	self.ActionLabel:SetText(string.format("[PH] Targeted Action: %s", self.entry.name));
+
+	if self.owner then
+		self.owner:Refresh();
+	end
+end
+
+function AuraCustomizationFrameMixin:RefreshAuraEditBoxText()
+	local auras = self.entry and self.entry.auras;
+	self.AuraEditBox:SetText((auras and #auras > 0) and table.concat(auras, ", ") or "");
+end
+
+function AuraCustomizationFrameMixin:SetAuraList(newAuras)
+	if not self.entry then return; end
+
+	self.entry.auras = newAuras;
+
+	self.entry.auraID = self.entry.auras[1] or 0;
+	local auraName = GetSpellDisplayInfo(self.entry.auraID);
+	self.entry.auraName = auraName or (self.entry.auraID > 0 and string.format("[PH] Aura #%d", self.entry.auraID) or "[PH] New Aura");
+
+	self.AuraLabel:SetText(string.format("[PH] Tracked Auras (%d)", #self.entry.auras));
+
+	if self.entry.itemID then
+		local dbEntry = AuraDataAddon.itemData[self.entry.itemID];
+		if type(dbEntry) == "table" and dbEntry.auras then
+			dbEntry.auras = self.entry.auras;
+		else
+			AuraDataAddon.itemData[self.entry.itemID] = self.entry.auras;
+		end
+	else
+		if self.entry.dbEntry then
+			self.entry.dbEntry.auras = self.entry.auras;
+		elseif self.entry.wrapper and self.entry.spellID then
+			self.entry.dbEntry = { auras = self.entry.auras, isCustom = true };
+			self.entry.wrapper[self.entry.spellID] = self.entry.dbEntry;
+		end
+	end
+
+	self:RefreshAuraEditBoxText();
+
+	if self.AuraListFrame:IsShown() then
+		self.AuraListFrame:UpdateList(self.entry);
+	end
+
+	if self.owner then
+		self.owner:Refresh();
+	end
+end
+
+function AuraCustomizationFrameMixin:AddAuraByID(newAuraID)
+	if self.suppressEvents or not self.entry then return; end
+
+	newAuraID = tonumber(newAuraID) or 0;
+	if newAuraID <= 0 then return; end
+
+	self.entry.auras = self.entry.auras or {};
+	table.insert(self.entry.auras, newAuraID);
+
+	self:SetAuraList(self.entry.auras);
+end
+
+function AuraCustomizationFrameMixin:OnAuraEditBoxChanged()
+	if self.suppressEvents or not self.entry then return; end
+
+	local rawText = self.AuraEditBox:GetText();
+	local newAuras = {};
+	for token in rawText:gmatch("[^,]+") do
+		local auraID = tonumber((token:gsub("^%s*(.-)%s*$", "%1")));
+		if auraID and auraID > 0 then
+			table.insert(newAuras, auraID);
+		end
+	end
+
+	self:SetAuraList(newAuras);
+	self.AuraEditBox:ClearFocus();
 end
 
 local function CreateCustomizationFrame(parent)
@@ -216,6 +456,7 @@ local function CreateCustomizationFrame(parent)
 	customizationFrame:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", CUSTOMIZATION_FRAME_GAP+CUSTOMIZATION_FRAME_WIDTH, 0);
 	customizationFrame:SetFrameStrata(parent:GetFrameStrata());
 	Mixin(customizationFrame, AuraCustomizationFrameMixin);
+	customizationFrame.owner = parent;
 
 	local closeButton = CreateFrame("Button", nil, customizationFrame, "UIPanelCloseButton");
 	closeButton:SetPoint("TOPRIGHT", customizationFrame, "TOPRIGHT", 0, 0);
@@ -234,22 +475,284 @@ local function CreateCustomizationFrame(parent)
 	name:SetJustifyH("LEFT");
 	customizationFrame.Name = name;
 
-	customizationFrame:Hide();
+	local actionLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	actionLabel:SetPoint("TOPLEFT", icon, "BOTTOMLEFT", 0, -16);
+	actionLabel:SetPoint("RIGHT", customizationFrame, "RIGHT", -16, 0);
+	actionLabel:SetJustifyH("LEFT");
+	actionLabel:SetText("[PH] Targeted Action: None");
+	customizationFrame.ActionLabel = actionLabel;
 
+	local actionEditBox = CreateFrame("EditBox", nil, customizationFrame, "InputBoxTemplate");
+	actionEditBox:SetSize(CUSTOMIZATION_FRAME_WIDTH - 40, 20);
+	actionEditBox:SetPoint("TOPLEFT", actionLabel, "BOTTOMLEFT", 6, -6);
+	actionEditBox:SetAutoFocus(false);
+	actionEditBox:SetScript("OnTextChanged", function(eb, isUserInput)
+		if isUserInput then
+			customizationFrame:OnActionEditBoxChanged();
+		end
+	end);
+	customizationFrame.ActionEditBox = actionEditBox;
+
+	local auraListBtn = CreateFrame("Button", nil, customizationFrame);
+	auraListBtn:SetSize(20, 20);
+	auraListBtn:SetPoint("TOPLEFT", actionEditBox, "BOTTOMLEFT", 0, -14);
+	auraListBtn:SetNormalAtlas("dressingroom-button-appearancelist-up");
+	auraListBtn:SetPushedAtlas("dressingroom-button-appearancelist-down");
+	auraListBtn:SetScript("OnClick", function()
+		local lf = customizationFrame.AuraListFrame;
+		lf:SetShown(not lf:IsShown());
+		if lf:IsShown() then
+			lf:UpdateList(customizationFrame.entry);
+		end
+	end);
+	customizationFrame.AuraListBtn = auraListBtn;
+
+	local auraLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	auraLabel:SetPoint("LEFT", auraListBtn, "RIGHT", 4, 0);
+	auraLabel:SetPoint("RIGHT", customizationFrame, "RIGHT", -16, 0);
+	auraLabel:SetJustifyH("LEFT");
+	auraLabel:SetText("[PH] Tracked Auras (0)");
+	customizationFrame.AuraLabel = auraLabel;
+
+	local auraListFrame = CreateFrame("Frame", "ActionAuraListFrame", customizationFrame);
+	auraListFrame:SetSize(240, 300);
+	auraListFrame:SetPoint("TOPLEFT", auraListBtn, "TOPRIGHT", 0, 0);
+	auraListFrame:SetFrameLevel(15);
+	auraListFrame:Hide();
+
+	local listBgBlack = auraListFrame:CreateTexture(nil, "BACKGROUND");
+	listBgBlack:SetPoint("TOPLEFT", 6, -2);
+	listBgBlack:SetPoint("BOTTOMRIGHT", -2, 4);
+	listBgBlack:SetColorTexture(0, 0, 0, 0.8);
+
+	local listBgTex = auraListFrame:CreateTexture(nil, "BORDER");
+	listBgTex:SetAllPoints();
+	listBgTex:SetAtlas("dressingroom-sideframe");
+
+	local listEditBox = CreateFrame("EditBox", nil, auraListFrame, "InputBoxTemplate");
+	listEditBox:SetSize(200, 20);
+	listEditBox:SetPoint("TOPLEFT", auraListFrame, "TOPLEFT", 16, -20);
+	listEditBox:SetAutoFocus(false);
+	listEditBox:SetScript("OnEnterPressed", function(eb)
+		local newAuraID = tonumber(eb:GetText()) or 0;
+		customizationFrame:AddAuraByID(newAuraID);
+		eb:SetText("");
+		eb:ClearFocus();
+	end);
+	listEditBox:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText("[PH] Type an Aura Spell ID and press Enter to add it to the list.", 1, 1, 1, 1, true);
+		GameTooltip:Show();
+	end);
+	listEditBox:SetScript("OnLeave", function(self)
+		GameTooltip:Hide();
+	end);
+	auraListFrame.AddAuraEditBox = listEditBox;
+
+	local listScrollFrame = CreateFrame("ScrollFrame", nil, auraListFrame);
+	listScrollFrame:SetPoint("TOPLEFT", 10, -38);
+	listScrollFrame:SetPoint("BOTTOMRIGHT", -26, 7);
+
+	local listScrollChild = CreateFrame("Frame", nil, listScrollFrame);
+	listScrollChild:SetSize(1, 1);
+	listScrollFrame:SetScrollChild(listScrollChild);
+	
+	local listScrollBar = CreateFrame("EventFrame", nil, auraListFrame, "MinimalScrollBar");
+	listScrollBar:SetPoint("TOPRIGHT", auraListFrame, "TOPRIGHT", -10, -15);
+	listScrollBar:SetPoint("BOTTOMRIGHT", auraListFrame, "BOTTOMRIGHT", -10, 10);
+	ScrollUtil.InitScrollFrameWithScrollBar(listScrollFrame, listScrollBar);
+	
+	auraListFrame.ScrollChild = listScrollChild;
+	auraListFrame.rows = {};
+
+	function auraListFrame:UpdateList(entry)
+		for _, row in ipairs(self.rows) do
+			row:Hide();
+		end
+		
+		if not entry or not entry.auras then return end
+		
+		local yOffset = 0;
+		for i, auraID in ipairs(entry.auras) do
+			local row = self.rows[i];
+			if not row then
+				row = CreateFrame("Frame", nil, self.ScrollChild);
+				row:SetSize(200, 24);
+				row:EnableMouse(true);
+				
+				local delBtn = CreateFrame("Button", nil, row);
+				delBtn:SetSize(11, 11);
+				delBtn:SetPoint("LEFT", 0, 0);
+				delBtn:SetNormalAtlas("common-search-clearbutton");
+				delBtn:SetPushedAtlas("common-search-clearbutton");
+				
+				local icon = row:CreateTexture(nil, "ARTWORK");
+				icon:SetSize(16, 16);
+				icon:SetPoint("LEFT", delBtn, "RIGHT", 4, 0);
+
+				local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
+				text:SetPoint("LEFT", icon, "RIGHT", 4, 0);
+				text:SetPoint("RIGHT", row, "RIGHT", 0, 0);
+				text:SetJustifyH("LEFT");
+				
+				row.delBtn = delBtn;
+				row.icon = icon;
+				row.text = text;
+				self.rows[i] = row;
+			end
+			
+			local spellName, spellIcon = GetSpellDisplayInfo(auraID);
+			row.icon:SetTexture(spellIcon or 134400);
+			row.text:SetText(spellName and string.format("%s (%d)", spellName, auraID) or tostring(auraID));
+
+			row:SetScript("OnEnter", function(selfRow)
+				if type(auraID) == "number" and auraID > 0 then
+					GameTooltip:SetOwner(selfRow, "ANCHOR_RIGHT");
+					GameTooltip:SetSpellByID(auraID);
+					GameTooltip:Show();
+				elseif spellName then
+					GameTooltip:SetOwner(selfRow, "ANCHOR_RIGHT");
+					GameTooltip:SetText(spellName, 1, 1, 1);
+					GameTooltip:Show();
+				end
+			end);
+			row:SetScript("OnLeave", function()
+				GameTooltip:Hide();
+			end);
+			
+			row.delBtn:SetScript("OnClick", function()
+				table.remove(entry.auras, i);
+				
+				if entry.dbEntry then
+					entry.dbEntry.auras = entry.auras;
+				elseif entry.itemID then
+					local dbEntry = AuraDataAddon.itemData[entry.itemID];
+					if type(dbEntry) == "table" then
+						dbEntry.auras = entry.auras;
+					else
+						dbEntry = { auras = entry.auras };
+					end
+					AuraDataAddon.itemData[entry.itemID] = dbEntry;
+				end
+				
+				self:UpdateList(entry);
+				customizationFrame:SetEntry(entry);
+				if customizationFrame.owner then
+					customizationFrame.owner:Refresh();
+				end
+			end);
+			
+			row:SetPoint("TOPLEFT", 0, -yOffset);
+			row:Show();
+			yOffset = yOffset + 26;
+		end
+		self.ScrollChild:SetHeight(math.max(yOffset, 1));
+	end
+
+	customizationFrame.AuraListFrame = auraListFrame;
+
+	local auraEditBox = CreateFrame("EditBox", nil, customizationFrame, "InputBoxTemplate");
+	auraEditBox:SetSize(CUSTOMIZATION_FRAME_WIDTH - 40, 20);
+	auraEditBox:SetPoint("TOPLEFT", auraListBtn, "BOTTOMLEFT", 0, -4);
+	auraEditBox:SetAutoFocus(false);
+	auraEditBox:SetScript("OnEnterPressed", function(eb)
+		customizationFrame:OnAuraEditBoxChanged();
+	end);
+	auraEditBox:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText("[PH] Type an Aura Spell ID separate by commas and press Enter to add it to the list.", 1, 1, 1, 1, true);
+		GameTooltip:Show();
+	end);
+	auraEditBox:SetScript("OnLeave", function(self)
+		GameTooltip:Hide();
+	end);
+	customizationFrame.AuraEditBox = auraEditBox;
+
+	local disableCheckbox = CreateFrame("CheckButton", nil, customizationFrame, "UICheckButtonTemplate");
+	disableCheckbox:SetSize(24, 24);
+	disableCheckbox:SetPoint("TOPLEFT", auraEditBox, "BOTTOMLEFT", -6, -8);
+	
+	disableCheckbox.Text = disableCheckbox:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	disableCheckbox.Text:SetPoint("LEFT", disableCheckbox, "RIGHT", 4, 0);
+	disableCheckbox.Text:SetText("[PH] Disable Tracking");
+	
+	disableCheckbox:SetScript("OnClick", function(self)
+		if customizationFrame.suppressEvents or not customizationFrame.entry then return end
+		local isChecked = self:GetChecked();
+		customizationFrame.entry.disabled = isChecked;
+
+		local entry = customizationFrame.entry;
+		if entry.dbEntry then
+			entry.dbEntry.disabled = isChecked;
+		elseif entry.itemID then
+			local dbEntry = AuraDataAddon.itemData[entry.itemID];
+			if type(dbEntry) ~= "table" then
+				dbEntry = { auras = { dbEntry } };
+			elseif not dbEntry.auras then
+				dbEntry.auras = { dbEntry[1] };
+			end
+			dbEntry.disabled = isChecked;
+			AuraDataAddon.itemData[entry.itemID] = dbEntry;
+		end
+
+		if customizationFrame.owner then
+			customizationFrame.owner:Refresh();
+		end
+	end);
+	customizationFrame.DisableCheckbox = disableCheckbox;
+
+	customizationFrame:Hide();
 	return customizationFrame;
 end
 
 AuraSettingsFrameMixin = {};
 
-local function GetSpellDisplayInfo(spellID)
-	if not spellID then
-		return nil, nil;
+local function IsEntryAllowedForPlayer(auraEntry)
+	local isForeverEntry = type(auraEntry) == "table" and auraEntry.forever;
+
+	if AuraDataAddon.IsForever then
+		if not isForeverEntry then
+			return false;
+		end
+	else
+		if isForeverEntry then
+			return false;
+		end
 	end
-	local spellInfo = C_Spell.GetSpellInfo(spellID);
-	if not spellInfo then
-		return nil, nil;
+
+	if type(auraEntry) ~= "table" then
+		return true;
 	end
-	return spellInfo.name, spellInfo.iconID;
+
+	if auraEntry.classes then
+		local _, _, classID = UnitClass("player");
+		local allowed = false;
+		for _, allowedClassID in ipairs(auraEntry.classes) do
+			if allowedClassID == classID then
+				allowed = true;
+				break;
+			end
+		end
+		if not allowed then
+			return false;
+		end
+	end
+
+	if auraEntry.races then
+		local _, _, raceID = UnitRace("player");
+		local allowed = false;
+		for _, allowedRaceID in ipairs(auraEntry.races) do
+			if allowedRaceID == raceID then
+				allowed = true;
+				break;
+			end
+		end
+		if not allowed then
+			return false;
+		end
+	end
+
+	return true;
 end
 
 local function GetItemAuraList(auraSpellIDs)
@@ -263,46 +766,65 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 	local selfBuffs, targetDebuffs, items = {}, {}, {};
 
 	local spellData = AuraDataAddon.spellData or {};
-	for actionSpellID, auraEntry in pairs(spellData) do
-		if C_SpellBook.IsSpellKnown(actionSpellID) then
-			local isTargetUnit = (type(auraEntry) == "table") and (auraEntry.unit == "target");
-			local auraSpellIDs = (type(auraEntry) == "table" and auraEntry.auras) or { auraEntry };
-			local primaryAuraID = auraSpellIDs[1];
+	for _, wrapper in ipairs(spellData) do
+		if type(wrapper) == "table" then
+			for actionSpellID, auraEntry in pairs(wrapper) do
+				local isCustom = type(auraEntry) == "table" and auraEntry.isCustom;
+				if isCustom or IsEntryAllowedForPlayer(auraEntry) then
+					local isTargetUnit = (type(auraEntry) == "table") and (auraEntry.unit == "target");
+					local auraSpellIDs = (type(auraEntry) == "table") and (auraEntry.auras or {}) or { auraEntry };
+					local primaryAuraID = auraSpellIDs[1] or 0;
 
-			local name, icon = GetSpellDisplayInfo(actionSpellID);
-			local auraName = GetSpellDisplayInfo(primaryAuraID);
+					local name, icon = GetSpellDisplayInfo(actionSpellID);
+					local auraName = GetSpellDisplayInfo(primaryAuraID);
 
-			local entry = {
-				spellID = actionSpellID,
-				name = name,
-				icon = icon,
-				auraID = primaryAuraID,
-				auraName = auraName,
-			};
+					local categoryKey = isTargetUnit and "targetDebuffs" or "selfBuffs";
+					local disabled = (type(auraEntry) == "table" and auraEntry.disabled) or false;
+					local entry = {
+						spellID = actionSpellID,
+						name = name or (type(actionSpellID) == "number" and string.format("[PH] Spell #%d", actionSpellID) or "[PH] New Spell"),
+						icon = icon or 134400,
+						auras = auraSpellIDs,
+						auraID = primaryAuraID,
+						auraName = auraName or (primaryAuraID > 0 and string.format("[PH] Aura #%d", primaryAuraID) or "[PH] New Aura"),
+						isCustom = isCustom,
+						categoryKey = categoryKey,
+						disabled = disabled,
+						dbEntry = type(auraEntry) == "table" and auraEntry or nil,
+						wrapper = wrapper,
+					};
 
-			table.insert(isTargetUnit and targetDebuffs or selfBuffs, entry);
+					table.insert(isTargetUnit and targetDebuffs or selfBuffs, entry);
+				end
+			end
 		end
 	end
 
 	local itemData = AuraDataAddon.itemData or {};
 	for itemID, auraSpellIDs in pairs(itemData) do
-		local auraList = GetItemAuraList(auraSpellIDs);
-		local primaryAuraID = auraList[1];
-		local auraName = GetSpellDisplayInfo(primaryAuraID);
+		if IsEntryAllowedForPlayer(auraSpellIDs) then
+			local auraList = GetItemAuraList(auraSpellIDs);
+			local primaryAuraID = auraList[1] or 0;
+			local auraName = GetSpellDisplayInfo(primaryAuraID);
 
-		local itemName = C_Item.GetItemNameByID(itemID);
-		local itemIcon = C_Item.GetItemIconByID(itemID);
-		if not itemName then
-			C_Item.RequestLoadItemDataByID(itemID);
+			local itemName = C_Item.GetItemNameByID(itemID);
+			local itemIcon = C_Item.GetItemIconByID(itemID);
+			if not itemName and type(itemID) == "number" and itemID > 0 then
+				C_Item.RequestLoadItemDataByID(itemID);
+			end
+
+			local disabled = (type(auraSpellIDs) == "table" and auraSpellIDs.disabled) or false;
+			table.insert(items, {
+				itemID = itemID,
+				name = itemName or (type(itemID) == "number" and string.format("[PH] Item #%d", itemID) or "[PH] New Item"),
+				icon = itemIcon or 134400,
+				auras = auraList,
+				auraID = primaryAuraID,
+				auraName = auraName or (primaryAuraID > 0 and string.format("[PH] Aura #%d", primaryAuraID) or "[PH] New Aura"),
+				categoryKey = "items",
+				disabled = disabled,
+			});
 		end
-
-		table.insert(items, {
-			itemID = itemID,
-			name = itemName or string.format("Item #%d", itemID),
-			icon = itemIcon,
-			auraID = primaryAuraID,
-			auraName = auraName,
-		});
 	end
 
 	local function SortByName(a, b)
@@ -319,6 +841,90 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 	};
 end
 
+function AuraSettingsFrameMixin:AddNewEntry(categoryKey)
+	for _, category in ipairs(self.categories) do
+		if category.key == categoryKey then
+			for _, button in ipairs(category.buttons) do
+				local bEntry = button.entry;
+				if bEntry and not bEntry.isNewButton then
+					local actionID = bEntry.spellID or bEntry.itemID;
+					if type(actionID) == "string" and (bEntry.auraID == nil or bEntry.auraID == 0) then
+						self:SelectButton(button);
+						return;
+					end
+				end
+			end
+		end
+	end
+
+	self.nextCustomID = (self.nextCustomID or 0) + 1;
+	local newID = "custom_" .. self.nextCustomID;
+
+	if categoryKey == "items" then
+		AuraDataAddon.itemData[newID] = { 0 };
+	else
+		local isTarget = (categoryKey == "targetDebuffs");
+		local newEntry = {
+			auras = { 0 },
+			unit = isTarget and "target" or "player",
+			isCustom = true,
+		};
+		table.insert(AuraDataAddon.spellData, { [newID] = newEntry });
+	end
+
+	self:Refresh();
+
+	for _, category in ipairs(self.categories) do
+		if category.key == categoryKey then
+			for _, button in ipairs(category.buttons) do
+				local bEntry = button.entry;
+				if bEntry and not bEntry.isNewButton then
+					if (bEntry.spellID == newID) or (bEntry.itemID == newID) then
+						self:SelectButton(button);
+						break;
+					end
+				end
+			end
+		end
+	end
+end
+
+function AuraSettingsFrameMixin:DeleteEntry(entry)
+	if not entry then
+		return;
+	end
+
+	if entry.itemID then
+		AuraDataAddon.itemData[entry.itemID] = nil;
+	elseif entry.wrapper then
+		for i, wrapper in ipairs(AuraDataAddon.spellData or {}) do
+			if wrapper == entry.wrapper then
+				table.remove(AuraDataAddon.spellData, i);
+				break;
+			end
+		end
+	elseif entry.spellID then
+		for i, wrapper in ipairs(AuraDataAddon.spellData or {}) do
+			if wrapper[entry.spellID] then
+				table.remove(AuraDataAddon.spellData, i);
+				break;
+			end
+		end
+	end
+
+	if self.selectedButton and self.selectedButton.entry then
+		local selEntry = self.selectedButton.entry;
+		if (entry.itemID and selEntry.itemID == entry.itemID) or
+		   (entry.wrapper and selEntry.wrapper == entry.wrapper) or
+		   (entry.dbEntry and selEntry.dbEntry == entry.dbEntry) or
+		   (entry.spellID and selEntry.spellID == entry.spellID) then
+			self:ClearSelection();
+		end
+	end
+
+	self:Refresh();
+end
+
 function AuraSettingsFrameMixin:OnLoad()
 	self.TitleContainer.TitleText:SetText("[PH] ActionAuras Settings");
 	self.PortraitContainer.portrait:SetTexture(237542);
@@ -330,8 +936,8 @@ function AuraSettingsFrameMixin:OnLoad()
 	self.categories = {};
 	for _, categoryDef in ipairs(self:BuildCategoryData()) do
 		local category = CreateCategoryFrame(self.ScrollFrame.ScrollChild);
-		category:Init(self, categoryDef.title);
 		category.key = categoryDef.key;
+		category:Init(self, categoryDef.title);
 		table.insert(self.categories, category);
 	end
 
@@ -365,9 +971,14 @@ function AuraSettingsFrameMixin:ClearSelection()
 	end
 
 	self.CustomizationFrame:Hide();
+	if self.CustomizationFrame.AuraListFrame then
+		self.CustomizationFrame.AuraListFrame:Hide();
+	end
 end
 
 function AuraSettingsFrameMixin:Refresh()
+	local selectedEntry = self.selectedButton and self.selectedButton.entry;
+
 	local categoryData = self:BuildCategoryData();
 	local byKey = {};
 	for _, categoryDef in ipairs(categoryData) do
@@ -379,6 +990,37 @@ function AuraSettingsFrameMixin:Refresh()
 	end
 
 	self:Layout();
+
+	if selectedEntry then
+		local found = false;
+		for _, category in ipairs(self.categories) do
+			for _, button in ipairs(category.buttons) do
+				local e = button.entry;
+				if e and not e.isNewButton then
+					local isMatch = false;
+					if selectedEntry.itemID and e.itemID == selectedEntry.itemID then
+						isMatch = true;
+					elseif selectedEntry.wrapper and e.wrapper == selectedEntry.wrapper then
+						isMatch = true;
+					elseif selectedEntry.dbEntry and e.dbEntry == selectedEntry.dbEntry then
+						isMatch = true;
+					elseif selectedEntry.spellID and e.spellID == selectedEntry.spellID then
+						isMatch = true;
+					end
+
+					if isMatch then
+						self:SelectButton(button);
+						found = true;
+						break;
+					end
+				end
+			end
+			if found then break; end
+		end
+		if not found then
+			self:ClearSelection();
+		end
+	end
 end
 
 function AuraSettingsFrameMixin:Layout()
@@ -407,10 +1049,11 @@ function AuraSettingsFrameMixin:Layout()
 end
 
 local AuraSettingsFrame = CreateFrame("Frame", "AuctionAuraSettingsFrame", UIParent, "PortraitFrameTemplate");
-AuraSettingsFrame:SetSize(360, 480);
+AuraSettingsFrame:SetSize(410, 500);
 AuraSettingsFrame:SetPoint("CENTER");
 AuraSettingsFrame:SetFrameStrata("HIGH");
 AuraSettingsFrame:SetToplevel(true);
+AuraSettingsFrame:SetClampedToScreen(true);
 AuraSettingsFrame:Hide();
 
 Mixin(AuraSettingsFrame, AuraSettingsFrameMixin);
