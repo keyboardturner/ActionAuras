@@ -602,7 +602,7 @@ local spellData = {
 	},
 	{
 		[8921] = {				-- Moonfire (Rank 1)
-			auras = { 8921, 8924, 164812 },
+			auras = { 8921, 8924, 8925, 8926, 8927, 8928, 8929, 9833, 9834, 9835 },
 			unit = "target",
 			classes = { 11 },
 			forever = true,
@@ -610,7 +610,71 @@ local spellData = {
 	},
 	{
 		[8924] = {				-- Moonfire (Rank 2)
-			auras = { 8921, 8924 },
+			auras = { 8924, 8925, 8926, 8927, 8928, 8929, 9833, 9834, 9835 },
+			unit = "target",
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[8925] = {				-- Moonfire (Rank 3)
+			auras = { 8925, 8926, 8927, 8928, 8929, 9833, 9834, 9835 },
+			unit = "target",
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[8926] = {				-- Moonfire (Rank 4)
+			auras = { 8926, 8927, 8928, 8929, 9833, 9834, 9835 },
+			unit = "target",
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[8927] = {				-- Moonfire (Rank 5)
+			auras = { 8927, 8928, 8929, 9833, 9834, 9835 },
+			unit = "target",
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[8928] = {				-- Moonfire (Rank 6)
+			auras = { 8928, 8929, 9833, 9834, 9835 },
+			unit = "target",
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[8929] = {				-- Moonfire (Rank 7)
+			auras = { 8929, 9833, 9834, 9835 },
+			unit = "target",
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[9833] = {				-- Moonfire (Rank 8)
+			auras = { 9833, 9834, 9835 },
+			unit = "target",
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[9834] = {				-- Moonfire (Rank 9)
+			auras = { 9834, 9835 },
+			unit = "target",
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[9835] = {				-- Moonfire (Rank 10)
+			auras = { 9835 },
 			unit = "target",
 			forever = true,
 			classes = { 11 },
@@ -618,14 +682,14 @@ local spellData = {
 	},
 	{
 		[1126] = {				-- Mark of the Wild
-			auras = { 1126, 5232 },
+			auras = { 1126, 5232, 6756, 5234, 8907, 9884, 9885, 21849, 21850, },
 			classes = { 11 },
 			anySource = true,
 		},
 	},
 	{
 		[1126] = {				-- Mark of the Wild (Rank 1)
-			auras = { 1126, 5232 },
+			auras = { 1126, 5232, 6756, 5234, 8907, 9884, 9885, 21849, 21850, }, -- only higher ranks show
 			classes = { 11 },
 			forever = true,
 			anySource = true,
@@ -633,7 +697,7 @@ local spellData = {
 	},
 	{
 		[5232] = {				-- Mark of the Wild (Rank 2)
-			auras = { 1126, 5232 },
+			auras = { 5232, 6756, 5234, 8907, 9884, 9885, 21849, 21850, },
 			forever = true,
 			classes = { 11 },
 			anySource = true,
@@ -641,7 +705,7 @@ local spellData = {
 	},
 	{
 		[6756] = {				-- Mark of the Wild (Rank 3)
-			auras = { 1126, 5232, 6756 },
+			auras = { 6756, 5234, 8907, 9884, 9885, 21849, 21850, },
 			forever = true,
 			classes = { 11 },
 			anySource = true,
@@ -649,7 +713,7 @@ local spellData = {
 	},
 	{
 		[5234] = {				-- Mark of the Wild (Rank 4)
-			auras = { 1126, 5232, 6756, 5234 },
+			auras = { 5234, 8907, 9884, 9885, 21849, 21850, },
 			forever = true,
 			classes = { 11 },
 			anySource = true,
@@ -657,7 +721,7 @@ local spellData = {
 	},
 	{
 		[8907] = {				-- Mark of the Wild (Rank 5)
-			auras = { 1126, 5232, 6756, 5234, 8907 },
+			auras = { 8907, 9884, 9885, 21849, 21850, },
 			forever = true,
 			classes = { 11 },
 			anySource = true,
@@ -665,7 +729,7 @@ local spellData = {
 	},
 	{
 		[9884] = {				-- Mark of the Wild (Rank 6)
-			auras = { 1126, 5232, 6756, 5234, 8907, 9884 },
+			auras = { 9884, 9885, 21849, 21850, },
 			forever = true,
 			classes = { 11 },
 			anySource = true,
@@ -673,7 +737,23 @@ local spellData = {
 	},
 	{
 		[9885] = {				-- Mark of the Wild (Rank 7)
-			auras = { 1126, 5232, 6756, 5234, 8907, 9884, 9885 },
+			auras = { 9885, 21850 },
+			forever = true,
+			classes = { 11 },
+			anySource = true,
+		},
+	},
+	{
+		[21849] = {				-- Gift of the Wild (Rank 1)
+			auras = { 9884, 9885, 21849, 21850, },
+			forever = true,
+			classes = { 11 },
+			anySource = true,
+		},
+	},
+	{
+		[21850] = {				-- Gift of the Wild (Rank 2)
+			auras = { 9885, 21850 },
 			forever = true,
 			classes = { 11 },
 			anySource = true,
@@ -681,21 +761,84 @@ local spellData = {
 	},
 	{
 		[467] = {				-- Thorns (Rank 1)
-			auras = { 467, 782 },
+			auras = { 467, 782, 1075, 8914, 9756, 9910 },
 			forever = true,
 			classes = { 11 },
 		},
 	},
 	{
 		[782] = {				-- Thorns (Rank 2)
-			auras = { 467, 782 },
+			auras = { 782, 1075, 8914, 9756, 9910 },
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[1075] = {				-- Thorns (Rank 3)
+			auras = { 1075, 8914, 9756, 9910 },
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[8914] = {				-- Thorns (Rank 4)
+			auras = { 8914, 9756, 9910 },
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[9756] = {				-- Thorns (Rank 5)
+			auras = { 9756, 9910 },
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[9910] = {				-- Thorns (Rank 6)
+			auras = { 9910 },
 			forever = true,
 			classes = { 11 },
 		},
 	},
 	{
 		[16689] = {				-- Nature's Grasp (Rank 1)
-			auras = { 16689 },
+			auras = { 16689, 16810, 16811, 16812, 16813, 17329 },
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[16810] = {				-- Nature's Grasp (Rank 2)
+			auras = { 16810, 16811, 16812, 16813, 17329 },
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[16811] = {				-- Nature's Grasp (Rank 3)
+			auras = { 16811, 16812, 16813, 17329 },
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[16812] = {				-- Nature's Grasp (Rank 4)
+			auras = { 16812, 16813, 17329 },
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[16813] = {				-- Nature's Grasp (Rank 5)
+			auras = { 16813, 17329 },
+			forever = true,
+			classes = { 11 },
+		},
+	},
+	{
+		[17329] = {				-- Nature's Grasp (Rank 6)
+			auras = { 17329 },
 			forever = true,
 			classes = { 11 },
 		},
@@ -709,7 +852,103 @@ local spellData = {
 	},
 	{
 		[339] = {				-- Entangling Roots (Rank 1)
-			auras = { 339 },
+			auras = { 339, 1062, 5195, 5196, 9852, 9853 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[1062] = {				-- Entangling Roots (Rank 2)
+			auras = { 1062, 5195, 5196, 9852, 9853 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[5195] = {				-- Entangling Roots (Rank 3)
+			auras = { 5195, 5196, 9852, 9853 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[5196] = {				-- Entangling Roots (Rank 4)
+			auras = { 5196, 9852, 9853 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9852] = {				-- Entangling Roots (Rank 5)
+			auras = { 9852, 9853 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9853] = {				-- Entangling Roots (Rank 6)
+			auras = { 9853 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[770] = {				-- Faerie Fire (Rank 1)
+			auras = { 770, 778, 9749, 9907 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[778] = {				-- Faerie Fire (Rank 2)
+			auras = { 778, 9749, 9907 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9749] = {				-- Faerie Fire (Rank 3)
+			auras = { 9749, 9907 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9907] = {				-- Faerie Fire (Rank 4)
+			auras = { 9907 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[2637] = {				-- Hibernate (Rank 1)
+			auras = { 2637, 18657, 18658 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[18657] = {				-- Hibernate (Rank 2)
+			auras = { 2637, 18657, 18658 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[18658] = {				-- Hibernate (Rank 3)
+			auras = { 2637, 18657, 18658 },
 			unit = "target",
 			classes = { 11 },
 			forever = true,
@@ -812,6 +1051,95 @@ local spellData = {
 			classes = { 11 },
 		},
 	},
+	{
+		[5570] = {				-- Insect Swarm (Rank 1)
+			auras = { 5570 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[24974] = {				-- Insect Swarm (Rank 2)
+			auras = { 24974 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[24975] = {				-- Insect Swarm (Rank 3)
+			auras = { 24975 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[24976] = {				-- Insect Swarm (Rank 4)
+			auras = { 24976 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[24977] = {				-- Insect Swarm (Rank 5)
+			auras = { 24977 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[2908] = {				-- Soothe Animal (Rank 1)
+			auras = { 2908, 8955, 9901 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[8955] = {				-- Soothe Animal (Rank 2)
+			auras = { 2908, 8955, 9901 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9901] = {				-- Soothe Animal (Rank 3)
+			auras = { 2908, 8955, 9901 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[414684] = {				-- Sunfire (Balance)
+			auras = { 414684, 414689, 414687 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[414689] = {				-- Sunfire (Cat)
+			auras = { 414684, 414689, 414687 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[414687] = {				-- Sunfire (Bear)
+			auras = { 414684, 414689, 414687 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+
 
 
 	-- Guardian
@@ -824,7 +1152,39 @@ local spellData = {
 	},
 	{
 		[99] = {				-- Demoralizing Roar (Rank 1)
-			auras = { 99 },
+			auras = { 99, 1735, 9490, 9747, 9898 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[1735] = {				-- Demoralizing Roar (Rank 2)
+			auras = { 1735, 9490, 9747, 9898 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9490] = {				-- Demoralizing Roar (Rank 3)
+			auras = { 9490, 9747, 9898 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9747] = {				-- Demoralizing Roar (Rank 4)
+			auras = { 9747, 9898 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9898] = {				-- Demoralizing Roar (Rank 5)
+			auras = { 9898 },
 			unit = "target",
 			classes = { 11 },
 			forever = true,
@@ -904,6 +1264,30 @@ local spellData = {
 			classes = { 11 },
 		},
 	},
+	{
+		[414644] = {			-- Lacerate (Rank 1)
+			auras = { 414644 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[1235826] = {			-- Lacerate (Rank 2)
+			auras = { 1235826 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[1235827] = {			-- Lacerate (Rank 3)
+			auras = { 1235827 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
 
 	-- Feral
 	{
@@ -925,10 +1309,49 @@ local spellData = {
 		},
 	},
 	{
+		[408024] = {			-- Survival Instincts
+			auras = { 408024 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
 		[1822] = {				-- Rake
 			auras = { 155722 },
 			unit = "target",
 			classes = { 11 },
+		},
+	},
+	{
+		[1822] = {			-- Rake (Rank 1)
+			auras = { 1822, 1823, 1824, 9904 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[1823] = {			-- Rake (Rank 2)
+			auras = { 1823, 1824, 9904 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[1824] = {			-- Rake (Rank 3)
+			auras = { 1824, 9904 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9904] = {			-- Rake (Rank 4)
+			auras = { 9904 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
 		},
 	},
 	{
@@ -966,6 +1389,30 @@ local spellData = {
 			classes = { 11 },
 		},
 	},
+	{
+		[9005] = {				-- Pounce (Rank 1)
+			auras = { 9005, 9823, 9827 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9823] = {				-- Pounce (Rank 2)
+			auras = { 9005, 9823, 9827 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9827] = {				-- Pounce (Rank 3)
+			auras = { 9005, 9823, 9827 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+		},
+	},
 
 	-- Restoration
 	{
@@ -975,9 +1422,93 @@ local spellData = {
 		},
 	},
 	{
+		[8936] = {				-- Regrowth (Rank 1)
+			auras = { 8936, 8938, 8939, 8940, 8941, 9750, 9856, 9857, 9858 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[8938] = {				-- Regrowth (Rank 2)
+			auras = { 8938, 8939, 8940, 8941, 9750, 9856, 9857, 9858 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[8939] = {				-- Regrowth (Rank 3)
+			auras = { 8939, 8940, 8941, 9750, 9856, 9857, 9858 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[8940] = {				-- Regrowth (Rank 4)
+			auras = { 8940, 8941, 9750, 9856, 9857, 9858 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[8941] = {				-- Regrowth (Rank 5)
+			auras = { 8941, 9750, 9856, 9857, 9858 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9750] = {				-- Regrowth (Rank 6)
+			auras = { 9750, 9856, 9857, 9858 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9856] = {				-- Regrowth (Rank 7)
+			auras = { 9856, 9857, 9858 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9857] = {				-- Regrowth (Rank 8)
+			auras = { 9857, 9858 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9858] = {				-- Regrowth (Rank 9)
+			auras = { 9858 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
 		[48438] = {				-- Wild Growth
 			auras = { 48438 },
 			classes = { 11 },
+		},
+	},
+	{
+		[408120] = {				-- Wild Growth (Rank 1)
+			auras = { 408120, 1238214, 1238215 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[1238214] = {				-- Wild Growth (Rank 1)
+			auras = { 1238214, 1238215 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[1238215] = {				-- Wild Growth (Rank 1)
+			auras = { 1238215 },
+			classes = { 11 },
+			forever = true,
 		},
 	},
 	{
@@ -990,6 +1521,83 @@ local spellData = {
 		[774] = {				-- Rejuvenation
 			auras = { 774 },
 			classes = { 11 },
+		},
+	},
+	{
+		[774] = {				-- Rejuvenation (Rank 1)
+			auras = { 774, 1058, 1430, 2090, 2091, 3627, 8910, 9839, 9840, 9841, 25299 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[1058] = {				-- Rejuvenation (Rank 2)
+			auras = { 1058, 1430, 2090, 2091, 3627, 8910, 9839, 9840, 9841, 25299 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[1430] = {				-- Rejuvenation (Rank 3)
+			auras = { 1430, 2090, 2091, 3627, 8910, 9839, 9840, 9841, 25299 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[2090] = {				-- Rejuvenation (Rank 4)
+			auras = { 2090, 2091, 3627, 8910, 9839, 9840, 9841, 25299 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[2091] = {				-- Rejuvenation (Rank 5)
+			auras = { 2091, 3627, 8910, 9839, 9840, 9841, 25299 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[3627] = {				-- Rejuvenation (Rank 6)
+			auras = { 3627, 8910, 9839, 9840, 9841, 25299 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[8910] = {				-- Rejuvenation (Rank 7)
+			auras = { 8910, 9839, 9840, 9841, 25299 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9839] = {				-- Rejuvenation (Rank 8)
+			auras = { 9839, 9840, 9841, 25299 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9840] = {				-- Rejuvenation (Rank 9)
+			auras = { 9840, 9841, 25299 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[9841] = {				-- Rejuvenation (Rank 10)
+			auras = { 9841, 25299 },
+			classes = { 11 },
+			forever = true,
+		},
+	},
+	{
+		[25299] = {				-- Rejuvenation (Rank 11)
+			auras = { 25299 },
+			classes = { 11 },
+			forever = true,
 		},
 	},
 	{
