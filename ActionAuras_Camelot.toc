@@ -1,0 +1,9 @@
+## Interface: 16000, 16001
+## Title: ActionAuras
+## Notes: ActionAuras Test
+## Author: Keyboardturner
+## Version: 0.0.1
+
+AuraData.lua
+ActionAurasSettings.lua
+ActionAuras.lua
