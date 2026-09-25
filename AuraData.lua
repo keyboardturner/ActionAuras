@@ -620,6 +620,7 @@ local spellData = {
 		[1126] = {				-- Mark of the Wild
 			auras = { 1126, 5232 },
 			classes = { 11 },
+			anySource = true,
 		},
 	},
 	{
@@ -627,6 +628,7 @@ local spellData = {
 			auras = { 1126, 5232 },
 			classes = { 11 },
 			forever = true,
+			anySource = true,
 		},
 	},
 	{
@@ -634,6 +636,47 @@ local spellData = {
 			auras = { 1126, 5232 },
 			forever = true,
 			classes = { 11 },
+			anySource = true,
+		},
+	},
+	{
+		[6756] = {				-- Mark of the Wild (Rank 3)
+			auras = { 1126, 5232, 6756 },
+			forever = true,
+			classes = { 11 },
+			anySource = true,
+		},
+	},
+	{
+		[5234] = {				-- Mark of the Wild (Rank 4)
+			auras = { 1126, 5232, 6756, 5234 },
+			forever = true,
+			classes = { 11 },
+			anySource = true,
+		},
+	},
+	{
+		[8907] = {				-- Mark of the Wild (Rank 5)
+			auras = { 1126, 5232, 6756, 5234, 8907 },
+			forever = true,
+			classes = { 11 },
+			anySource = true,
+		},
+	},
+	{
+		[9884] = {				-- Mark of the Wild (Rank 6)
+			auras = { 1126, 5232, 6756, 5234, 8907, 9884 },
+			forever = true,
+			classes = { 11 },
+			anySource = true,
+		},
+	},
+	{
+		[9885] = {				-- Mark of the Wild (Rank 7)
+			auras = { 1126, 5232, 6756, 5234, 8907, 9884, 9885 },
+			forever = true,
+			classes = { 11 },
+			anySource = true,
 		},
 	},
 	{

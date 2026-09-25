@@ -78,11 +78,18 @@ local function CreateAuraContainer(namePrefix, actionID, auraEntry, uniqueSuffix
 	end
 
 	local groupKey = "TrackedAura_"..uniqueKey;
+
+	local filterParts = { auraFilter };
+	if not allowAnySource then
+		table.insert(filterParts, AuraUtil.AuraFilters.Player);
+	end
+	local filterString = AuraUtil.CreateFilterString(unpack(filterParts));
+	
 	--[[
 		so the longest duration aura is given priority combined with maxframecount
 		there's probably some creative way to show multiple stacks or something but idk how yet
 	]]
-	container:AddAuraGroup(groupKey, AuraUtil.CreateFilterString(auraFilter), {
+	container:AddAuraGroup(groupKey, filterString, {
 		maxFrameCount = 1,
 		initializeFrame = InitializeAuraButton,
 		sortMethod = AuraContainerSortMethod.Expiration,
