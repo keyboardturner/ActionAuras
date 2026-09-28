@@ -80,6 +80,60 @@ local spellData = {
 		},
 	},
 	{
+		[586] = {				-- Fade (Rank 1)
+			auras = { 586, 9578, 9579, 9592, 10941, 10942 },
+			classes = { 5 },
+			forever = true,
+			rank = 1,
+			basespell = 586,
+		},
+	},
+	{
+		[9578] = {				-- Fade (Rank 2)
+			auras = { 9578, 9579, 9592, 10941, 10942 },
+			classes = { 5 },
+			forever = true,
+			rank = 2,
+			basespell = 586,
+		},
+	},
+	{
+		[9579] = {				-- Fade (Rank 3)
+			auras = { 9579, 9592, 10941, 10942 },
+			classes = { 5 },
+			forever = true,
+			rank = 3,
+			basespell = 586,
+		},
+	},
+	{
+		[9592] = {				-- Fade (Rank 4)
+			auras = { 9592, 10941, 10942 },
+			classes = { 5 },
+			forever = true,
+			rank = 4,
+			basespell = 586,
+		},
+	},
+	{
+		[10941] = {				-- Fade (Rank 5)
+			auras = { 10941, 10942 },
+			classes = { 5 },
+			forever = true,
+			rank = 5,
+			basespell = 586,
+		},
+	},
+	{
+		[10942] = {				-- Fade (Rank 6)
+			auras = { 10942, },
+			classes = { 5 },
+			forever = true,
+			rank = 6,
+			basespell = 586,
+		},
+	},
+	{
 		[19236] = {				-- Desperate Prayer
 			auras = { 19236, },
 			classes = { 5 },
@@ -109,6 +163,710 @@ local spellData = {
 			classes = { 5 },
 		},
 	},
+	{
+		[17] = {				-- Power Word: Shield (Rank 1)
+			auras = { 17, 592, 600, 3747, 6065, 6066, 10898, 10899, 10900, 10901 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[592] = {				-- Power Word: Shield (Rank 2)
+			auras = { 592, 600, 3747, 6065, 6066, 10898, 10899, 10900, 10901 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[600] = {				-- Power Word: Shield (Rank 3)
+			auras = { 600, 3747, 6065, 6066, 10898, 10899, 10900, 10901 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[3747] = {				-- Power Word: Shield (Rank 4)
+			auras = { 3747, 6065, 6066, 10898, 10899, 10900, 10901 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[6065] = {				-- Power Word: Shield (Rank 5)
+			auras = { 6065, 6066, 10898, 10899, 10900, 10901 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[6066] = {				-- Power Word: Shield (Rank 6)
+			auras = { 6066, 10898, 10899, 10900, 10901 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[10898] = {				-- Power Word: Shield (Rank 7)
+			auras = { 10898, 10899, 10900, 10901 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[10899] = {				-- Power Word: Shield (Rank 8)
+			auras = { 10899, 10900, 10901 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[10900] = {				-- Power Word: Shield (Rank 9)
+			auras = { 10900, 10901 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[10901] = {				-- Power Word: Shield (Rank 10)
+			auras = { 10901, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[552] = {				-- Abolish Disease
+			auras = { 552, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277331] = {			-- Chastise (Rank 1)
+			auras = { 1277331, },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277332] = {			-- Chastise (Rank 2)
+			auras = { 1277332, },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277333] = {			-- Chastise (Rank 3)
+			auras = { 1277333, },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277334] = {			-- Chastise (Rank 4)
+			auras = { 1277334, },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277335] = {			-- Chastise (Rank 5)
+			auras = { 1277335, },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277455] = {			-- Confounding Flash
+			auras = { 1277455, },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277462] = {			-- Contingency Plan (Rank 1)
+			auras = { 1277462, 1277634, 1277638, 1277639, 1277640 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277634] = {			-- Contingency Plan (Rank 2)
+			auras = { 1277634, 1277638, 1277639, 1277640 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277638] = {			-- Contingency Plan (Rank 3)
+			auras = { 1277638, 1277639, 1277640 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277639] = {			-- Contingency Plan (Rank 4)
+			auras = { 1277639, 1277640 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277640] = {			-- Contingency Plan (Rank 5)
+			auras = { 1277640, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277324] = {			-- Dark Sacrifice (Rank 1)
+			auras = { 1277324, 1277325, 1277326, 1277327, 1277328 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277325] = {			-- Dark Sacrifice (Rank 2)
+			auras = { 1277325, 1277326, 1277327, 1277328 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277326] = {			-- Dark Sacrifice (Rank 3)
+			auras = { 1277326, 1277327, 1277328 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277327] = {			-- Dark Sacrifice (Rank 4)
+			auras = { 1277327, 1277328 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1277328] = {			-- Dark Sacrifice (Rank 5)
+			auras = { 1277328, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[2944] = {				-- Devouring Plague (Rank 1)
+			auras = { 2944, 19276, 19277, 19278, 19279, 19280 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19276] = {				-- Devouring Plague (Rank 2)
+			auras = { 19276, 19277, 19278, 19279, 19280 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19277] = {				-- Devouring Plague (Rank 3)
+			auras = { 19277, 19278, 19279, 19280 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19278] = {				-- Devouring Plague (Rank 4)
+			auras = { 19278, 19279, 19280 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19279] = {				-- Devouring Plague (Rank 5)
+			auras = { 19279, 19280 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19280] = {				-- Devouring Plague (Rank 6)
+			auras = { 19280, },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[14752] = {				-- Divine Spirit (Rank 1)
+			auras = { 14752, 14818, 14819, 27841, 27681 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[14818] = {				-- Divine Spirit (Rank 2)
+			auras = { 14818, 14819, 27841, 27681 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[14819] = {				-- Divine Spirit (Rank 3)
+			auras = { 14819, 27841, 27681 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[27841] = {				-- Divine Spirit (Rank 4)
+			auras = { 27841, 27681 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[27681] = {				-- Prayer of Spirit
+			auras = { 27681, 27841 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[6346] = {				-- Fear Ward
+			auras = { 6346, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[13896] = {				-- Feedback (Rank 1)
+			auras = { 13896, 19271, 19273, 19274, 19275 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19271] = {				-- Feedback (Rank 2)
+			auras = { 19271, 19273, 19274, 19275 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19273] = {				-- Feedback (Rank 3)
+			auras = { 19273, 19274, 19275 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19274] = {				-- Feedback (Rank 4)
+			auras = { 19274, 19275 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19275] = {				-- Feedback (Rank 5)
+			auras = { 19275, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19275] = {				-- Feedback (Rank 5)
+			auras = { 19275, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[9035] = {				-- Hex of Weakness (Rank 1)
+			auras = { 9035, 19281, 19282, 19283, 19284, 19285 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19281] = {				-- Hex of Weakness (Rank 2)
+			auras = { 19281, 19282, 19283, 19284, 19285 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19282] = {				-- Hex of Weakness (Rank 3)
+			auras = { 19282, 19283, 19284, 19285 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19283] = {				-- Hex of Weakness (Rank 4)
+			auras = { 19283, 19284, 19285 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19284] = {				-- Hex of Weakness (Rank 5)
+			auras = { 19284, 19285 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19285] = {				-- Hex of Weakness (Rank 6)
+			auras = { 19285, },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[18137] = {				-- Shadowguard (Rank 1)
+			auras = { 18137, 19308, 19309, 19310, 19311, 19312 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19308] = {				-- Shadowguard (Rank 2)
+			auras = { 19308, 19309, 19310, 19311, 19312 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19309] = {				-- Shadowguard (Rank 3)
+			auras = { 19309, 19310, 19311, 19312 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19310] = {				-- Shadowguard (Rank 4)
+			auras = { 19310, 19311, 19312 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19311] = {				-- Shadowguard (Rank 5)
+			auras = { 19311, 19312 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[19312] = {				-- Shadowguard (Rank 6)
+			auras = { 19312, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[14914] = {				-- Holy Fire (Rank 1)
+			auras = { 14914, 15262, 15263, 15264, 15265, 15266, 15267, 15261 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[15262] = {				-- Holy Fire (Rank 2)
+			auras = { 15262, 15263, 15264, 15265, 15266, 15267, 15261 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[15263] = {				-- Holy Fire (Rank 3)
+			auras = { 15263, 15264, 15265, 15266, 15267, 15261 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[15264] = {				-- Holy Fire (Rank 4)
+			auras = { 15264, 15265, 15266, 15267, 15261 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[15265] = {				-- Holy Fire (Rank 5)
+			auras = { 15265, 15266, 15267, 15261 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[15266] = {				-- Holy Fire (Rank 6)
+			auras = { 15266, 15267, 15261 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[15267] = {				-- Holy Fire (Rank 7)
+			auras = { 15267, 15261 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[15261] = {				-- Holy Fire (Rank 8)
+			auras = { 15261, },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[588] = {				-- Inner Fire (Rank 1)
+			auras = { 588, 7128, 602, 1006, 10951, 10952 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[7128] = {				-- Inner Fire (Rank 2)
+			auras = { 7128, 602, 1006, 10951, 10952 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[602] = {				-- Inner Fire (Rank 3)
+			auras = { 602, 1006, 10951, 10952 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1006] = {				-- Inner Fire (Rank 4)
+			auras = { 1006, 10951, 10952 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[10951] = {				-- Inner Fire (Rank 5)
+			auras = { 10951, 10952 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[10952] = {				-- Inner Fire (Rank 6)
+			auras = { 10952, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[724] = {				-- Lightwell (Rank 1)
+			duration = 60*3,
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[27870] = {				-- Lightwell (Rank 2)
+			duration = 60*3,
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[27871] = {				-- Lightwell (Rank 3)
+			duration = 60*3,
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[453] = {				-- Mind Soothe (Rank 1)
+			auras = { 453, 8192, 10953 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[8192] = {				-- Mind Soothe (Rank 2)
+			auras = { 8192, 10953 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[10953] = {				-- Mind Soothe (Rank 3)
+			auras = { 10953, },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1243] = {				-- Power Word: Fortitude (Rank 1)
+			auras = { 1243, 1244, 1245, 2791, 10937, 10938, 21562, 21564, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1244] = {				-- Power Word: Fortitude (Rank 2)
+			auras = { 1244, 1245, 2791, 10937, 10938, 21562, 21564, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[1245] = {				-- Power Word: Fortitude (Rank 3)
+			auras = { 1245, 2791, 10937, 10938, 21562, 21564, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[2791] = {				-- Power Word: Fortitude (Rank 4)
+			auras = { 2791, 10937, 10938, 21562, 21564, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[10937] = {				-- Power Word: Fortitude (Rank 5)
+			auras = { 10937, 10938, 21562, 21564, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[10938] = {				-- Power Word: Fortitude (Rank 6)
+			auras = { 10938, 21562, 21564, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[21562] = {				-- Prayer of Fortitude (Rank 1)
+			auras = { 21562, 10937, 10938, 21564, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[21564] = {				-- Prayer of Fortitude (Rank 2)
+			auras = { 21564, 10938 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[8122] = {				-- Psychic Scream (Rank 1)
+			auras = { 8122, 8124, 10888, 10890 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[8124] = {				-- Psychic Scream (Rank 2)
+			auras = { 8122, 8124, 10888, 10890 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[10888] = {				-- Psychic Scream (Rank 3)
+			auras = { 8122, 8124, 10888, 10890 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[10890] = {				-- Psychic Scream (Rank 4)
+			auras = { 8122, 8124, 10888, 10890 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[9484] = {				-- Shackle Undead (Rank 1)
+			auras = { 9484, 9485, 10955 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[9485] = {				-- Shackle Undead (Rank 2)
+			auras = { 9484, 9485, 10955 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[10955] = {				-- Shackle Undead (Rank 3)
+			auras = { 9484, 9485, 10955 },
+			unit = "target",
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[976] = {				-- Shadow Protection (Rank 1)
+			auras = { 976, 10957, 10958, 27683 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[10957] = {				-- Shadow Protection (Rank 2)
+			auras = { 10957, 10958, 27683 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[10958] = {				-- Shadow Protection (Rank 3)
+			auras = { 10958, 27683 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
+		[27683] = {				-- Prayer of Shadow Protection
+			auras = { 27683, 10958 },
+			classes = { 5 },
+			forever = true,
+		},
+	},
 	
 
 	-- Discipline
@@ -117,6 +875,13 @@ local spellData = {
 		[33206] = {				-- Pain Suppression
 			auras = { 33206, },
 			classes = { 5 },
+		},
+	},
+	{
+		[402004] = {			-- Pain Suppression
+			auras = { 402004, },
+			classes = { 5 },
+			forever = true,
 		},
 	},
 	{
@@ -153,12 +918,40 @@ local spellData = {
 			classes = { 5 },
 		},
 	},
+	{
+		[425207] = {			 -- Power Word: Barrier
+			duration = 10,
+			forever = true,
+			classes = { 5 },
+		},
+	},
 
 	-- Holy
 	--[21562] = 21562,		-- Power Word: Fortitude (test)
 	{
 		[33076] = {				-- Prayer of Mending (self test)
 			auras = { 41635, },
+			classes = { 5 },
+		},
+	},
+	{
+		[401859] = {			-- Prayer of Mending (Rank 1)
+			auras = { 401859, 1240826, 1240827 },
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[1240826] = {			-- Prayer of Mending (Rank 2)
+			auras = { 1240826, 1240827 },
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[1240827] = {			-- Prayer of Mending (Rank 3)
+			auras = { 1240827, },
+			forever = true,
 			classes = { 5 },
 		},
 	},
@@ -203,9 +996,81 @@ local spellData = {
 		},
 	},
 	{
+		[402668] = {			-- Vampiric Touch
+			auras = { 402668, },
+			unit = "target",
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
 		[589] = {				-- Shadow Word: Pain
 			auras = { 589, },
 			unit = "target",
+			classes = { 5 },
+		},
+	},
+	{
+		[589] = {				-- Shadow Word: Pain (Rank 1)
+			auras = { 589, 594, 970, 992, 2767, 10892, 10893, 10894 },
+			unit = "target",
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[594] = {				-- Shadow Word: Pain (Rank 2)
+			auras = { 594, 970, 992, 2767, 10892, 10893, 10894 },
+			unit = "target",
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[970] = {				-- Shadow Word: Pain (Rank 3)
+			auras = { 970, 992, 2767, 10892, 10893, 10894 },
+			unit = "target",
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[992] = {				-- Shadow Word: Pain (Rank 4)
+			auras = { 992, 2767, 10892, 10893, 10894 },
+			unit = "target",
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[2767] = {				-- Shadow Word: Pain (Rank 5)
+			auras = { 2767, 10892, 10893, 10894 },
+			unit = "target",
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[10892] = {				-- Shadow Word: Pain (Rank 6)
+			auras = { 10892, 10893, 10894 },
+			unit = "target",
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[10893] = {				-- Shadow Word: Pain (Rank 7)
+			auras = { 10893, 10894 },
+			unit = "target",
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[10894] = {				-- Shadow Word: Pain (Rank 8)
+			auras = { 10894, },
+			unit = "target",
+			forever = true,
 			classes = { 5 },
 		},
 	},
@@ -257,6 +1122,63 @@ local spellData = {
 		[15487] = {				-- Silence
 			auras = { 15487, },
 			unit = "target",
+			classes = { 5 },
+		},
+	},
+	{
+		[401977] = {				-- Shadowfiend
+			duration = 15,
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[2652] = {				-- Touch of Weakness (Rank 1)
+			auras = { 2652, 19261, 19262, 19264, 19265, 19266 },
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[19261] = {				-- Touch of Weakness (Rank 2)
+			auras = { 19261, 19262, 19264, 19265, 19266 },
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[19262] = {				-- Touch of Weakness (Rank 3)
+			auras = { 19262, 19264, 19265, 19266 },
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[19264] = {				-- Touch of Weakness (Rank 4)
+			auras = { 19264, 19265, 19266 },
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[19265] = {				-- Touch of Weakness (Rank 5)
+			auras = { 19265, 19266 },
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[19266] = {				-- Touch of Weakness (Rank 6)
+			auras = { 19266, },
+			forever = true,
+			classes = { 5 },
+		},
+	},
+	{
+		[425204] = {			-- Void Plague
+			auras = { 425204, },
+			unit = "target",
+			forever = true,
 			classes = { 5 },
 		},
 	},
@@ -1624,7 +2546,71 @@ local spellData = {
 	-- Hunter
 	{
 		[1978] = {				-- Serpent Sting (Rank 1)
-			auras = { 1978 },
+			auras = { 1978, 13549, 13550, 13551, 13552, 13553, 13554, 13555, 25295 },
+			unit = "target",
+			forever = true,
+			classes = { 3 },
+		},
+	},
+	{
+		[13549] = {				-- Serpent Sting (Rank 2)
+			auras = { 13549, 13550, 13551, 13552, 13553, 13554, 13555, 25295 },
+			unit = "target",
+			forever = true,
+			classes = { 3 },
+		},
+	},
+	{
+		[13550] = {				-- Serpent Sting (Rank 3)
+			auras = { 13550, 13551, 13552, 13553, 13554, 13555, 25295 },
+			unit = "target",
+			forever = true,
+			classes = { 3 },
+		},
+	},
+	{
+		[13551] = {				-- Serpent Sting (Rank 4)
+			auras = { 13551, 13552, 13553, 13554, 13555, 25295 },
+			unit = "target",
+			forever = true,
+			classes = { 3 },
+		},
+	},
+	{
+		[13552] = {				-- Serpent Sting (Rank 5)
+			auras = { 13552, 13553, 13554, 13555, 25295 },
+			unit = "target",
+			forever = true,
+			classes = { 3 },
+		},
+	},
+	{
+		[13553] = {				-- Serpent Sting (Rank 6)
+			auras = { 13553, 13554, 13555, 25295 },
+			unit = "target",
+			forever = true,
+			classes = { 3 },
+		},
+	},
+	{
+		[13554] = {				-- Serpent Sting (Rank 7)
+			auras = { 13554, 13555, 25295 },
+			unit = "target",
+			forever = true,
+			classes = { 3 },
+		},
+	},
+	{
+		[13555] = {				-- Serpent Sting (Rank 8)
+			auras = { 13555, 25295 },
+			unit = "target",
+			forever = true,
+			classes = { 3 },
+		},
+	},
+	{
+		[25295] = {				-- Serpent Sting (Rank 9)
+			auras = { 25295 },
 			unit = "target",
 			forever = true,
 			classes = { 3 },
@@ -1683,6 +2669,306 @@ local spellData = {
 		},
 	},
 	{
+		[1543] = {				-- Flare
+			duration = 30,
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[1499] = {				-- Freezing Trap (Rank 1)
+			auras = { 1499, 14310, 14311 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14310] = {				-- Freezing Trap (Rank 2)
+			auras = { 14310, 14311 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14311] = {				-- Freezing Trap (Rank 3)
+			auras = { 14311 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[1130] = {				-- Hunter's Mark (Rank 1)
+			auras = { 1130, 14323, 14324, 14325 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14323] = {				-- Hunter's Mark (Rank 2)
+			auras = { 14323, 14324, 14325 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14324] = {				-- Hunter's Mark (Rank 3)
+			auras = { 14324, 14325 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14325] = {				-- Hunter's Mark (Rank 4)
+			auras = { 14325 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[13795] = {				-- Immolation Trap (Rank 1)
+			auras = { 13795, 14302, 14303, 14304, 14305 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14302] = {				-- Immolation Trap (Rank 2)
+			auras = { 14302, 14303, 14304, 14305 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14303] = {				-- Immolation Trap (Rank 3)
+			auras = { 14303, 14304, 14305 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14304] = {				-- Immolation Trap (Rank 4)
+			auras = { 14304, 14305 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14305] = {				-- Immolation Trap (Rank 5)
+			auras = { 14305 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[24118] = {				-- Lacerate (Rank 1)
+			auras = { 24118, 24119, 24120, 1299332 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[24119] = {				-- Lacerate (Rank 2)
+			auras = { 24119, 24120, 1299332 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[24120] = {				-- Lacerate (Rank 3)
+			auras = { 24120, 1299332 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[1299332] = {			-- Lacerate (Rank 4)
+			auras = { 1299332 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[3045] = {				-- Rapid Fire
+			auras = { 3045 },
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[1513] = {				-- Scare Beast (Rank 1)
+			auras = { 1513, 14326, 14327 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14326] = {				-- Scare Beast (Rank 2)
+			auras = { 1513, 14326, 14327 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14327] = {				-- Scare Beast (Rank 3)
+			auras = { 1513, 14326, 14327 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[1293241] = {			-- Summon Hawk (Rank 1)
+			duration = 18,
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[1293525] = {			-- Summon Hawk (Rank 2)
+			duration = 18,
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[1293526] = {			-- Summon Hawk (Rank 3)
+			duration = 18,
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[1293527] = {			-- Summon Hawk (Rank 4)
+			duration = 18,
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[3034] = {				-- Viper Sting (Rank 1)
+			auras = { 3034, 14279, 14280 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14279] = {				-- Viper Sting (Rank 2)
+			auras = { 14279, 14280 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14280] = {				-- Viper Sting (Rank 3)
+			auras = { 14280 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14280] = {				-- Viper Sting (Rank 3)
+			auras = { 14280 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[1299346] = {			-- Trueshot Aura (Rank 1)
+			auras = { 1299346, 1299348, 19506, 20905, 20906 },
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[1299348] = {			-- Trueshot Aura (Rank 2)
+			auras = { 1299348, 19506, 20905, 20906 },
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[19506] = {				-- Trueshot Aura (Rank 3)
+			auras = { 19506, 20905, 20906 },
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[20905] = {				-- Trueshot Aura (Rank 4)
+			auras = { 20905, 20906 },
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[20906] = {				-- Trueshot Aura (Rank 5)
+			auras = { 20906 },
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[2974] = {				-- Wing Clip (Rank 1)
+			auras = { 2974, 14267, 14268 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14267] = {				-- Wing Clip (Rank 2)
+			auras = { 14267, 14268 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[14268] = {				-- Wing Clip (Rank 3)
+			auras = { 14268 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[5116] = {				-- Concussive Shot
+			auras = { 5116 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[1221404] = {			-- Enchanted Flare
+			duration = 30,
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
 		[34477] = {				-- Misdirection
 			auras = { 34477,35079 },
 			classes = { 3 },
@@ -1724,6 +3010,14 @@ local spellData = {
 			auras = { 1462 },
 			unit = "target",
 			classes = { 3 },
+		},
+	},
+	{
+		[1462] = {				-- Beast Lore
+			auras = { 1462 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
 		},
 	},
 	{
@@ -2037,6 +3331,14 @@ local spellData = {
 		},
 	},
 	{
+		[440488] = {			-- Shockwave
+			auras = { 440488 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
 		[107570] = {			-- Storm Bolt
 			auras = { 132169 },
 			unit = "target",
@@ -2051,9 +3353,40 @@ local spellData = {
 		},
 	},
 	{
+		[1715] = {				-- Hamstring (Rank 1)
+			auras = { 1715, 7372, 7373 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[7372] = {				-- Hamstring (Rank 2)
+			auras = { 7372, 7373 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[7373] = {				-- Hamstring (Rank 3)
+			auras = { 7373 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
 		[97462] = {				-- Rallying Cry
 			auras = { 97462 },
 			classes = { 1 },
+		},
+	},
+	{
+		[426490] = {			-- Rallying Cry
+			auras = { 426490 },
+			classes = { 1 },
+			forever = true,
 		},
 	},
 	{
@@ -2068,6 +3401,366 @@ local spellData = {
 			auras = { 105771 },
 			unit = "target",
 			classes = { 1 },
+		},
+	},
+	{
+		[20252] = {				-- Intercept (Rank 1)
+			auras = { 20253 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[20616] = {				-- Intercept (Rank 2)
+			auras = { 20614 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[20617] = {				-- Intercept (Rank 3)
+			auras = { 20615 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[6673] = {				-- Battle Shout (Rank 1)
+			auras = { 6673, 5242, 6192, 11549, 11550, 11551, 25289 },
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[5242] = {				-- Battle Shout (Rank 2)
+			auras = { 5242, 6192, 11549, 11550, 11551, 25289 },
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[6192] = {				-- Battle Shout (Rank 3)
+			auras = { 6192, 11549, 11550, 11551, 25289 },
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[11549] = {				-- Battle Shout (Rank 4)
+			auras = { 11549, 11550, 11551, 25289 },
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[11550] = {				-- Battle Shout (Rank 5)
+			auras = { 11550, 11551, 25289 },
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[11551] = {				-- Battle Shout (Rank 6)
+			auras = { 11551, 25289 },
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[25289] = {				-- Battle Shout (Rank 7)
+			auras = { 25289 },
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[18499] = {				-- Berserker Rage
+			auras = { 18499 },
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[2687] = {				-- Bloodrage
+			auras = { 2687 },
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[1161] = {				-- Challenging Shout
+			auras = { 1161 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[403215] = {			-- Commanding Shout
+			auras = { 403215 },
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[1160] = {				-- Demoralizing Shout (Rank 1)
+			auras = { 1160, 6190, 11554, 11555, 11556 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[6190] = {				-- Demoralizing Shout (Rank 2)
+			auras = { 6190, 11554, 11555, 11556 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[11554] = {				-- Demoralizing Shout (Rank 3)
+			auras = { 11554, 11555, 11556 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[11555] = {				-- Demoralizing Shout (Rank 4)
+			auras = { 11555, 11556 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[11556] = {				-- Demoralizing Shout (Rank 5)
+			auras = { 11556 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[676] = {				-- Disarm
+			auras = { 676 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[402913] = {			-- Enraged Regeneration
+			auras = { 402913 },
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[5246] = {				-- Intimidating Shout
+			auras = { 5246, 20511 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[694] = {				-- Mocking Blow (Rank 1)
+			auras = { 694, 7400, 7402, 20559, 20560 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[7400] = {				-- Mocking Blow (Rank 2)
+			auras = { 694, 7400, 7402, 20559, 20560 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[7402] = {				-- Mocking Blow (Rank 3)
+			auras = { 694, 7400, 7402, 20559, 20560 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[20559] = {				-- Mocking Blow (Rank 4)
+			auras = { 694, 7400, 7402, 20559, 20560 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[20560] = {				-- Mocking Blow (Rank 5)
+			auras = { 694, 7400, 7402, 20559, 20560 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[12294] = {				-- Mortal Strike (Rank 1)
+			auras = { 12294, 21551, 21552, 21553 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[21551] = {				-- Mortal Strike (Rank 2)
+			auras = { 12294, 21551, 21552, 21553 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[21552] = {				-- Mortal Strike (Rank 3)
+			auras = { 12294, 21551, 21552, 21553 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[21553] = {				-- Mortal Strike (Rank 4)
+			auras = { 12294, 21551, 21552, 21553 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[20230] = {				-- Retaliation
+			auras = { 20230 },
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[2565] = {				-- Shield Block
+			auras = { 2565 },
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[871] = {				-- Shield Wall
+			auras = { 871 },
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[7386] = {				-- Sunder Armor (Rank 1)
+			auras = { 7386, 7405, 8380, 11596, 11597 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[7405] = {				-- Sunder Armor (Rank 2)
+			auras = { 7405, 8380, 11596, 11597 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[8380] = {				-- Sunder Armor (Rank 3)
+			auras = { 8380, 11596, 11597 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[11596] = {				-- Sunder Armor (Rank 4)
+			auras = { 11596, 11597 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[11597] = {				-- Sunder Armor (Rank 5)
+			auras = { 11597 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[6343] = {				-- Thunder Clap (Rank 1)
+			auras = { 6343, 8198, 8204, 8205, 11580, 11581 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[8198] = {				-- Thunder Clap (Rank 2)
+			auras = { 6343, 8198, 8204, 8205, 11580, 11581 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[8204] = {				-- Thunder Clap (Rank 3)
+			auras = { 6343, 8198, 8204, 8205, 11580, 11581 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[8205] = {				-- Thunder Clap (Rank 4)
+			auras = { 6343, 8198, 8204, 8205, 11580, 11581 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[11580] = {				-- Thunder Clap (Rank 5)
+			auras = { 6343, 8198, 8204, 8205, 11580, 11581 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[11581] = {				-- Thunder Clap (Rank 6)
+			auras = { 6343, 8198, 8204, 8205, 11580, 11581 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[461475] = {				-- Valor of Azeroth
+			auras = { 461475 },
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[402927] = {				-- Victory Rush
+			auras = { 402927 },
+			classes = { 1 },
+			forever = true,
 		},
 	},
 
@@ -2098,6 +3791,62 @@ local spellData = {
 			classes = { 1 },
 		},
 	},
+	{
+		[772] = {					-- Rend (Rank 1)
+			auras = { 772, 6546, 6547, 6548, 11572, 11573, 11574 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[6546] = {					-- Rend (Rank 2)
+			auras = { 6546, 6547, 6548, 11572, 11573, 11574 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[6547] = {					-- Rend (Rank 3)
+			auras = { 6547, 6548, 11572, 11573, 11574 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[6548] = {					-- Rend (Rank 4)
+			auras = { 6548, 11572, 11573, 11574 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[11572] = {					-- Rend (Rank 5)
+			auras = { 11572, 11573, 11574 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[11573] = {					-- Rend (Rank 6)
+			auras = { 11573, 11574 },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
+	{
+		[11574] = {					-- Rend (Rank 7)
+			auras = { 11574, },
+			unit = "target",
+			classes = { 1 },
+			forever = true,
+		},
+	},
 
 	-- Fury
 	{
@@ -2110,6 +3859,13 @@ local spellData = {
 		[1719] = {					-- Recklessness
 			auras = { 1719 },
 			classes = { 1 },
+		},
+	},
+	{
+		[1719] = {				-- Recklessness
+			auras = { 1719, },
+			classes = { 1 },
+			forever = true,
 		},
 	},
 	{
@@ -2193,6 +3949,13 @@ local spellData = {
 		},
 	},
 	{
+		[1044] = {					-- Blessing of Freedom
+			auras = { 1044 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
 		[1022] = {					-- Blessing of Protection
 			auras = { 1022 },
 			classes = { 2 },
@@ -2219,6 +3982,38 @@ local spellData = {
 		},
 	},
 	{
+		[853] = {					-- Hammer of Justice (Rank 1)
+			auras = { 853, 5588, 5589, 10308 },
+			unit = "target",
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[5588] = {					-- Hammer of Justice (Rank 2)
+			auras = { 853, 5588, 5589, 10308 },
+			unit = "target",
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[5589] = {					-- Hammer of Justice (Rank 3)
+			auras = { 853, 5588, 5589, 10308 },
+			unit = "target",
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[10308] = {					-- Hammer of Justice (Rank 4)
+			auras = { 853, 5588, 5589, 10308 },
+			unit = "target",
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
 		[115750] = {				-- Blinding Light
 			auras = { 105421 },
 			unit = "target",
@@ -2235,6 +4030,544 @@ local spellData = {
 		[403876] = {				-- Divine Protection
 			auras = { 403876 },
 			classes = { 2 },
+		},
+	},
+	{
+		[20217] = {					-- Blessing of Kings
+			auras = { 20217, 25898 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[25898] = {					-- Greater Blessing of Kings
+			auras = { 20217, 25898 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[19977] = {					-- Blessing of Light (Rank 1)
+			auras = { 19977, 19978, 19979, 25890 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[19978] = {					-- Blessing of Light (Rank 2)
+			auras = { 19978, 19979, 25890 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[19979] = {					-- Blessing of Light (Rank 3)
+			auras = { 19979, 25890 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[25890] = {					-- Greater Blessing of Light
+			auras = { 19979, 25890 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[19740] = {					-- Blessing of Might (Rank 1)
+			auras = { 19740, 19834, 19835, 19836, 19837, 19838, 25291, 25782, 25916 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[19834] = {					-- Blessing of Might (Rank 2)
+			auras = { 19834, 19835, 19836, 19837, 19838, 25291, 25782, 25916 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[19835] = {					-- Blessing of Might (Rank 3)
+			auras = { 19835, 19836, 19837, 19838, 25291, 25782, 25916 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[19836] = {					-- Blessing of Might (Rank 4)
+			auras = { 19836, 19837, 19838, 25291, 25782, 25916 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[19837] = {					-- Blessing of Might (Rank 5)
+			auras = { 19837, 19838, 25291, 25782, 25916 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[19838] = {					-- Blessing of Might (Rank 6)
+			auras = { 19838, 25291, 25782, 25916 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[25291] = {					-- Blessing of Might (Rank 7)
+			auras = { 25291, 25916 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[25782] = {					-- Greater Blessing of Might (Rank 1)
+			auras = { 19838, 25291, 25782, 25916 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[25916] = {					-- Greater Blessing of Might (Rank 2)
+			auras = { 25291, 25916 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[1022] = {					-- Blessing of Protection (Rank 1)
+			auras = { 1022, 5599, 10278 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[5599] = {					-- Blessing of Protection (Rank 2)
+			auras = { 1022, 5599, 10278 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[10278] = {					-- Blessing of Protection (Rank 3)
+			auras = { 1022, 5599, 10278 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[19742] = {					-- Blessing of Wisdom (Rank 1)
+			auras = { 19742, 25894, 25918 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[19850] = {					-- Blessing of Wisdom (Rank 2)
+			auras = { 19850, 25894, 25918 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[19852] = {					-- Blessing of Wisdom (Rank 3)
+			auras = { 19852, 25894, 25918 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[19853] = {					-- Blessing of Wisdom (Rank 4)
+			auras = { 19853, 25894, 25918 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[19854] = {					-- Blessing of Wisdom (Rank 5)
+			auras = { 19854, 25894, 25918 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[25290] = {					-- Blessing of Wisdom (Rank 6)
+			auras = { 25290, 25918 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[25894] = {					-- Greater Blessing of Wisdom (Rank 1)
+			auras = { 19854, 25894, 25918 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[25918] = {					-- Greater Blessing of Wisdom (Rank 2)
+			auras = { 25290, 25918 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[498] = {					-- Divine Protection (Rank 1)
+			auras = { 498, 5573 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[5573] = {					-- Divine Protection (Rank 2)
+			auras = { 498, 5573 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[642] = {					-- Divine Shield (Rank 1)
+			auras = { 642, 1020 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[1020] = {					-- Divine Shield (Rank 2)
+			auras = { 642, 1020 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[412019] = {					-- Sacred Shield
+			auras = { 412019 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[2878] = {					-- Turn Undead (Rank 1)
+			auras = { 2878, 5627, 10326 },
+			unit = "target",
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[5627] = {					-- Turn Undead (Rank 2)
+			auras = { 2878, 5627, 10326 },
+			unit = "target",
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[10326] = {					-- Turn Undead (Rank 3)
+			auras = { 2878, 5627, 10326 },
+			unit = "target",
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[25780] = {					-- Righteous Fury
+			auras = { 25780 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[1310911] = {				-- Light's Vigil (Rank 1)
+			auras = { 1310911, 1311590, 1311595 },
+			unit = "target",
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[1311590] = {				-- Light's Vigil (Rank 2)
+			auras = { 1311590, 1311595 },
+			unit = "target",
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[1311595] = {				-- Light's Vigil (Rank 3)
+			auras = { 1311595 },
+			unit = "target",
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[1038] = {					-- Blessing of Salvation
+			auras = { 1038 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[25895] = {					-- Greater Blessing of Salvation
+			auras = { 25895 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20166] = {					-- Seal of Wisdom (Rank 1)
+			auras = { 20166, 20356, 20357 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20356] = {					-- Seal of Wisdom (Rank 2)
+			auras = { 20356, 20357 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20357] = {					-- Seal of Wisdom (Rank 3)
+			auras = { 20357 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[21082] = {					-- Seal of the Crusader (Rank 1)
+			auras = { 21082, 20162, 20305, 20306, 20307, 20308 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20162] = {					-- Seal of the Crusader (Rank 2)
+			auras = { 20162, 20305, 20306, 20307, 20308 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20305] = {					-- Seal of the Crusader (Rank 3)
+			auras = { 20305, 20306, 20307, 20308 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20306] = {					-- Seal of the Crusader (Rank 4)
+			auras = { 20306, 20307, 20308 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20307] = {					-- Seal of the Crusader (Rank 5)
+			auras = { 20307, 20308 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20308] = {					-- Seal of the Crusader (Rank 6)
+			auras = { 20308 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20154] = {					-- Seal of Righteousness (Rank 1)
+			auras = { 20154, 21084, 20287, 20288, 20289, 20290, 20291, 20292, 20293 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[21084] = {					-- Seal of Righteousness (Rank 1 2)
+			auras = { 21084, 20287, 20288, 20289, 20290, 20291, 20292, 20293 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20287] = {					-- Seal of Righteousness (Rank 2)
+			auras = { 20287, 21084, 20288, 20289, 20290, 20291, 20292, 20293 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20288] = {					-- Seal of Righteousness (Rank 3)
+			auras = { 20288, 20289, 20290, 20291, 20292, 20293 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20289] = {					-- Seal of Righteousness (Rank 4)
+			auras = { 20289, 20290, 20291, 20292, 20293 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20290] = {					-- Seal of Righteousness (Rank 5)
+			auras = { 20290, 20291, 20292, 20293 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20291] = {					-- Seal of Righteousness (Rank 6)
+			auras = { 20291, 20292, 20293 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20292] = {					-- Seal of Righteousness (Rank 7)
+			auras = { 20292, 20293 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20293] = {					-- Seal of Righteousness (Rank 8)
+			auras = { 20293 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[407798] = {				-- Seal of Martyrdom
+			auras = { 407798 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20165] = {					-- Seal of Light (Rank 1)
+			auras = { 20165, 20347, 20348, 20349 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20347] = {					-- Seal of Light (Rank 2)
+			auras = { 20347, 20348, 20349 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20348] = {					-- Seal of Light (Rank 3)
+			auras = { 20348, 20349 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20349] = {					-- Seal of Light (Rank 4)
+			auras = { 20349 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20164] = {					-- Seal of Justice
+			auras = { 20164 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[1311649] = {				-- Seal of Fury (Rank 1)
+			auras = { 1311649, 1311656, 20163, 20419, 20421, 20422, 20423 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[1311656] = {				-- Seal of Fury (Rank 2)
+			auras = { 1311656, 20163, 20419, 20421, 20422, 20423 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20163] = {					-- Seal of Fury (Rank 3)
+			auras = { 20163, 20419, 20421, 20422, 20423 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20419] = {					-- Seal of Fury (Rank 4)
+			auras = { 20419, 20421, 20422, 20423 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20421] = {					-- Seal of Fury (Rank 5)
+			auras = { 20421, 20422, 20423 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20422] = {					-- Seal of Fury (Rank 6)
+			auras = { 20422, 20423 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20423] = {					-- Seal of Fury (Rank 7)
+			auras = { 20423 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20375] = {					-- Seal of Command (Rank 1)
+			auras = { 20375, 20915, 20918, 20919, 20920 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20915] = {					-- Seal of Command (Rank 2)
+			auras = { 20915, 20918, 20919, 20920 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20918] = {					-- Seal of Command (Rank 3)
+			auras = { 20918, 20919, 20920 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20919] = {					-- Seal of Command (Rank 4)
+			auras = { 20919, 20920 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20920] = {					-- Seal of Command (Rank 5)
+			auras = { 20920 },
+			classes = { 2 },
+			forever = true,
 		},
 	},
 
@@ -2291,6 +4624,13 @@ local spellData = {
 		[31884] = {					-- Avenging Wrath
 			auras = { 31884 },
 			classes = { 2 },
+		},
+	},
+	{
+		[407788] = {				-- Avenging Wrath
+			auras = { 407788 },
+			classes = { 2 },
+			forever = true,
 		},
 	},
 	{
@@ -2429,6 +4769,54 @@ local spellData = {
 		},
 	},
 	{
+		[702] = {					-- Curse of Weakness (Rank 1)
+			auras = { 702, 1108, 6205, 7646, 11707, 11708 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[1108] = {					-- Curse of Weakness (Rank 2)
+			auras = { 1108, 6205, 7646, 11707, 11708 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[6205] = {					-- Curse of Weakness (Rank 3)
+			auras = { 6205, 7646, 11707, 11708 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[7646] = {					-- Curse of Weakness (Rank 4)
+			auras = { 7646, 11707, 11708 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11707] = {					-- Curse of Weakness (Rank 5)
+			auras = { 11707, 11708 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11708] = {					-- Curse of Weakness (Rank 6)
+			auras = { 11708, },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
 		[1714] = {					-- Curse of Weakness
 			auras = { 1714 },
 			unit = "target",
@@ -2462,6 +4850,30 @@ local spellData = {
 		},
 	},
 	{
+		[5782] = {					-- Fear (Rank 1)
+			auras = { 5782, 6213, 6215 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[6213] = {					-- Fear (Rank 2)
+			auras = { 5782, 6213, 6215 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[6215] = {					-- Fear (Rank 3)
+			auras = { 5782, 6213, 6215 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
 		[445468] = {				-- Wither
 			auras = { 445474 },
 			unit = "target",
@@ -2482,6 +4894,491 @@ local spellData = {
 			classes = { 9 },
 		},
 	},
+	{
+		[980] = {					-- Bane of Agony (Rank 1)
+			auras = { 980, 1014, 6217, 11711, 11712, 11713 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[1014] = {					-- Bane of Agony (Rank 2)
+			auras = { 1014, 6217, 11711, 11712, 11713 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[6217] = {					-- Bane of Agony (Rank 3)
+			auras = { 6217, 11711, 11712, 11713 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11711] = {					-- Bane of Agony (Rank 4)
+			auras = { 11711, 11712, 11713 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11712] = {					-- Bane of Agony (Rank 5)
+			auras = { 11712, 11713 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11713] = {					-- Bane of Agony (Rank 6)
+			auras = { 11713 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[603] = {					-- Bane of Doom
+			auras = { 603 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[710] = {					-- Banish (Rank 1)
+			auras = { 710, 18647 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[18647] = {					-- Banish (Rank 2)
+			auras = { 710, 18647 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[704] = {					-- Curse of Recklessness (Rank 1)
+			auras = { 704, 7658, 7659, 11717 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[7658] = {					-- Curse of Recklessness (Rank 2)
+			auras = { 7658, 7659, 11717 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[7659] = {					-- Curse of Recklessness (Rank 3)
+			auras = { 7659, 11717 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11717] = {					-- Curse of Recklessness (Rank 4)
+			auras = { 11717, },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[1714] = {					-- Curse of Tongues (Rank 1)
+			auras = { 1714, 11719 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11719] = {					-- Curse of Tongues (Rank 2)
+			auras = { 11719, },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[6789] = {					-- Death Coil (Rank 1)
+			auras = { 6789, 17925, 17926 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[17925] = {					-- Death Coil (Rank 2)
+			auras = { 6789, 17925, 17926 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[17926] = {					-- Death Coil (Rank 3)
+			auras = { 6789, 17925, 17926 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[687] = {					-- Demon Skin (Rank 1)
+			auras = { 687, 696, 706, 1086, 11733, 11734, 11735 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[696] = {					-- Demon Skin (Rank 2)
+			auras = { 696, 706, 1086, 11733, 11734, 11735 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[706] = {					-- Demon Armor (Rank 1)
+			auras = { 706, 1086, 11733, 11734, 11735 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[1086] = {					-- Demon Armor (Rank 2)
+			auras = { 1086, 11733, 11734, 11735 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11733] = {					-- Demon Armor (Rank 3)
+			auras = { 11733, 11734, 11735 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11734] = {					-- Demon Armor (Rank 4)
+			auras = { 11734, 11735 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11735] = {					-- Demon Armor (Rank 5)
+			auras = { 11735 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[425463] = {				-- Demonic Grace
+			auras = { 425463 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[412789] = {				-- Demonic Howl
+			auras = { 412789 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[132] = {					-- Detect Invisibility (Rank 1)
+			auras = { 132, 2970, 11743 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[2970] = {					-- Detect Invisibility (Rank 2)
+			auras = { 2970, 11743 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11743] = {					-- Detect Invisibility (Rank 3)
+			auras = { 11743 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[403619] = {				-- Fel Armor
+			auras = { 403619 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[5484] = {					-- Howl of Terror (Rank 1)
+			auras = { 5484, 17928 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[17928] = {					-- Howl of Terror (Rank 1)
+			auras = { 5484, 17928 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[348] = {					-- Immolate (Rank 1)
+			auras = { 348, 707, 1094, 2941, 11665, 11667, 11668, 25309 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[707] = {					-- Immolate (Rank 2)
+			auras = { 707, 1094, 2941, 11665, 11667, 11668, 25309 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[1094] = {					-- Immolate (Rank 3)
+			auras = { 1094, 2941, 11665, 11667, 11668, 25309 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[2941] = {					-- Immolate (Rank 4)
+			auras = { 2941, 11665, 11667, 11668, 25309 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11665] = {					-- Immolate (Rank 5)
+			auras = { 11665, 11667, 11668, 25309 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11667] = {					-- Immolate (Rank 6)
+			auras = { 11667, 11668, 25309 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11668] = {					-- Immolate (Rank 7)
+			auras = { 11668, 25309 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[25309] = {					-- Immolate (Rank 8)
+			auras = { 25309, },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[1122] = {					-- Inferno
+			duration = 60*5,
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[403828] = {				-- Menace
+			auras = { 403828, },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[6229] = {					-- Shadow Ward (Rank 1)
+			auras = { 6229, 11739, 11740, 28610 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11739] = {					-- Shadow Ward (Rank 2)
+			auras = { 11739, 11740, 28610 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11740] = {					-- Shadow Ward (Rank 3)
+			auras = { 11740, 28610 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[28610] = {					-- Shadow Ward (Rank 4)
+			auras = { 28610, },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[17877] = {					-- Shadowburn (Rank 1)
+			auras = { 17877, 18867, 18868, 18869, 18870, 18871 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[18867] = {					-- Shadowburn (Rank 2)
+			auras = { 17877, 18867, 18868, 18869, 18870, 18871 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[18868] = {					-- Shadowburn (Rank 3)
+			auras = { 17877, 18867, 18868, 18869, 18870, 18871 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[18869] = {					-- Shadowburn (Rank 4)
+			auras = { 17877, 18867, 18868, 18869, 18870, 18871 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[18870] = {					-- Shadowburn (Rank 5)
+			auras = { 17877, 18867, 18868, 18869, 18870, 18871 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[18871] = {					-- Shadowburn (Rank 6)
+			auras = { 17877, 18867, 18868, 18869, 18870, 18871 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[426320] = {				-- Shadowflame
+			auras = { 426320, },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[18265] = {					-- Siphon Life (Rank 1)
+			auras = { 18265, 18879, 18880, 18881 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[18879] = {					-- Siphon Life (Rank 2)
+			auras = { 18879, 18880, 18881 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[18880] = {					-- Siphon Life (Rank 3)
+			auras = { 18880, 18881 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[18881] = {					-- Siphon Life (Rank 4)
+			auras = { 18881, },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[1098] = {					-- Subjugate Demon (Rank 1)
+			auras = { 1098, 11725, 11726 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11725] = {					-- Subjugate Demon (Rank 2)
+			auras = { 1098, 11725, 11726 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11726] = {					-- Subjugate Demon (Rank 3)
+			auras = { 1098, 11725, 11726 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[5697] = {					-- Unending Breath
+			auras = { 5697 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[426195] = {				-- Vengeance
+			auras = { 426195 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
 
 	-- Affliction
 	{
@@ -2496,6 +5393,62 @@ local spellData = {
 	--	unit = "target",
 	--	classes = { 9 },
 	--},
+	{
+		[172] = {				-- Corruption (Rank 1)
+			auras = { 172, 6222, 6223, 7648, 11671, 11672, 25311 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[6222] = {				-- Corruption (Rank 2)
+			auras = { 6222, 6223, 7648, 11671, 11672, 25311 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[6223] = {				-- Corruption (Rank 3)
+			auras = { 6223, 7648, 11671, 11672, 25311 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[7648] = {				-- Corruption (Rank 4)
+			auras = { 7648, 11671, 11672, 25311 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11671] = {				-- Corruption (Rank 5)
+			auras = { 11671, 11672, 25311 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[11672] = {				-- Corruption (Rank 6)
+			auras = { 11672, 25311 },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
+	{
+		[25311] = {				-- Corruption (Rank 7)
+			auras = { 25311, },
+			unit = "target",
+			classes = { 9 },
+			forever = true,
+		},
+	},
 	{
 		[980] = {					-- Haunt
 			auras = { 980 },
@@ -2607,6 +5560,13 @@ local spellData = {
 		},
 	},
 	{
+		[130] = {					-- Slow Fall
+			auras = { 130 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
 		[342245] = {				-- Alter Time
 			auras = { 342246 },
 			classes = { 8 },
@@ -2651,6 +5611,62 @@ local spellData = {
 		},
 	},
 	{
+		[118] = {					-- Polymorph (Rank 1)
+			auras = { 118, 12824, 12825, 12826, 28272, 28271, 28270 },
+			unit = "target",
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[12824] = {					-- Polymorph (Rank 2)
+			auras = { 12824, 12825, 12826, 28272, 28271, 28270 },
+			unit = "target",
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[12825] = {					-- Polymorph (Rank 3)
+			auras = { 12825, 12826, 28272, 28271, 28270 },
+			unit = "target",
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[12826] = {					-- Polymorph (Rank 4)
+			auras = { 12826, 28272, 28271, 28270 },
+			unit = "target",
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[28272] = {					-- Polymorph - Pig (Rank 4)
+			auras = { 12826, 28272, 28271, 28270 },
+			unit = "target",
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[28271] = {					-- Polymorph - Turtle (Rank 4)
+			auras = { 12826, 28272, 28271, 28270 },
+			unit = "target",
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[28270] = {					-- Polymorph - Cow (Rank 4)
+			auras = { 12826, 28272, 28271, 28270 },
+			unit = "target",
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
 		[414658] = {				-- Ice Cold (Ice Block Talent)
 			auras = { 414658 },
 			classes = { 8 },
@@ -2661,6 +5677,126 @@ local spellData = {
 			auras = { 31661 },
 			unit = "target",
 			classes = { 8 },
+		},
+	},
+	{
+		[1008] = {					-- Amplify Magic (Rank 1)
+			auras = { 1008, 8455, 10169, 10170 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[8455] = {					-- Amplify Magic (Rank 2)
+			auras = { 8455, 10169, 10170 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[10169] = {					-- Amplify Magic (Rank 3)
+			auras = { 10169, 10170 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[10170] = {					-- Amplify Magic (Rank 4)
+			auras = { 10170 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[1459] = {					-- Arcane Intellect (Rank 1)
+			auras = { 1459, 1460, 1461, 10156, 10157, 23028 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[1460] = {					-- Arcane Intellect (Rank 2)
+			auras = { 1460, 1461, 10156, 10157, 23028 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[1461] = {					-- Arcane Intellect (Rank 3)
+			auras = { 1461, 10156, 10157, 23028 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[10156] = {					-- Arcane Intellect (Rank 4)
+			auras = { 10156, 10157, 23028 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[10157] = {					-- Arcane Intellect (Rank 5)
+			auras = { 10157, 23028 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[23028] = {					-- Arcane Brilliance
+			auras = { 23028, 10157 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[604] = {					-- Dampen Magic (Rank 1)
+			auras = { 604, 8450, 8451, 10173, 10174 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[8450] = {					-- Dampen Magic (Rank 2)
+			auras = { 8450, 8451, 10173, 10174 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[8451] = {					-- Dampen Magic (Rank 3)
+			auras = { 8451, 10173, 10174 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[10173] = {					-- Dampen Magic (Rank 4)
+			auras = { 10173, 10174 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[10174] = {					-- Dampen Magic (Rank 5)
+			auras = { 10174 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
 		},
 	},
 
@@ -2690,6 +5826,76 @@ local spellData = {
 			classes = { 8 },
 		},
 	},
+	{
+		[425124] = {				-- Arcane Surge
+			auras = { 425124 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[6117] = {					-- Mage Armor (Rank 1)
+			auras = { 6117, 22782, 22783 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[22782] = {					-- Mage Armor (Rank 2)
+			auras = { 22782, 22783 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[22783] = {					-- Mage Armor (Rank 3)
+			auras = { 22783 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[1463] = {					-- Mana Shield (Rank 1)
+			auras = { 1463, 8494, 8495, 10191, 10192, 10193 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[8494] = {					-- Mana Shield (Rank 2)
+			auras = { 8494, 8495, 10191, 10192, 10193 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[8495] = {					-- Mana Shield (Rank 3)
+			auras = { 8495, 10191, 10192, 10193 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[10191] = {					-- Mana Shield (Rank 4)
+			auras = { 10191, 10192, 10193 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[10192] = {					-- Mana Shield (Rank 5)
+			auras = { 10192, 10193 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[10193] = {					-- Mana Shield (Rank 6)
+			auras = { 10193 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
 
 	-- Fire
 	{
@@ -2704,12 +5910,548 @@ local spellData = {
 			classes = { 8 },
 		},
 	},
+	{
+		[428878] = {				-- Balefire Bolt
+			auras = { 428878 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[11113] = {					-- Blast Wave (Rank 1)
+			auras = { 11113, 13018, 13019, 13020, 13021 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[13018] = {					-- Blast Wave (Rank 2)
+			auras = { 11113, 13018, 13019, 13020, 13021 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[13019] = {					-- Blast Wave (Rank 3)
+			auras = { 11113, 13018, 13019, 13020, 13021 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[13020] = {					-- Blast Wave (Rank 4)
+			auras = { 11113, 13018, 13019, 13020, 13021 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[13021] = {					-- Blast Wave (Rank 5)
+			auras = { 11113, 13018, 13019, 13020, 13021 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[543] = {					-- Fire Ward (Rank 1)
+			auras = { 543, 8457, 8458, 10223, 10225 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[8457] = {					-- Fire Ward (Rank 2)
+			auras = { 8457, 8458, 10223, 10225 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[8458] = {					-- Fire Ward (Rank 3)
+			auras = { 8458, 10223, 10225 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[10223] = {					-- Fire Ward (Rank 4)
+			auras = { 10223, 10225 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[10225] = {					-- Fire Ward (Rank 5)
+			auras = { 10225 },
+			classes = { 8 },
+			anySource = true,
+			forever = true,
+		},
+	},
+	{
+		[133] = {					-- Fireball (Rank 1)
+			auras = { 133, 143, 145, 3140, 8400, 8401, 8402, 10148, 10149, 10150, 10151, 25306 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[143] = {					-- Fireball (Rank 2)
+			auras = { 143, 145, 3140, 8400, 8401, 8402, 10148, 10149, 10150, 10151, 25306 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[145] = {					-- Fireball (Rank 3)
+			auras = { 145, 3140, 8400, 8401, 8402, 10148, 10149, 10150, 10151, 25306 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[3140] = {					-- Fireball (Rank 4)
+			auras = { 3140, 8400, 8401, 8402, 10148, 10149, 10150, 10151, 25306 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[8400] = {					-- Fireball (Rank 5)
+			auras = { 8400, 8401, 8402, 10148, 10149, 10150, 10151, 25306 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[8401] = {					-- Fireball (Rank 6)
+			auras = { 8401, 8402, 10148, 10149, 10150, 10151, 25306 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[8402] = {					-- Fireball (Rank 7)
+			auras = { 8402, 10148, 10149, 10150, 10151, 25306 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[10148] = {					-- Fireball (Rank 8)
+			auras = { 10148, 10149, 10150, 10151, 25306 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[10149] = {					-- Fireball (Rank 9)
+			auras = { 10149, 10150, 10151, 25306 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[10150] = {					-- Fireball (Rank 10)
+			auras = { 10150, 10151, 25306 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[10151] = {					-- Fireball (Rank 11)
+			auras = { 10151, 25306 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[25306] = {					-- Fireball (Rank 12)
+			auras = { 25306 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[400613] = {				-- Living Bomb
+			auras = { 400613, 400614 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[400614] = {				-- Living Bomb
+			auras = { 400613, 400614 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[11366] = {					-- Pyroblast (Rank 1)
+			auras = { 11366 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[12505] = {					-- Pyroblast (Rank 2)
+			auras = { 12505 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[12522] = {					-- Pyroblast (Rank 3)
+			auras = { 12522 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[12523] = {					-- Pyroblast (Rank 4)
+			auras = { 12523 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[12524] = {					-- Pyroblast (Rank 5)
+			auras = { 12524 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[12525] = {					-- Pyroblast (Rank 6)
+			auras = { 12525 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[12526] = {					-- Pyroblast (Rank 7)
+			auras = { 12526 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[18809] = {					-- Pyroblast (Rank 8)
+			auras = { 18809 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+
 
 	-- Frost
 	{
 		[11426] = {					-- Ice Barrier
 			auras = { 11426 },
 			classes = { 8 },
+		},
+	},
+	{
+		[120] = {					-- Cone of Cold (Rank 1)
+			auras = { 120, 8492, 10159, 10160, 10161 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[8492] = {					-- Cone of Cold (Rank 2)
+			auras = { 120, 8492, 10159, 10160, 10161 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[10159] = {					-- Cone of Cold (Rank 3)
+			auras = { 120, 8492, 10159, 10160, 10161 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[10160] = {					-- Cone of Cold (Rank 4)
+			auras = { 120, 8492, 10159, 10160, 10161 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[10161] = {					-- Cone of Cold (Rank 5)
+			auras = { 120, 8492, 10159, 10160, 10161 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[168] = {					-- Frost Armor (Rank 1)
+			auras = { 168, 7300, 7301, 7302, 7320, 10219, 10220 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[7300] = {					-- Frost Armor (Rank 2)
+			auras = { 7300, 7301, 7302, 7320, 10219, 10220 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[7301] = {					-- Frost Armor (Rank 3)
+			auras = { 7301, 7302, 7320, 10219, 10220 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[7302] = {					-- Ice Armor (Rank 1)
+			auras = { 7302, 7320, 10219, 10220 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[7320] = {					-- Ice Armor (Rank 2)
+			auras = { 7320, 10219, 10220 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[10219] = {					-- Ice Armor (Rank 3)
+			auras = { 10219, 10220 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[10220] = {					-- Ice Armor (Rank 4)
+			auras = { 10220 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[6143] = {					-- Frost Ward (Rank 1)
+			auras = { 6143, 8461, 8462, 10177, 28609 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[8461] = {					-- Frost Ward (Rank 2)
+			auras = { 8461, 8462, 10177, 28609 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[8462] = {					-- Frost Ward (Rank 3)
+			auras = { 8462, 10177, 28609 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[10177] = {					-- Frost Ward (Rank 4)
+			auras = { 10177, 28609 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[28609] = {					-- Frost Ward (Rank 5)
+			auras = { 28609 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[116] = {					-- Frostbolt (Rank 1)
+			auras = { 116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180, 10181, 25304 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[205] = {					-- Frostbolt (Rank 2)
+			auras = { 116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180, 10181, 25304 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[837] = {					-- Frostbolt (Rank 3)
+			auras = { 116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180, 10181, 25304 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[7322] = {					-- Frostbolt (Rank 4)
+			auras = { 116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180, 10181, 25304 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[8406] = {					-- Frostbolt (Rank 5)
+			auras = { 116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180, 10181, 25304 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[8407] = {					-- Frostbolt (Rank 6)
+			auras = { 116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180, 10181, 25304 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[8408] = {					-- Frostbolt (Rank 7)
+			auras = { 116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180, 10181, 25304 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[10179] = {					-- Frostbolt (Rank 8)
+			auras = { 116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180, 10181, 25304 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[10180] = {					-- Frostbolt (Rank 9)
+			auras = { 116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180, 10181, 25304 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[10181] = {					-- Frostbolt (Rank 10)
+			auras = { 116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180, 10181, 25304 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[25304] = {					-- Frostbolt (Rank 11)
+			auras = { 116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180, 10181, 25304 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[401502] = {				-- Frostfire Bolt (Rank 1)
+			auras = { 401502, 1237312, 1237313 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[1237312] = {				-- Frostfire Bolt (Rank 2)
+			auras = { 1237312, 1237313 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[1237313] = {				-- Frostfire Bolt (Rank 3)
+			auras = { 1237313 },
+			classes = { 8 },
+			unit = "target",
+			forever = true,
+		},
+	},
+	{
+		[11426] = {					-- Ice Barrier (Rank 1)
+			auras = { 11426, 13031, 13032, 13033 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[13031] = {					-- Ice Barrier (Rank 2)
+			auras = { 13031, 13032, 13033 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[13032] = {					-- Ice Barrier (Rank 3)
+			auras = { 13032, 13033 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[13033] = {					-- Ice Barrier (Rank 4)
+			auras = { 13033 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[425121] = {				-- Icy Veins
+			auras = { 425121 },
+			classes = { 8 },
+			forever = true,
 		},
 	},
 
@@ -2766,6 +6508,54 @@ local spellData = {
 		},
 	},
 	{
+		[8050] = {					-- Flame Shock (Rank 1)
+			auras = { 8050, 8052, 8053, 10447, 10448, 29228 },
+			unit = "target",
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8052] = {					-- Flame Shock (Rank 2)
+			auras = { 8052, 8053, 10447, 10448, 29228 },
+			unit = "target",
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8053] = {					-- Flame Shock (Rank 3)
+			auras = { 8053, 10447, 10448, 29228 },
+			unit = "target",
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10447] = {					-- Flame Shock (Rank 4)
+			auras = { 10447, 10448, 29228 },
+			unit = "target",
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10448] = {					-- Flame Shock (Rank 5)
+			auras = { 10448, 29228 },
+			unit = "target",
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[29228] = {					-- Flame Shock (Rank 6)
+			auras = { 29228 },
+			unit = "target",
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
 		[79206] = {					-- Spiritwalker's Grace
 			auras = { 79206 },
 			classes = { 7 },
@@ -2776,6 +6566,619 @@ local spellData = {
 			auras = { 51514 },
 			unit = "target",
 			classes = { 7 },
+		},
+	},
+	{
+		[409324] = {				-- Ancestral Guidance
+			auras = { 409324, 409337, 409333 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[409337] = {				-- Ancestral Guidance
+			auras = { 409324, 409337, 409333 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[409333] = {				-- Ancestral Guidance
+			auras = { 409324, 409337, 409333 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[425874] = {				-- Decoy Totem
+			duration = 10,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8170] = {					-- Disease Cleansing Totem
+			duration = 60*2,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[408514] = {				-- Earth Shield
+			auras = { 408514 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[2484] = {					-- Earthbind Totem
+			duration = 45,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[6196] = {					-- Far Sight
+			auras = { 6196 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8184] = {					-- Fire Resistance Totem (Rank 1)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10537] = {					-- Fire Resistance Totem (Rank 2)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10538] = {					-- Fire Resistance Totem (Rank 3)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8227] = {					-- Flametongue Totem (Rank 1)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8249] = {					-- Flametongue Totem (Rank 2)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10526] = {					-- Flametongue Totem (Rank 3)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[16387] = {					-- Flametongue Totem (Rank 4)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8181] = {					-- Frost Resistance Totem (Rank 1)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10478] = {					-- Frost Resistance Totem (Rank 2)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10479] = {					-- Frost Resistance Totem (Rank 3)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8056] = {					-- Frost Shock (Rank 1)
+			auras = { 8056, 8058, 10472, 10473 },
+			unit = "target",
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8058] = {					-- Frost Shock (Rank 2)
+			auras = { 8056, 8058, 10472, 10473 },
+			unit = "target",
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10472] = {					-- Frost Shock (Rank 3)
+			auras = { 8056, 8058, 10472, 10473 },
+			unit = "target",
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10473] = {					-- Frost Shock (Rank 4)
+			auras = { 8056, 8058, 10472, 10473 },
+			unit = "target",
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8835] = {					-- Grace of Air Totem (Rank 1)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10627] = {					-- Grace of Air Totem (Rank 2)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[25359] = {					-- Grace of Air Totem (Rank 3)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8177] = {					-- Grounding Totem
+			duration = 45,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[5394] = {					-- Healing Stream Totem (Rank 1)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[6375] = {					-- Healing Stream Totem (Rank 2)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[6377] = {					-- Healing Stream Totem (Rank 3)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10462] = {					-- Healing Stream Totem (Rank 4)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10463] = {					-- Healing Stream Totem (Rank 5)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[324] = {					-- Lightning Shield (Rank 1)
+			auras = { 324, 325, 905, 945, 8134, 10431, 10432 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[325] = {					-- Lightning Shield (Rank 2)
+			auras = { 325, 905, 945, 8134, 10431, 10432 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[905] = {					-- Lightning Shield (Rank 3)
+			auras = { 905, 945, 8134, 10431, 10432 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[945] = {					-- Lightning Shield (Rank 4)
+			auras = { 945, 8134, 10431, 10432 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8134] = {					-- Lightning Shield (Rank 5)
+			auras = { 8134, 10431, 10432 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10431] = {					-- Lightning Shield (Rank 6)
+			auras = { 10431, 10432 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10432] = {					-- Lightning Shield (Rank 7)
+			auras = { 10432 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10463] = {					-- Magma Totem (Rank 1)
+			duration = 20,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10585] = {					-- Magma Totem (Rank 2)
+			duration = 20,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10586] = {					-- Magma Totem (Rank 3)
+			duration = 20,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10587] = {					-- Magma Totem (Rank 4)
+			duration = 20,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[5675] = {					-- Mana Spring Totem (Rank 1)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10495] = {					-- Mana Spring Totem (Rank 2)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10496] = {					-- Mana Spring Totem (Rank 3)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10497] = {					-- Mana Spring Totem (Rank 4)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[16190] = {					-- Mana Tide Totem (Rank 1)
+			duration = 12,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[17354] = {					-- Mana Tide Totem (Rank 2)
+			duration = 12,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[17359] = {					-- Mana Tide Totem (Rank 3)
+			duration = 12,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10595] = {					-- Nature Resistance Totem (Rank 1)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10600] = {					-- Nature Resistance Totem (Rank 2)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10601] = {					-- Nature Resistance Totem (Rank 3)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8166] = {					-- Poison Cleansing Totem
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[3599] = {					-- Searing Totem (Rank 1)
+			duration = 30,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[6363] = {					-- Searing Totem (Rank 2)
+			duration = 35,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[6364] = {					-- Searing Totem (Rank 3)
+			duration = 40,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[6365] = {					-- Searing Totem (Rank 4)
+			duration = 45,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10437] = {					-- Searing Totem (Rank 5)
+			duration = 50,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10438] = {					-- Searing Totem (Rank 6)
+			duration = 55,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[6495] = {					-- Sentry Totem
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[408696] = {				-- Spirit of the Alpha
+			auras = { 408696 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[5730] = {					-- Stoneclaw Totem (Rank 1)
+			duration = 15,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[6390] = {					-- Stoneclaw Totem (Rank 2)
+			duration = 15,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[6391] = {					-- Stoneclaw Totem (Rank 3)
+			duration = 15,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[6392] = {					-- Stoneclaw Totem (Rank 4)
+			duration = 15,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10427] = {					-- Stoneclaw Totem (Rank 5)
+			duration = 15,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10428] = {					-- Stoneclaw Totem (Rank 6)
+			duration = 15,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8071] = {					-- Stoneskin Totem (Rank 1)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8154] = {					-- Stoneskin Totem (Rank 2)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8155] = {					-- Stoneskin Totem (Rank 3)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10406] = {					-- Stoneskin Totem (Rank 4)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10407] = {					-- Stoneskin Totem (Rank 5)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10408] = {					-- Stoneskin Totem (Rank 6)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8075] = {					-- Strength of Earth Totem (Rank 1)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8160] = {					-- Strength of Earth Totem (Rank 2)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8161] = {					-- Strength of Earth Totem (Rank 3)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10442] = {					-- Strength of Earth Totem (Rank 4)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[25361] = {					-- Strength of Earth Totem (Rank 5)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8143] = {					-- Tremor Totem
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[131] = {					-- Water Breathing
+			auras = { 131 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[546] = {					-- Water Walking
+			auras = { 546 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[8512] = {					-- Windfury Totem (Rank 1)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10613] = {					-- Windfury Totem (Rank 2)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[10614] = {					-- Windfury Totem (Rank 3)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[15107] = {					-- Windwall Totem (Rank 1)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[15111] = {					-- Windwall Totem (Rank 2)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[15112] = {					-- Windwall Totem (Rank 3)
+			duration = 60*5,
+			classes = { 7 },
+			forever = true,
 		},
 	},
 
@@ -2850,12 +7253,40 @@ local spellData = {
 			classes = { 7 },
 		},
 	},
+	{
+		[408521] = {				-- Riptide (Rank 1)
+			auras = { 408521, 1239242, 1239243 },
+			forever = true,
+			classes = { 7 },
+		},
+	},
+	{
+		[1239242] = {				-- Riptide (Rank 2)
+			auras = { 1239242, 1239243 },
+			forever = true,
+			classes = { 7 },
+		},
+	},
+	{
+		[1239243] = {				-- Riptide (Rank 3)
+			auras = { 1239243 },
+			forever = true,
+			classes = { 7 },
+		},
+	},
 
 
 	-- Rogue
 	{
 		[5277] = {					-- Evasion
 			auras = { 5277 },
+			classes = { 4 },
+		},
+	},
+	{
+		[5277] = {					-- Evasion
+			auras = { 5277 },
+			forever = true,
 			classes = { 4 },
 		},
 	},
@@ -2873,9 +7304,41 @@ local spellData = {
 		},
 	},
 	{
+		[2094] = {					-- Blind
+			auras = { 2094 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
 		[408] = {					-- Kidney Shot
 			auras = { 408 },
 			unit = "target",
+			classes = { 4 },
+		},
+	},
+	{
+		[408] = {					-- Kidney Shot (Rank 1)
+			auras = { 408, 8643 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[8643] = {					-- Kidney Shot (Rank 1)
+			auras = { 408, 8643 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[400009] = {				-- Between the Eyes
+			auras = { 400009 },
+			unit = "target",
+			forever = true,
 			classes = { 4 },
 		},
 	},
@@ -2887,8 +7350,37 @@ local spellData = {
 		},
 	},
 	{
+		[1833] = {					-- Cheap Shot
+			auras = { 1833 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
 		[2983] = {					-- Sprint
 			auras = { 2983 },
+			classes = { 4 },
+		},
+	},
+	{
+		[2983] = {					-- Sprint (Rank 1)
+			auras = { 2983, 8696, 11305 },
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[8696] = {					-- Sprint (Rank 2)
+			auras = { 8696, 11305 },
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[11305] = {					-- Sprint (Rank 3)
+			auras = { 11305 },
+			forever = true,
 			classes = { 4 },
 		},
 	},
@@ -2911,8 +7403,36 @@ local spellData = {
 		},
 	},
 	{
+		[5171] = {					-- Slice and Dice (Rank 1)
+			auras = { 5171, 6774 },
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[6774] = {					-- Slice and Dice (Rank 2)
+			auras = { 6774 },
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
 		[1856] = {					-- Vanish
 			auras = { 11327 },
+			classes = { 4 },
+		},
+	},
+	{
+		[1856] = {					-- Vanish (Rank 1)
+			auras = { 1856, 1857 },
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[1857] = {					-- Vanish (Rank 2)
+			auras = { 1857 },
+			forever = true,
 			classes = { 4 },
 		},
 	},
@@ -2930,8 +7450,149 @@ local spellData = {
 		},
 	},
 	{
+		[6770] = {					-- Sap (Rank 1)
+			auras = { 6770, 2070, 11297 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[2070] = {					-- Sap (Rank 2)
+			auras = { 6770, 2070, 11297 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[11297] = {					-- Sap (Rank 3)
+			auras = { 6770, 2070, 11297 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
 		[115191] = {				-- Subterfuge (Stealth)
 			auras = { 115192 },
+			classes = { 4 },
+		},
+	},
+	{
+		[400012] = {				-- Blade Dance
+			auras = { 400012 },
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[1725] = {					-- Distract
+			duration = 10,
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[8647] = {					-- Expose Armor (Rank 1)
+			auras = { 8647, 8649, 8650, 11197, 11198 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[8649] = {					-- Expose Armor (Rank 2)
+			auras = { 8649, 8650, 11197, 11198 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[8650] = {					-- Expose Armor (Rank 3)
+			auras = { 8650, 11197, 11198 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[11197] = {					-- Expose Armor (Rank 4)
+			auras = { 11197, 11198 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[11198] = {					-- Expose Armor (Rank 5)
+			auras = { 11198 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[1776] = {					-- Gouge (Rank 1)
+			auras = { 1776, 1777, 8629, 11285, 11286 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[1777] = {					-- Gouge (Rank 2)
+			auras = { 1776, 1777, 8629, 11285, 11286 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[8629] = {					-- Gouge (Rank 3)
+			auras = { 1776, 1777, 8629, 11285, 11286 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[11285] = {					-- Gouge (Rank 4)
+			auras = { 1776, 1777, 8629, 11285, 11286 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[11286] = {					-- Gouge (Rank 5)
+			auras = { 1776, 1777, 8629, 11285, 11286 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[398196] = {					-- Quick Draw
+			auras = { 398196 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[438040] = {					-- Redirect
+			auras = { 438040 },
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[424785] = {					-- Saber Slash
+			auras = { 424785 },
+			unit = "target",
+			forever = true,
 			classes = { 4 },
 		},
 	},
@@ -2977,9 +7638,105 @@ local spellData = {
 		},
 	},
 	{
+		[703] = {					-- Garrote (Rank 1)
+			auras = { 703, 8631, 8632, 8633, 11289, 11290 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[8631] = {					-- Garrote (Rank 2)
+			auras = { 8631, 8632, 8633, 11289, 11290 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[8632] = {					-- Garrote (Rank 3)
+			auras = { 8632, 8633, 11289, 11290 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[8633] = {					-- Garrote (Rank 4)
+			auras = { 8633, 11289, 11290 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[11289] = {					-- Garrote (Rank 5)
+			auras = { 11289, 11290 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[11290] = {					-- Garrote (Rank 6)
+			auras = { 11290 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
 		[1943] = {					-- Rupture
 			auras = { 1943 },
 			unit = "target",
+			classes = { 4 },
+		},
+	},
+	{
+		[1943] = {					-- Rupture (Rank 1)
+			auras = { 1943, 8639, 8640, 11273, 11274, 11275 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[8639] = {					-- Rupture (Rank 2)
+			auras = { 8639, 8640, 11273, 11274, 11275 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[8640] = {					-- Rupture (Rank 3)
+			auras = { 8640, 11273, 11274, 11275 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[11273] = {					-- Rupture (Rank 4)
+			auras = { 11273, 11274, 11275 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[11274] = {					-- Rupture (Rank 5)
+			auras = { 11274, 11275 },
+			unit = "target",
+			forever = true,
+			classes = { 4 },
+		},
+	},
+	{
+		[11275] = {					-- Rupture (Rank 6)
+			auras = { 11275 },
+			unit = "target",
+			forever = true,
 			classes = { 4 },
 		},
 	},
