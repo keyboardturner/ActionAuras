@@ -51,6 +51,12 @@ local spellData = {
 		},
 	},
 	{
+		[20594] = {					-- Stoneform (Dwarf)
+			auras = { 65116, },
+			races = { 3 },
+		},
+	},
+	{
 		[1259799] = {				-- Elune's Light (Night Elf)
 			auras = { 1259799, },
 			races = { 4 },
@@ -79,9 +85,31 @@ local spellData = {
 		},
 	},
 	{
+		[20572] = {					-- Blood Fury (Orc)
+			auras = { 20572, },
+			races = { 2 },
+		},
+	},
+	{
 		[1299026] = {				-- Shatter Curse (Orc)
 			auras = { 1299026, },
 			races = { 2 },
+			forever = true,
+		},
+	},
+	--[[
+	{
+		[7744] = {					-- Will of the Forsaken (Undead)
+			auras = { 7744, }, -- duration is literally 100 ms it's insane
+			races = { 5 },
+		},
+	},
+	]]
+	{
+		[20549] = {					-- War Stomp (Tauren)
+			auras = { 20549, },
+			unit = "target",
+			races = { 6 },
 			forever = true,
 		},
 	},
@@ -90,7 +118,6 @@ local spellData = {
 			auras = { 20549, },
 			unit = "target",
 			races = { 6 },
-			forever = true,
 		},
 	},
 	{
@@ -101,15 +128,126 @@ local spellData = {
 		},
 	},
 	{
+		[26297] = {					-- Berserking (Troll)
+			auras = { 26297, },
+			races = { 8 },
+		},
+	},
+	{
 		[20600] = {					-- Perception (Human)
 			auras = { 20600, },
 			races = { 1 },
 			forever = true,
 		},
 	},
-
-
-	
+	{
+		[68992] = {					-- Darkflight (Worgen)
+			auras = { 68992, },
+			races = { 22 },
+		},
+	},
+	{
+		[107079] = {				-- Quaking Palm (Pandaren)
+			auras = { 107079, },
+			unit = "target",
+			races = { 24, 25, 26, },
+		},
+	},
+	{
+		[255647] = {				-- Light's Judgment (Lightforged Draenei)
+			duration = 3, -- no debuff
+			races = { 30 },
+		},
+	},
+	{
+		[259930] = {				-- Forge of Light (Lightforged Draenei)
+			duration = 60*2, -- no buff
+			races = { 30 },
+		},
+	},
+	{
+		[265221] = {				-- Fireblood (Dark Iron Dwarf)
+			auras = { 273104, },
+			races = { 34 },
+		},
+	},
+	{
+		[265225] = {				-- Mole Machine (Dark Iron Dwarf)
+			duration = 60*3, -- no buff
+			races = { 34 },
+		},
+	},
+	{
+		[461063] = {				-- Quiet Contemplation (Earthen)
+			auras = { 461063, },
+			races = { 84, 85, },
+		},
+	},
+	{
+		[287712] = {				-- Haymaker (Kul Tiran)
+			auras = { 287712, },
+			unit = "target",
+			races = { 32 },
+		},
+	},
+	{
+		[312924] = {				-- Hyper Organic Light Originator (Mechagnome)
+			auras = { 312924, },
+			races = { 37 },
+		},
+	},
+	{
+		[69070] = {					-- Rocket Jump (Goblin)
+			duration = 10,
+			races = { 9 },
+		},
+	},
+	{
+		[255661] = {				-- Cantrips (Nightborne)
+			duration = 60*1.5,
+			races = { 27 },
+		},
+	},
+	{
+		[260364] = {				-- Arcane Pulse (Nightborne)
+			auras = { 260369, },
+			unit = "target",
+			races = { 27 },
+		},
+	},
+	{
+		[255654] = {				-- Bull Rush (Highmountain Tauren)
+			auras = { 255723, },
+			unit = "target",
+			races = { 28 },
+		},
+	},
+	{
+		[274738] = {				-- Ancestral Call (Mag'har Orc)
+			auras = { 274739, 274740, 274741, 274742 },
+			races = { 36 },
+		},
+	},
+	{
+		[281954] = {				-- Pterrordax Swoop (Zandalari Troll)
+			auras = { 281954 },
+			races = { 31 },
+		},
+	},
+	{
+		[312411] = {				-- Bag of Tricks (Vulpera)
+			auras = { 313108 },
+			unit = "target",
+			races = { 35 },
+		},
+	},
+	{
+		[1237885] = {				-- Thorn Bloom (Haranir)
+			auras = { 1238474 },
+			unit = "target",
+			races = { 86, 91, },
+		},
+	},
 
 
 
@@ -6533,6 +6671,12 @@ local spellData = {
 		},
 	},
 	{
+		[66] = {					-- Invisibility
+			auras = { 66, 32612, 110960 },
+			classes = { 8 },
+		},
+	},
+	{
 		[110959] = {				-- Greater Invisibility
 			auras = { 110960 },
 			classes = { 8 },
@@ -8465,9 +8609,16 @@ local spellData = {
 	},
 
 	-- Enhancement
+
+	{
+		[187878] = {				-- Crash Lightning
+			auras = { 1252415, 187878 },
+			classes = { 7 },
+		},
+	},
 	{
 		[187874] = {				-- Crash Lightning
-			auras = { 1252415 },
+			auras = { 1252415, 187878 },
 			classes = { 7 },
 		},
 	},
