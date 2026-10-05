@@ -19,18 +19,22 @@ local spellData = {
 		[1259705] = {				-- Read Ley Line (Skyborne)
 			auras = { 1270842, 1259691, },
 			races = { 95, 96 },
+			forever = true,
 		},
 	},
 	{
-		[1259686] = {				-- Read Ley Line (Skyborne)
-			auras = { 1259688, },
+		[1259686] = {				-- Skysight (Skyborne)
+			auras = { 1259688, 1270893 },
 			races = { 95, 96 },
+			forever = true,
 		},
 	},
+
 	{
 		[1259416] = {				-- Walk on Air (Skyborne)
 			auras = { 1259416, 1259417 },
 			races = { 95, 96 },
+			forever = true,
 		},
 	},
 	{
@@ -39,6 +43,77 @@ local spellData = {
 			races = { 11 },
 		},
 	},
+	{
+		[20594] = {					-- Stoneform (Dwarf)
+			auras = { 20594, },
+			races = { 3 },
+			forever = true,
+		},
+	},
+	{
+		[1259799] = {				-- Elune's Light (Night Elf)
+			auras = { 1259799, },
+			races = { 4 },
+			forever = true,
+		},
+	},
+	{
+		[1259817] = {				-- Eureka! (Gnome)
+			auras = { 1259817, },
+			races = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[20589] = {					-- Escape Artist (Gnome)
+			auras = { 20589, },
+			races = { 7 },
+			forever = true,
+		},
+	},
+	{
+		[20572] = {					-- Blood Fury (Orc)
+			auras = { 20572, },
+			races = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[1299026] = {				-- Shatter Curse (Orc)
+			auras = { 1299026, },
+			races = { 2 },
+			forever = true,
+		},
+	},
+	{
+		[20549] = {					-- War Stomp (Tauren)
+			auras = { 20549, },
+			unit = "target",
+			races = { 6 },
+			forever = true,
+		},
+	},
+	{
+		[20554] = {					-- Berserking (Troll)
+			auras = { 20554, },
+			races = { 8 },
+			forever = true,
+		},
+	},
+	{
+		[20600] = {					-- Perception (Human)
+			auras = { 20600, },
+			races = { 1 },
+			forever = true,
+		},
+	},
+
+
+	
+
+
+
+
 
 	--Bloodlusts etc.
 	{
