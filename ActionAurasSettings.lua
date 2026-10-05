@@ -32,6 +32,13 @@ function AuraSettingsIconButtonMixin:SetEntry(entry)
 	if self.Icon.SetDesaturated then
 		self.Icon:SetDesaturated(isInvalid);
 	end
+
+	if entry.rank and entry.rank > 0 then
+		self.RankText:SetText(entry.rank);
+		self.RankText:Show();
+	else
+		self.RankText:Hide();
+	end
 end
 
 function AuraSettingsIconButtonMixin:SetSelected(selected)
@@ -153,6 +160,11 @@ local function CreateIconButton(parent, owner)
 	selectedTexture:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", SELECTED_TEXTURE_PADDING, -SELECTED_TEXTURE_PADDING);
 	selectedTexture:Hide();
 	button.SelectedTexture = selectedTexture;
+
+	local rankText = button:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall");
+	rankText:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 2);
+	rankText:SetJustifyH("RIGHT");
+	button.RankText = rankText;
 
 	Mixin(button, AuraSettingsIconButtonMixin);
 	button:OnLoad();
@@ -286,7 +298,14 @@ function AuraCustomizationFrameMixin:SetEntry(entry)
 
 	self.Icon:SetTexture(entry.icon or 134400);
 	self.Name:SetText(entry.name);
-	
+
+	if entry.rank and entry.rank > 0 then
+		self.RankLabel:SetText(string.format("[PH] Rank %d", entry.rank));
+		self.RankLabel:Show();
+	else
+		self.RankLabel:Hide();
+	end
+    
 	if self.DisableCheckbox then
 		self.DisableCheckbox:SetChecked(entry.disabled or false);
 	end
@@ -470,10 +489,16 @@ local function CreateCustomizationFrame(parent)
 	customizationFrame.Icon = icon;
 
 	local name = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontNormal");
-	name:SetPoint("LEFT", icon, "RIGHT", 8, 0);
+	name:SetPoint("TOPLEFT", icon, "TOPRIGHT", 8, -2);
 	name:SetPoint("RIGHT", customizationFrame, "RIGHT", -32, 0);
 	name:SetJustifyH("LEFT");
 	customizationFrame.Name = name;
+
+	local rankLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	rankLabel:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -2);
+	rankLabel:SetPoint("RIGHT", customizationFrame, "RIGHT", -32, 0);
+	rankLabel:SetJustifyH("LEFT");
+	customizationFrame.RankLabel = rankLabel;
 
 	local actionLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
 	actionLabel:SetPoint("TOPLEFT", icon, "BOTTOMLEFT", 0, -16);
@@ -762,43 +787,86 @@ local function GetItemAuraList(auraSpellIDs)
 	return auraSpellIDs.auras or auraSpellIDs;
 end
 
+local function IsSpellKnownSafe(spellID)
+	if IsSpellKnownOrOverridesKnown and IsSpellKnownOrOverridesKnown(spellID) then return true; end
+	if C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(spellID) then return true; end
+	return false;
+end
+
 function AuraSettingsFrameMixin:BuildCategoryData()
 	local selfBuffs, targetDebuffs, items = {}, {}, {};
-
 	local spellData = AuraDataAddon.spellData or {};
+
+	local highestRanks = {};
+	if self.filterHighestRank then
+		for _, wrapper in ipairs(spellData) do
+			if type(wrapper) == "table" then
+				for actionSpellID, auraEntry in pairs(wrapper) do
+					if type(auraEntry) == "table" and not auraEntry.isCustom and IsEntryAllowedForPlayer(auraEntry) then
+						if auraEntry.basespell and auraEntry.rank then
+							local isLearned = not self.filterLearned or IsSpellKnownSafe(actionSpellID);
+							if isLearned then
+								highestRanks[auraEntry.basespell] = math.max(highestRanks[auraEntry.basespell] or 0, auraEntry.rank);
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+
 	for _, wrapper in ipairs(spellData) do
 		if type(wrapper) == "table" then
 			for actionSpellID, auraEntry in pairs(wrapper) do
 				local isCustom = type(auraEntry) == "table" and auraEntry.isCustom;
 				if isCustom or IsEntryAllowedForPlayer(auraEntry) then
-					local isTargetUnit = (type(auraEntry) == "table") and (auraEntry.unit == "target");
-					local auraSpellIDs = (type(auraEntry) == "table") and (auraEntry.auras or {}) or { auraEntry };
-					local primaryAuraID = auraSpellIDs[1] or 0;
+					local passesFilter = true;
 
-					local name, icon = GetSpellDisplayInfo(actionSpellID);
-					local auraName = GetSpellDisplayInfo(primaryAuraID);
+					if not isCustom and type(auraEntry) == "table" then
+						if self.filterLearned and not IsSpellKnownSafe(actionSpellID) then
+							passesFilter = false;
+						end
 
-					local categoryKey = isTargetUnit and "targetDebuffs" or "selfBuffs";
-					local disabled = (type(auraEntry) == "table" and auraEntry.disabled) or false;
-					local entry = {
-						spellID = actionSpellID,
-						name = name or (type(actionSpellID) == "number" and string.format("[PH] Spell #%d", actionSpellID) or "[PH] New Spell"),
-						icon = icon or 134400,
-						auras = auraSpellIDs,
-						auraID = primaryAuraID,
-						auraName = auraName or (primaryAuraID > 0 and string.format("[PH] Aura #%d", primaryAuraID) or "[PH] New Aura"),
-						isCustom = isCustom,
-						categoryKey = categoryKey,
-						disabled = disabled,
-						dbEntry = type(auraEntry) == "table" and auraEntry or nil,
-						wrapper = wrapper,
-					};
+						if passesFilter and self.filterHighestRank and auraEntry.basespell and auraEntry.rank then
+							if auraEntry.rank < (highestRanks[auraEntry.basespell] or 0) then
+								passesFilter = false;
+							end
+						end
+					end
 
-					table.insert(isTargetUnit and targetDebuffs or selfBuffs, entry);
+					if passesFilter then
+						local isTargetUnit = (type(auraEntry) == "table") and (auraEntry.unit == "target");
+						local auraSpellIDs = (type(auraEntry) == "table") and (auraEntry.auras or {}) or { auraEntry };
+						local primaryAuraID = auraSpellIDs[1] or 0;
+
+						local name, icon = GetSpellDisplayInfo(actionSpellID);
+						local auraName = GetSpellDisplayInfo(primaryAuraID);
+
+						local categoryKey = isTargetUnit and "targetDebuffs" or "selfBuffs";
+						local disabled = (type(auraEntry) == "table" and auraEntry.disabled) or false;
+						local entry = {
+							spellID = actionSpellID,
+							name = name or (type(actionSpellID) == "number" and string.format("[PH] Spell #%d", actionSpellID) or "[PH] New Spell"),
+							icon = icon or 134400,
+							auras = auraSpellIDs,
+							auraID = primaryAuraID,
+							auraName = auraName or (primaryAuraID > 0 and string.format("[PH] Aura #%d", primaryAuraID) or "[PH] New Aura"),
+							isCustom = isCustom,
+							categoryKey = categoryKey,
+							disabled = disabled,
+							rank = (type(auraEntry) == "table" and auraEntry.rank) or 0,
+							dbEntry = type(auraEntry) == "table" and auraEntry or nil,
+							wrapper = wrapper,
+						};
+
+						table.insert(isTargetUnit and targetDebuffs or selfBuffs, entry);
+					end
 				end
 			end
 		end
 	end
+
+
 
 	local itemData = AuraDataAddon.itemData or {};
 	for itemID, auraSpellIDs in pairs(itemData) do
@@ -827,12 +895,18 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 		end
 	end
 
-	local function SortByName(a, b)
-		return (a.name or "") < (b.name or "");
+	local function SortByNameAndRank(a, b)
+		local nameA = a.name or "";
+		local nameB = b.name or "";
+		if nameA == nameB then
+			return (a.rank or 0) < (b.rank or 0);
+		end
+		return nameA < nameB;
 	end
-	table.sort(selfBuffs, SortByName);
-	table.sort(targetDebuffs, SortByName);
-	table.sort(items, SortByName);
+
+	table.sort(selfBuffs, SortByNameAndRank);
+	table.sort(targetDebuffs, SortByNameAndRank);
+	table.sort(items, SortByNameAndRank);
 
 	return {
 		{ key = "selfBuffs", title = "[PH] Self Buffs", entries = selfBuffs },
@@ -1079,6 +1153,30 @@ scrollBar:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -6, 6);
 ScrollUtil.InitScrollFrameWithScrollBar(scrollFrame, scrollBar);
 
 AuraSettingsFrame.CustomizationFrame = CreateCustomizationFrame(AuraSettingsFrame);
+
+local filterDropdown = CreateFrame("DropdownButton", nil, AuraSettingsFrame, "WowStyle1DropdownTemplate");
+filterDropdown:SetPoint("TOPRIGHT", AuraSettingsFrame, "TOPRIGHT", -40, -32);
+filterDropdown:SetDefaultText("[PH] Filters");
+
+filterDropdown:SetupMenu(function(dropdown, rootDescription)
+	rootDescription:CreateCheckbox("[PH] Learned Spells",
+		function() return AuraSettingsFrame.filterLearned end,
+		function()
+			AuraSettingsFrame.filterLearned = not AuraSettingsFrame.filterLearned;
+			AuraSettingsFrame:Refresh();
+		end
+	);
+
+	rootDescription:CreateCheckbox("[PH] Highest Rank",
+		function() return AuraSettingsFrame.filterHighestRank end,
+		function()
+			AuraSettingsFrame.filterHighestRank = not AuraSettingsFrame.filterHighestRank;
+			AuraSettingsFrame:Refresh();
+		end
+	);
+end);
+
+AuraSettingsFrame.FilterDropdown = filterDropdown;
 
 AuraSettingsFrame:SetMovable(true);
 AuraSettingsFrame:EnableMouse(true);

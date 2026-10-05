@@ -22,6 +22,12 @@ local spellData = {
 		},
 	},
 	{
+		[1259686] = {				-- Read Ley Line (Skyborne)
+			auras = { 1259688, },
+			races = { 95, 96 },
+		},
+	},
+	{
 		[1259416] = {				-- Walk on Air (Skyborne)
 			auras = { 1259416, 1259417 },
 			races = { 95, 96 },
@@ -168,6 +174,8 @@ local spellData = {
 			auras = { 17, 592, 600, 3747, 6065, 6066, 10898, 10899, 10900, 10901 },
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 17,
 		},
 	},
 	{
@@ -175,6 +183,8 @@ local spellData = {
 			auras = { 592, 600, 3747, 6065, 6066, 10898, 10899, 10900, 10901 },
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 17,
 		},
 	},
 	{
@@ -182,6 +192,8 @@ local spellData = {
 			auras = { 600, 3747, 6065, 6066, 10898, 10899, 10900, 10901 },
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 17,
 		},
 	},
 	{
@@ -189,6 +201,8 @@ local spellData = {
 			auras = { 3747, 6065, 6066, 10898, 10899, 10900, 10901 },
 			classes = { 5 },
 			forever = true,
+			rank = 4,
+			basespell = 17,
 		},
 	},
 	{
@@ -196,6 +210,8 @@ local spellData = {
 			auras = { 6065, 6066, 10898, 10899, 10900, 10901 },
 			classes = { 5 },
 			forever = true,
+			rank = 5,
+			basespell = 17,
 		},
 	},
 	{
@@ -203,6 +219,8 @@ local spellData = {
 			auras = { 6066, 10898, 10899, 10900, 10901 },
 			classes = { 5 },
 			forever = true,
+			rank = 6,
+			basespell = 17,
 		},
 	},
 	{
@@ -210,6 +228,8 @@ local spellData = {
 			auras = { 10898, 10899, 10900, 10901 },
 			classes = { 5 },
 			forever = true,
+			rank = 7,
+			basespell = 17,
 		},
 	},
 	{
@@ -217,6 +237,8 @@ local spellData = {
 			auras = { 10899, 10900, 10901 },
 			classes = { 5 },
 			forever = true,
+			rank = 8,
+			basespell = 17,
 		},
 	},
 	{
@@ -224,6 +246,8 @@ local spellData = {
 			auras = { 10900, 10901 },
 			classes = { 5 },
 			forever = true,
+			rank = 9,
+			basespell = 17,
 		},
 	},
 	{
@@ -231,6 +255,8 @@ local spellData = {
 			auras = { 10901, },
 			classes = { 5 },
 			forever = true,
+			rank = 10,
+			basespell = 17,
 		},
 	},
 	{
@@ -246,6 +272,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 1277331,
 		},
 	},
 	{
@@ -254,6 +282,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 1277331,
 		},
 	},
 	{
@@ -262,6 +292,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 1277331,
 		},
 	},
 	{
@@ -270,6 +302,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 4,
+			basespell = 1277331,
 		},
 	},
 	{
@@ -278,6 +312,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 5,
+			basespell = 1277331,
 		},
 	},
 	{
@@ -293,6 +329,8 @@ local spellData = {
 			auras = { 1277462, 1277634, 1277638, 1277639, 1277640 },
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 1277462,
 		},
 	},
 	{
@@ -300,6 +338,8 @@ local spellData = {
 			auras = { 1277634, 1277638, 1277639, 1277640 },
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 1277462,
 		},
 	},
 	{
@@ -307,6 +347,8 @@ local spellData = {
 			auras = { 1277638, 1277639, 1277640 },
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 1277462,
 		},
 	},
 	{
@@ -314,6 +356,8 @@ local spellData = {
 			auras = { 1277639, 1277640 },
 			classes = { 5 },
 			forever = true,
+			rank = 4,
+			basespell = 1277462,
 		},
 	},
 	{
@@ -321,6 +365,8 @@ local spellData = {
 			auras = { 1277640, },
 			classes = { 5 },
 			forever = true,
+			rank = 5,
+			basespell = 1277462,
 		},
 	},
 	{
@@ -328,6 +374,8 @@ local spellData = {
 			auras = { 1277324, 1277325, 1277326, 1277327, 1277328 },
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 1277324,
 		},
 	},
 	{
@@ -335,6 +383,8 @@ local spellData = {
 			auras = { 1277325, 1277326, 1277327, 1277328 },
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 1277324,
 		},
 	},
 	{
@@ -342,6 +392,8 @@ local spellData = {
 			auras = { 1277326, 1277327, 1277328 },
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 1277324,
 		},
 	},
 	{
@@ -349,6 +401,8 @@ local spellData = {
 			auras = { 1277327, 1277328 },
 			classes = { 5 },
 			forever = true,
+			rank = 4,
+			basespell = 1277324,
 		},
 	},
 	{
@@ -356,6 +410,8 @@ local spellData = {
 			auras = { 1277328, },
 			classes = { 5 },
 			forever = true,
+			rank = 5,
+			basespell = 1277324,
 		},
 	},
 	{
@@ -364,6 +420,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 2944,
 		},
 	},
 	{
@@ -372,6 +430,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 2944,
 		},
 	},
 	{
@@ -380,6 +440,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 2944,
 		},
 	},
 	{
@@ -388,6 +450,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 4,
+			basespell = 2944,
 		},
 	},
 	{
@@ -396,6 +460,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 5,
+			basespell = 2944,
 		},
 	},
 	{
@@ -404,6 +470,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 6,
+			basespell = 2944,
 		},
 	},
 	{
@@ -411,6 +479,8 @@ local spellData = {
 			auras = { 14752, 14818, 14819, 27841, 27681 },
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 14752,
 		},
 	},
 	{
@@ -418,6 +488,8 @@ local spellData = {
 			auras = { 14818, 14819, 27841, 27681 },
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 14752,
 		},
 	},
 	{
@@ -425,6 +497,8 @@ local spellData = {
 			auras = { 14819, 27841, 27681 },
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 14752,
 		},
 	},
 	{
@@ -432,6 +506,8 @@ local spellData = {
 			auras = { 27841, 27681 },
 			classes = { 5 },
 			forever = true,
+			rank = 4,
+			basespell = 14752,
 		},
 	},
 	{
@@ -453,6 +529,8 @@ local spellData = {
 			auras = { 13896, 19271, 19273, 19274, 19275 },
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 13896,
 		},
 	},
 	{
@@ -460,6 +538,8 @@ local spellData = {
 			auras = { 19271, 19273, 19274, 19275 },
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 13896,
 		},
 	},
 	{
@@ -467,6 +547,8 @@ local spellData = {
 			auras = { 19273, 19274, 19275 },
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 13896,
 		},
 	},
 	{
@@ -474,6 +556,8 @@ local spellData = {
 			auras = { 19274, 19275 },
 			classes = { 5 },
 			forever = true,
+			rank = 4,
+			basespell = 13896,
 		},
 	},
 	{
@@ -481,13 +565,8 @@ local spellData = {
 			auras = { 19275, },
 			classes = { 5 },
 			forever = true,
-		},
-	},
-	{
-		[19275] = {				-- Feedback (Rank 5)
-			auras = { 19275, },
-			classes = { 5 },
-			forever = true,
+			rank = 5,
+			basespell = 13896,
 		},
 	},
 	{
@@ -496,6 +575,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 9035,
 		},
 	},
 	{
@@ -504,6 +585,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 9035,
 		},
 	},
 	{
@@ -512,6 +595,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 9035,
 		},
 	},
 	{
@@ -520,6 +605,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 4,
+			basespell = 9035,
 		},
 	},
 	{
@@ -528,6 +615,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 5,
+			basespell = 9035,
 		},
 	},
 	{
@@ -536,6 +625,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 6,
+			basespell = 9035,
 		},
 	},
 	{
@@ -543,6 +634,8 @@ local spellData = {
 			auras = { 18137, 19308, 19309, 19310, 19311, 19312 },
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 18137,
 		},
 	},
 	{
@@ -550,6 +643,8 @@ local spellData = {
 			auras = { 19308, 19309, 19310, 19311, 19312 },
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 18137,
 		},
 	},
 	{
@@ -557,6 +652,8 @@ local spellData = {
 			auras = { 19309, 19310, 19311, 19312 },
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 18137,
 		},
 	},
 	{
@@ -564,6 +661,8 @@ local spellData = {
 			auras = { 19310, 19311, 19312 },
 			classes = { 5 },
 			forever = true,
+			rank = 4,
+			basespell = 18137,
 		},
 	},
 	{
@@ -571,6 +670,8 @@ local spellData = {
 			auras = { 19311, 19312 },
 			classes = { 5 },
 			forever = true,
+			rank = 5,
+			basespell = 18137,
 		},
 	},
 	{
@@ -578,6 +679,8 @@ local spellData = {
 			auras = { 19312, },
 			classes = { 5 },
 			forever = true,
+			rank = 6,
+			basespell = 18137,
 		},
 	},
 	{
@@ -586,6 +689,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 14914,
 		},
 	},
 	{
@@ -594,6 +699,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 14914,
 		},
 	},
 	{
@@ -602,6 +709,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 14914,
 		},
 	},
 	{
@@ -610,6 +719,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 4,
+			basespell = 14914,
 		},
 	},
 	{
@@ -618,6 +729,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 5,
+			basespell = 14914,
 		},
 	},
 	{
@@ -626,6 +739,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 6,
+			basespell = 14914,
 		},
 	},
 	{
@@ -634,6 +749,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 7,
+			basespell = 14914,
 		},
 	},
 	{
@@ -642,6 +759,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 8,
+			basespell = 14914,
 		},
 	},
 	{
@@ -649,6 +768,8 @@ local spellData = {
 			auras = { 588, 7128, 602, 1006, 10951, 10952 },
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 588,
 		},
 	},
 	{
@@ -656,6 +777,8 @@ local spellData = {
 			auras = { 7128, 602, 1006, 10951, 10952 },
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 588,
 		},
 	},
 	{
@@ -663,6 +786,8 @@ local spellData = {
 			auras = { 602, 1006, 10951, 10952 },
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 588,
 		},
 	},
 	{
@@ -670,6 +795,8 @@ local spellData = {
 			auras = { 1006, 10951, 10952 },
 			classes = { 5 },
 			forever = true,
+			rank = 4,
+			basespell = 588,
 		},
 	},
 	{
@@ -677,6 +804,8 @@ local spellData = {
 			auras = { 10951, 10952 },
 			classes = { 5 },
 			forever = true,
+			rank = 5,
+			basespell = 588,
 		},
 	},
 	{
@@ -684,6 +813,8 @@ local spellData = {
 			auras = { 10952, },
 			classes = { 5 },
 			forever = true,
+			rank = 6,
+			basespell = 588,
 		},
 	},
 	{
@@ -691,6 +822,8 @@ local spellData = {
 			duration = 60*3,
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 724,
 		},
 	},
 	{
@@ -698,6 +831,8 @@ local spellData = {
 			duration = 60*3,
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 724,
 		},
 	},
 	{
@@ -705,6 +840,8 @@ local spellData = {
 			duration = 60*3,
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 724,
 		},
 	},
 	{
@@ -713,6 +850,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 453,
 		},
 	},
 	{
@@ -721,6 +860,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 453,
 		},
 	},
 	{
@@ -729,6 +870,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 453,
 		},
 	},
 	{
@@ -736,6 +879,8 @@ local spellData = {
 			auras = { 1243, 1244, 1245, 2791, 10937, 10938, 21562, 21564, },
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 1243,
 		},
 	},
 	{
@@ -743,6 +888,8 @@ local spellData = {
 			auras = { 1244, 1245, 2791, 10937, 10938, 21562, 21564, },
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 1243,
 		},
 	},
 	{
@@ -750,6 +897,8 @@ local spellData = {
 			auras = { 1245, 2791, 10937, 10938, 21562, 21564, },
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 1243,
 		},
 	},
 	{
@@ -757,6 +906,8 @@ local spellData = {
 			auras = { 2791, 10937, 10938, 21562, 21564, },
 			classes = { 5 },
 			forever = true,
+			rank = 4,
+			basespell = 1243,
 		},
 	},
 	{
@@ -764,6 +915,8 @@ local spellData = {
 			auras = { 10937, 10938, 21562, 21564, },
 			classes = { 5 },
 			forever = true,
+			rank = 5,
+			basespell = 1243,
 		},
 	},
 	{
@@ -771,6 +924,8 @@ local spellData = {
 			auras = { 10938, 21562, 21564, },
 			classes = { 5 },
 			forever = true,
+			rank = 6,
+			basespell = 1243,
 		},
 	},
 	{
@@ -778,6 +933,8 @@ local spellData = {
 			auras = { 21562, 10937, 10938, 21564, },
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 21562,
 		},
 	},
 	{
@@ -785,6 +942,8 @@ local spellData = {
 			auras = { 21564, 10938 },
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 21562,
 		},
 	},
 	{
@@ -792,6 +951,8 @@ local spellData = {
 			auras = { 8122, 8124, 10888, 10890 },
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 8122,
 		},
 	},
 	{
@@ -799,6 +960,8 @@ local spellData = {
 			auras = { 8122, 8124, 10888, 10890 },
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 8122,
 		},
 	},
 	{
@@ -806,6 +969,8 @@ local spellData = {
 			auras = { 8122, 8124, 10888, 10890 },
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 8122,
 		},
 	},
 	{
@@ -813,6 +978,8 @@ local spellData = {
 			auras = { 8122, 8124, 10888, 10890 },
 			classes = { 5 },
 			forever = true,
+			rank = 4,
+			basespell = 8122,
 		},
 	},
 	{
@@ -821,6 +988,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 9484,
 		},
 	},
 	{
@@ -829,6 +998,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 9484,
 		},
 	},
 	{
@@ -837,6 +1008,8 @@ local spellData = {
 			unit = "target",
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 9484,
 		},
 	},
 	{
@@ -844,6 +1017,8 @@ local spellData = {
 			auras = { 976, 10957, 10958, 27683 },
 			classes = { 5 },
 			forever = true,
+			rank = 1,
+			basespell = 976,
 		},
 	},
 	{
@@ -851,6 +1026,8 @@ local spellData = {
 			auras = { 10957, 10958, 27683 },
 			classes = { 5 },
 			forever = true,
+			rank = 2,
+			basespell = 976,
 		},
 	},
 	{
@@ -858,6 +1035,8 @@ local spellData = {
 			auras = { 10958, 27683 },
 			classes = { 5 },
 			forever = true,
+			rank = 3,
+			basespell = 976,
 		},
 	},
 	{
@@ -865,6 +1044,8 @@ local spellData = {
 			auras = { 27683, 10958 },
 			classes = { 5 },
 			forever = true,
+			rank = 4,
+			basespell = 976,
 		},
 	},
 	
@@ -939,6 +1120,8 @@ local spellData = {
 			auras = { 401859, 1240826, 1240827 },
 			forever = true,
 			classes = { 5 },
+			rank = 1,
+			basespell = 401859,
 		},
 	},
 	{
@@ -946,6 +1129,8 @@ local spellData = {
 			auras = { 1240826, 1240827 },
 			forever = true,
 			classes = { 5 },
+			rank = 2,
+			basespell = 401859,
 		},
 	},
 	{
@@ -953,6 +1138,8 @@ local spellData = {
 			auras = { 1240827, },
 			forever = true,
 			classes = { 5 },
+			rank = 3,
+			basespell = 401859,
 		},
 	},
 	{
@@ -1016,6 +1203,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 5 },
+			rank = 1,
+			basespell = 589,
 		},
 	},
 	{
@@ -1024,6 +1213,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 5 },
+			rank = 2,
+			basespell = 589,
 		},
 	},
 	{
@@ -1032,6 +1223,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 5 },
+			rank = 3,
+			basespell = 589,
 		},
 	},
 	{
@@ -1040,6 +1233,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 5 },
+			rank = 4,
+			basespell = 589,
 		},
 	},
 	{
@@ -1048,6 +1243,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 5 },
+			rank = 5,
+			basespell = 589,
 		},
 	},
 	{
@@ -1056,6 +1253,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 5 },
+			rank = 6,
+			basespell = 589,
 		},
 	},
 	{
@@ -1064,6 +1263,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 5 },
+			rank = 7,
+			basespell = 589,
 		},
 	},
 	{
@@ -1072,6 +1273,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 5 },
+			rank = 8,
+			basespell = 589,
 		},
 	},
 	{
@@ -1137,6 +1340,8 @@ local spellData = {
 			auras = { 2652, 19261, 19262, 19264, 19265, 19266 },
 			forever = true,
 			classes = { 5 },
+			rank = 1,
+			basespell = 2652,
 		},
 	},
 	{
@@ -1144,6 +1349,8 @@ local spellData = {
 			auras = { 19261, 19262, 19264, 19265, 19266 },
 			forever = true,
 			classes = { 5 },
+			rank = 2,
+			basespell = 2652,
 		},
 	},
 	{
@@ -1151,6 +1358,8 @@ local spellData = {
 			auras = { 19262, 19264, 19265, 19266 },
 			forever = true,
 			classes = { 5 },
+			rank = 3,
+			basespell = 2652,
 		},
 	},
 	{
@@ -1158,6 +1367,8 @@ local spellData = {
 			auras = { 19264, 19265, 19266 },
 			forever = true,
 			classes = { 5 },
+			rank = 4,
+			basespell = 2652,
 		},
 	},
 	{
@@ -1165,6 +1376,8 @@ local spellData = {
 			auras = { 19265, 19266 },
 			forever = true,
 			classes = { 5 },
+			rank = 5,
+			basespell = 2652,
 		},
 	},
 	{
@@ -1172,6 +1385,8 @@ local spellData = {
 			auras = { 19266, },
 			forever = true,
 			classes = { 5 },
+			rank = 6,
+			basespell = 2652,
 		},
 	},
 	{
@@ -1528,6 +1743,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 1,
+			basespell = 8921,
 		},
 	},
 	{
@@ -1536,6 +1753,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 11 },
+			rank = 2,
+			basespell = 8921,
 		},
 	},
 	{
@@ -1544,6 +1763,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 11 },
+			rank = 3,
+			basespell = 8921,
 		},
 	},
 	{
@@ -1552,6 +1773,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 11 },
+			rank = 4,
+			basespell = 8921,
 		},
 	},
 	{
@@ -1560,6 +1783,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 11 },
+			rank = 5,
+			basespell = 8921,
 		},
 	},
 	{
@@ -1568,6 +1793,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 11 },
+			rank = 6,
+			basespell = 8921,
 		},
 	},
 	{
@@ -1576,6 +1803,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 11 },
+			rank = 7,
+			basespell = 8921,
 		},
 	},
 	{
@@ -1584,6 +1813,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 11 },
+			rank = 8,
+			basespell = 8921,
 		},
 	},
 	{
@@ -1592,6 +1823,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 11 },
+			rank = 9,
+			basespell = 8921,
 		},
 	},
 	{
@@ -1600,6 +1833,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 11 },
+			rank = 10,
+			basespell = 8921,
 		},
 	},
 	{
@@ -1615,6 +1850,8 @@ local spellData = {
 			classes = { 11 },
 			forever = true,
 			anySource = true,
+			rank = 1,
+			basespell = 1126,
 		},
 	},
 	{
@@ -1623,6 +1860,8 @@ local spellData = {
 			forever = true,
 			classes = { 11 },
 			anySource = true,
+			rank = 2,
+			basespell = 1126,
 		},
 	},
 	{
@@ -1631,6 +1870,8 @@ local spellData = {
 			forever = true,
 			classes = { 11 },
 			anySource = true,
+			rank = 3,
+			basespell = 1126,
 		},
 	},
 	{
@@ -1639,6 +1880,8 @@ local spellData = {
 			forever = true,
 			classes = { 11 },
 			anySource = true,
+			rank = 4,
+			basespell = 1126,
 		},
 	},
 	{
@@ -1647,6 +1890,8 @@ local spellData = {
 			forever = true,
 			classes = { 11 },
 			anySource = true,
+			rank = 5,
+			basespell = 1126,
 		},
 	},
 	{
@@ -1655,6 +1900,8 @@ local spellData = {
 			forever = true,
 			classes = { 11 },
 			anySource = true,
+			rank = 6,
+			basespell = 1126,
 		},
 	},
 	{
@@ -1663,6 +1910,8 @@ local spellData = {
 			forever = true,
 			classes = { 11 },
 			anySource = true,
+			rank = 7,
+			basespell = 1126,
 		},
 	},
 	{
@@ -1671,6 +1920,8 @@ local spellData = {
 			forever = true,
 			classes = { 11 },
 			anySource = true,
+			rank = 1,
+			basespell = 21849,
 		},
 	},
 	{
@@ -1679,6 +1930,8 @@ local spellData = {
 			forever = true,
 			classes = { 11 },
 			anySource = true,
+			rank = 2,
+			basespell = 21849,
 		},
 	},
 	{
@@ -1686,6 +1939,8 @@ local spellData = {
 			auras = { 467, 782, 1075, 8914, 9756, 9910 },
 			forever = true,
 			classes = { 11 },
+			rank = 1,
+			basespell = 467,
 		},
 	},
 	{
@@ -1693,6 +1948,8 @@ local spellData = {
 			auras = { 782, 1075, 8914, 9756, 9910 },
 			forever = true,
 			classes = { 11 },
+			rank = 2,
+			basespell = 467,
 		},
 	},
 	{
@@ -1700,6 +1957,8 @@ local spellData = {
 			auras = { 1075, 8914, 9756, 9910 },
 			forever = true,
 			classes = { 11 },
+			rank = 3,
+			basespell = 467,
 		},
 	},
 	{
@@ -1707,6 +1966,8 @@ local spellData = {
 			auras = { 8914, 9756, 9910 },
 			forever = true,
 			classes = { 11 },
+			rank = 4,
+			basespell = 467,
 		},
 	},
 	{
@@ -1714,6 +1975,8 @@ local spellData = {
 			auras = { 9756, 9910 },
 			forever = true,
 			classes = { 11 },
+			rank = 5,
+			basespell = 467,
 		},
 	},
 	{
@@ -1721,6 +1984,8 @@ local spellData = {
 			auras = { 9910 },
 			forever = true,
 			classes = { 11 },
+			rank = 6,
+			basespell = 467,
 		},
 	},
 	{
@@ -1728,6 +1993,8 @@ local spellData = {
 			auras = { 16689, 16810, 16811, 16812, 16813, 17329 },
 			forever = true,
 			classes = { 11 },
+			rank = 1,
+			basespell = 16689,
 		},
 	},
 	{
@@ -1735,6 +2002,8 @@ local spellData = {
 			auras = { 16810, 16811, 16812, 16813, 17329 },
 			forever = true,
 			classes = { 11 },
+			rank = 2,
+			basespell = 16689,
 		},
 	},
 	{
@@ -1742,6 +2011,8 @@ local spellData = {
 			auras = { 16811, 16812, 16813, 17329 },
 			forever = true,
 			classes = { 11 },
+			rank = 3,
+			basespell = 16689,
 		},
 	},
 	{
@@ -1749,6 +2020,8 @@ local spellData = {
 			auras = { 16812, 16813, 17329 },
 			forever = true,
 			classes = { 11 },
+			rank = 4,
+			basespell = 16689,
 		},
 	},
 	{
@@ -1756,6 +2029,8 @@ local spellData = {
 			auras = { 16813, 17329 },
 			forever = true,
 			classes = { 11 },
+			rank = 5,
+			basespell = 16689,
 		},
 	},
 	{
@@ -1763,6 +2038,8 @@ local spellData = {
 			auras = { 17329 },
 			forever = true,
 			classes = { 11 },
+			rank = 6,
+			basespell = 16689,
 		},
 	},
 	{
@@ -1778,6 +2055,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 1,
+			basespell = 339,
 		},
 	},
 	{
@@ -1786,6 +2065,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 2,
+			basespell = 339,
 		},
 	},
 	{
@@ -1794,6 +2075,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 3,
+			basespell = 339,
 		},
 	},
 	{
@@ -1802,6 +2085,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 4,
+			basespell = 339,
 		},
 	},
 	{
@@ -1810,6 +2095,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 5,
+			basespell = 339,
 		},
 	},
 	{
@@ -1818,6 +2105,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 6,
+			basespell = 339,
 		},
 	},
 	{
@@ -1826,6 +2115,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 1,
+			basespell = 770,
 		},
 	},
 	{
@@ -1834,6 +2125,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 2,
+			basespell = 770,
 		},
 	},
 	{
@@ -1842,6 +2135,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 3,
+			basespell = 770,
 		},
 	},
 	{
@@ -1850,6 +2145,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 4,
+			basespell = 770,
 		},
 	},
 	{
@@ -1858,6 +2155,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 1,
+			basespell = 2637,
 		},
 	},
 	{
@@ -1866,6 +2165,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 2,
+			basespell = 2637,
 		},
 	},
 	{
@@ -1874,6 +2175,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 3,
+			basespell = 2637,
 		},
 	},
 	{
@@ -1979,6 +2282,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 1,
+			basespell = 5570,
 		},
 	},
 	{
@@ -1987,6 +2292,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 2,
+			basespell = 5570,
 		},
 	},
 	{
@@ -1995,6 +2302,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 3,
+			basespell = 5570,
 		},
 	},
 	{
@@ -2003,6 +2312,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 4,
+			basespell = 5570,
 		},
 	},
 	{
@@ -2011,6 +2322,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 5,
+			basespell = 5570,
 		},
 	},
 	{
@@ -2019,6 +2332,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 1,
+			basespell = 2908,
 		},
 	},
 	{
@@ -2027,6 +2342,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 2,
+			basespell = 2908,
 		},
 	},
 	{
@@ -2035,6 +2352,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 3,
+			basespell = 2908,
 		},
 	},
 	{
@@ -2078,6 +2397,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 1,
+			basespell = 99,
 		},
 	},
 	{
@@ -2086,6 +2407,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 2,
+			basespell = 99,
 		},
 	},
 	{
@@ -2094,6 +2417,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 3,
+			basespell = 99,
 		},
 	},
 	{
@@ -2102,6 +2427,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 4,
+			basespell = 99,
 		},
 	},
 	{
@@ -2110,6 +2437,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 5,
+			basespell = 99,
 		},
 	},
 	{
@@ -2121,10 +2450,32 @@ local spellData = {
 	},
 	{
 		[5211] = {				-- Bash (Rank 1)
-			auras = { 5211 },
+			auras = { 5211, 6798, 8983 },
 			unit = "target",
 			forever = true,
 			classes = { 11 },
+			rank = 1,
+			basespell = 5211,
+		},
+	},
+	{
+		[6798] = {				-- Bash (Rank 2)
+			auras = { 5211, 6798, 8983 },
+			unit = "target",
+			forever = true,
+			classes = { 11 },
+			rank = 2,
+			basespell = 5211,
+		},
+	},
+	{
+		[8983] = {				-- Bash (Rank 3)
+			auras = { 5211, 6798, 8983 },
+			unit = "target",
+			forever = true,
+			classes = { 11 },
+			rank = 3,
+			basespell = 5211,
 		},
 	},
 	{
@@ -2192,6 +2543,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 1,
+			basespell = 414644,
 		},
 	},
 	{
@@ -2200,6 +2553,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 2,
+			basespell = 414644,
 		},
 	},
 	{
@@ -2208,6 +2563,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 3,
+			basespell = 414644,
 		},
 	},
 
@@ -2250,6 +2607,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 1,
+			basespell = 1822,
 		},
 	},
 	{
@@ -2258,6 +2617,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 2,
+			basespell = 1822,
 		},
 	},
 	{
@@ -2266,6 +2627,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 3,
+			basespell = 1822,
 		},
 	},
 	{
@@ -2274,6 +2637,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 4,
+			basespell = 1822,
 		},
 	},
 	{
@@ -2317,6 +2682,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 1,
+			basespell = 9005,
 		},
 	},
 	{
@@ -2325,6 +2692,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 2,
+			basespell = 9005,
 		},
 	},
 	{
@@ -2333,6 +2702,8 @@ local spellData = {
 			unit = "target",
 			classes = { 11 },
 			forever = true,
+			rank = 3,
+			basespell = 9005,
 		},
 	},
 
@@ -2348,6 +2719,8 @@ local spellData = {
 			auras = { 8936, 8938, 8939, 8940, 8941, 9750, 9856, 9857, 9858 },
 			classes = { 11 },
 			forever = true,
+			rank = 1,
+			basespell = 8936,
 		},
 	},
 	{
@@ -2355,6 +2728,8 @@ local spellData = {
 			auras = { 8938, 8939, 8940, 8941, 9750, 9856, 9857, 9858 },
 			classes = { 11 },
 			forever = true,
+			rank = 2,
+			basespell = 8936,
 		},
 	},
 	{
@@ -2362,6 +2737,8 @@ local spellData = {
 			auras = { 8939, 8940, 8941, 9750, 9856, 9857, 9858 },
 			classes = { 11 },
 			forever = true,
+			rank = 3,
+			basespell = 8936,
 		},
 	},
 	{
@@ -2369,6 +2746,8 @@ local spellData = {
 			auras = { 8940, 8941, 9750, 9856, 9857, 9858 },
 			classes = { 11 },
 			forever = true,
+			rank = 4,
+			basespell = 8936,
 		},
 	},
 	{
@@ -2376,6 +2755,8 @@ local spellData = {
 			auras = { 8941, 9750, 9856, 9857, 9858 },
 			classes = { 11 },
 			forever = true,
+			rank = 5,
+			basespell = 8936,
 		},
 	},
 	{
@@ -2383,6 +2764,8 @@ local spellData = {
 			auras = { 9750, 9856, 9857, 9858 },
 			classes = { 11 },
 			forever = true,
+			rank = 6,
+			basespell = 8936,
 		},
 	},
 	{
@@ -2390,6 +2773,8 @@ local spellData = {
 			auras = { 9856, 9857, 9858 },
 			classes = { 11 },
 			forever = true,
+			rank = 7,
+			basespell = 8936,
 		},
 	},
 	{
@@ -2397,6 +2782,8 @@ local spellData = {
 			auras = { 9857, 9858 },
 			classes = { 11 },
 			forever = true,
+			rank = 8,
+			basespell = 8936,
 		},
 	},
 	{
@@ -2404,6 +2791,8 @@ local spellData = {
 			auras = { 9858 },
 			classes = { 11 },
 			forever = true,
+			rank = 9,
+			basespell = 8936,
 		},
 	},
 	{
@@ -2417,20 +2806,26 @@ local spellData = {
 			auras = { 408120, 1238214, 1238215 },
 			classes = { 11 },
 			forever = true,
+			rank = 1,
+			basespell = 408120,
 		},
 	},
 	{
-		[1238214] = {				-- Wild Growth (Rank 1)
+		[1238214] = {				-- Wild Growth (Rank 2)
 			auras = { 1238214, 1238215 },
 			classes = { 11 },
 			forever = true,
+			rank = 2,
+			basespell = 408120,
 		},
 	},
 	{
-		[1238215] = {				-- Wild Growth (Rank 1)
+		[1238215] = {				-- Wild Growth (Rank 3)
 			auras = { 1238215 },
 			classes = { 11 },
 			forever = true,
+			rank = 3,
+			basespell = 408120,
 		},
 	},
 	{
@@ -2450,6 +2845,8 @@ local spellData = {
 			auras = { 774, 1058, 1430, 2090, 2091, 3627, 8910, 9839, 9840, 9841, 25299 },
 			classes = { 11 },
 			forever = true,
+			rank = 1,
+			basespell = 774,
 		},
 	},
 	{
@@ -2457,6 +2854,8 @@ local spellData = {
 			auras = { 1058, 1430, 2090, 2091, 3627, 8910, 9839, 9840, 9841, 25299 },
 			classes = { 11 },
 			forever = true,
+			rank = 2,
+			basespell = 774,
 		},
 	},
 	{
@@ -2464,6 +2863,8 @@ local spellData = {
 			auras = { 1430, 2090, 2091, 3627, 8910, 9839, 9840, 9841, 25299 },
 			classes = { 11 },
 			forever = true,
+			rank = 3,
+			basespell = 774,
 		},
 	},
 	{
@@ -2471,6 +2872,8 @@ local spellData = {
 			auras = { 2090, 2091, 3627, 8910, 9839, 9840, 9841, 25299 },
 			classes = { 11 },
 			forever = true,
+			rank = 4,
+			basespell = 774,
 		},
 	},
 	{
@@ -2478,6 +2881,8 @@ local spellData = {
 			auras = { 2091, 3627, 8910, 9839, 9840, 9841, 25299 },
 			classes = { 11 },
 			forever = true,
+			rank = 5,
+			basespell = 774,
 		},
 	},
 	{
@@ -2485,6 +2890,8 @@ local spellData = {
 			auras = { 3627, 8910, 9839, 9840, 9841, 25299 },
 			classes = { 11 },
 			forever = true,
+			rank = 6,
+			basespell = 774,
 		},
 	},
 	{
@@ -2492,6 +2899,8 @@ local spellData = {
 			auras = { 8910, 9839, 9840, 9841, 25299 },
 			classes = { 11 },
 			forever = true,
+			rank = 7,
+			basespell = 774,
 		},
 	},
 	{
@@ -2499,6 +2908,8 @@ local spellData = {
 			auras = { 9839, 9840, 9841, 25299 },
 			classes = { 11 },
 			forever = true,
+			rank = 8,
+			basespell = 774,
 		},
 	},
 	{
@@ -2506,6 +2917,8 @@ local spellData = {
 			auras = { 9840, 9841, 25299 },
 			classes = { 11 },
 			forever = true,
+			rank = 9,
+			basespell = 774,
 		},
 	},
 	{
@@ -2513,6 +2926,8 @@ local spellData = {
 			auras = { 9841, 25299 },
 			classes = { 11 },
 			forever = true,
+			rank = 10,
+			basespell = 774,
 		},
 	},
 	{
@@ -2520,6 +2935,8 @@ local spellData = {
 			auras = { 25299 },
 			classes = { 11 },
 			forever = true,
+			rank = 11,
+			basespell = 774,
 		},
 	},
 	{
@@ -2550,6 +2967,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 3 },
+			rank = 1,
+			basespell = 1978,
 		},
 	},
 	{
@@ -2558,6 +2977,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 3 },
+			rank = 2,
+			basespell = 1978,
 		},
 	},
 	{
@@ -2566,6 +2987,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 3 },
+			rank = 3,
+			basespell = 1978,
 		},
 	},
 	{
@@ -2574,6 +2997,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 3 },
+			rank = 4,
+			basespell = 1978,
 		},
 	},
 	{
@@ -2582,6 +3007,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 3 },
+			rank = 5,
+			basespell = 1978,
 		},
 	},
 	{
@@ -2590,6 +3017,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 3 },
+			rank = 6,
+			basespell = 1978,
 		},
 	},
 	{
@@ -2598,6 +3027,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 3 },
+			rank = 7,
+			basespell = 1978,
 		},
 	},
 	{
@@ -2606,6 +3037,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 3 },
+			rank = 8,
+			basespell = 1978,
 		},
 	},
 	{
@@ -2614,6 +3047,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 3 },
+			rank = 9,
+			basespell = 1978,
 		},
 	},
 	{
@@ -2681,6 +3116,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 1,
+			basespell = 1499,
 		},
 	},
 	{
@@ -2689,6 +3126,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 2,
+			basespell = 1499,
 		},
 	},
 	{
@@ -2697,6 +3136,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 3,
+			basespell = 1499,
 		},
 	},
 	{
@@ -2705,6 +3146,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 1,
+			basespell = 1130,
 		},
 	},
 	{
@@ -2713,6 +3156,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 2,
+			basespell = 1130,
 		},
 	},
 	{
@@ -2721,6 +3166,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 3,
+			basespell = 1130,
 		},
 	},
 	{
@@ -2729,6 +3176,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 4,
+			basespell = 1130,
 		},
 	},
 	{
@@ -2737,6 +3186,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 1,
+			basespell = 13795,
 		},
 	},
 	{
@@ -2745,6 +3196,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 2,
+			basespell = 13795,
 		},
 	},
 	{
@@ -2753,6 +3206,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 3,
+			basespell = 13795,
 		},
 	},
 	{
@@ -2761,6 +3216,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 4,
+			basespell = 13795,
 		},
 	},
 	{
@@ -2769,6 +3226,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 5,
+			basespell = 13795,
 		},
 	},
 	{
@@ -2777,6 +3236,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 1,
+			basespell = 24118,
 		},
 	},
 	{
@@ -2785,6 +3246,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 2,
+			basespell = 24118,
 		},
 	},
 	{
@@ -2793,6 +3256,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 3,
+			basespell = 24118,
 		},
 	},
 	{
@@ -2801,6 +3266,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 4,
+			basespell = 24118,
 		},
 	},
 	{
@@ -2816,6 +3283,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 1,
+			basespell = 1513,
 		},
 	},
 	{
@@ -2824,6 +3293,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 2,
+			basespell = 1513,
 		},
 	},
 	{
@@ -2832,6 +3303,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 3,
+			basespell = 1513,
 		},
 	},
 	{
@@ -2839,6 +3312,8 @@ local spellData = {
 			duration = 18,
 			classes = { 3 },
 			forever = true,
+			rank = 1,
+			basespell = 1293241,
 		},
 	},
 	{
@@ -2846,6 +3321,8 @@ local spellData = {
 			duration = 18,
 			classes = { 3 },
 			forever = true,
+			rank = 2,
+			basespell = 1293241,
 		},
 	},
 	{
@@ -2853,6 +3330,8 @@ local spellData = {
 			duration = 18,
 			classes = { 3 },
 			forever = true,
+			rank = 3,
+			basespell = 1293241,
 		},
 	},
 	{
@@ -2860,6 +3339,8 @@ local spellData = {
 			duration = 18,
 			classes = { 3 },
 			forever = true,
+			rank = 4,
+			basespell = 1293241,
 		},
 	},
 	{
@@ -2868,6 +3349,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 1,
+			basespell = 3034,
 		},
 	},
 	{
@@ -2876,6 +3359,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 2,
+			basespell = 3034,
 		},
 	},
 	{
@@ -2884,14 +3369,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
-		},
-	},
-	{
-		[14280] = {				-- Viper Sting (Rank 3)
-			auras = { 14280 },
-			unit = "target",
-			classes = { 3 },
-			forever = true,
+			rank = 3,
+			basespell = 3034,
 		},
 	},
 	{
@@ -2899,6 +3378,8 @@ local spellData = {
 			auras = { 1299346, 1299348, 19506, 20905, 20906 },
 			classes = { 3 },
 			forever = true,
+			rank = 1,
+			basespell = 1299346,
 		},
 	},
 	{
@@ -2906,6 +3387,8 @@ local spellData = {
 			auras = { 1299348, 19506, 20905, 20906 },
 			classes = { 3 },
 			forever = true,
+			rank = 2,
+			basespell = 1299346,
 		},
 	},
 	{
@@ -2913,6 +3396,8 @@ local spellData = {
 			auras = { 19506, 20905, 20906 },
 			classes = { 3 },
 			forever = true,
+			rank = 3,
+			basespell = 1299346,
 		},
 	},
 	{
@@ -2920,6 +3405,8 @@ local spellData = {
 			auras = { 20905, 20906 },
 			classes = { 3 },
 			forever = true,
+			rank = 4,
+			basespell = 1299346,
 		},
 	},
 	{
@@ -2927,6 +3414,8 @@ local spellData = {
 			auras = { 20906 },
 			classes = { 3 },
 			forever = true,
+			rank = 5,
+			basespell = 1299346,
 		},
 	},
 	{
@@ -2935,6 +3424,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 1,
+			basespell = 2974,
 		},
 	},
 	{
@@ -2943,6 +3434,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 2,
+			basespell = 2974,
 		},
 	},
 	{
@@ -2951,6 +3444,8 @@ local spellData = {
 			unit = "target",
 			classes = { 3 },
 			forever = true,
+			rank = 3,
+			basespell = 2974,
 		},
 	},
 	{
@@ -3358,6 +3853,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 1,
+			basespell = 1715,
 		},
 	},
 	{
@@ -3366,6 +3863,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 2,
+			basespell = 1715,
 		},
 	},
 	{
@@ -3374,6 +3873,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 3,
+			basespell = 1715,
 		},
 	},
 	{
@@ -3409,6 +3910,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 1,
+			basespell = 20252,
 		},
 	},
 	{
@@ -3417,6 +3920,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 2,
+			basespell = 20252,
 		},
 	},
 	{
@@ -3425,6 +3930,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 3,
+			basespell = 20252,
 		},
 	},
 	{
@@ -3432,6 +3939,8 @@ local spellData = {
 			auras = { 6673, 5242, 6192, 11549, 11550, 11551, 25289 },
 			classes = { 1 },
 			forever = true,
+			rank = 1,
+			basespell = 6673,
 		},
 	},
 	{
@@ -3439,6 +3948,8 @@ local spellData = {
 			auras = { 5242, 6192, 11549, 11550, 11551, 25289 },
 			classes = { 1 },
 			forever = true,
+			rank = 2,
+			basespell = 6673,
 		},
 	},
 	{
@@ -3446,6 +3957,8 @@ local spellData = {
 			auras = { 6192, 11549, 11550, 11551, 25289 },
 			classes = { 1 },
 			forever = true,
+			rank = 3,
+			basespell = 6673,
 		},
 	},
 	{
@@ -3453,6 +3966,8 @@ local spellData = {
 			auras = { 11549, 11550, 11551, 25289 },
 			classes = { 1 },
 			forever = true,
+			rank = 4,
+			basespell = 6673,
 		},
 	},
 	{
@@ -3460,6 +3975,8 @@ local spellData = {
 			auras = { 11550, 11551, 25289 },
 			classes = { 1 },
 			forever = true,
+			rank = 5,
+			basespell = 6673,
 		},
 	},
 	{
@@ -3467,6 +3984,8 @@ local spellData = {
 			auras = { 11551, 25289 },
 			classes = { 1 },
 			forever = true,
+			rank = 6,
+			basespell = 6673,
 		},
 	},
 	{
@@ -3474,6 +3993,8 @@ local spellData = {
 			auras = { 25289 },
 			classes = { 1 },
 			forever = true,
+			rank = 7,
+			basespell = 6673,
 		},
 	},
 	{
@@ -3511,6 +4032,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 1,
+			basespell = 1160,
 		},
 	},
 	{
@@ -3519,6 +4042,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 2,
+			basespell = 1160,
 		},
 	},
 	{
@@ -3527,6 +4052,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 3,
+			basespell = 1160,
 		},
 	},
 	{
@@ -3535,6 +4062,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 4,
+			basespell = 1160,
 		},
 	},
 	{
@@ -3543,6 +4072,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 5,
+			basespell = 1160,
 		},
 	},
 	{
@@ -3574,6 +4105,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 1,
+			basespell = 694,
 		},
 	},
 	{
@@ -3582,6 +4115,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 2,
+			basespell = 694,
 		},
 	},
 	{
@@ -3590,6 +4125,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 3,
+			basespell = 694,
 		},
 	},
 	{
@@ -3598,6 +4135,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 4,
+			basespell = 694,
 		},
 	},
 	{
@@ -3606,6 +4145,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 5,
+			basespell = 694,
 		},
 	},
 	{
@@ -3614,6 +4155,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 1,
+			basespell = 12294,
 		},
 	},
 	{
@@ -3622,6 +4165,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 2,
+			basespell = 12294,
 		},
 	},
 	{
@@ -3630,6 +4175,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 3,
+			basespell = 12294,
 		},
 	},
 	{
@@ -3638,6 +4185,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 4,
+			basespell = 12294,
 		},
 	},
 	{
@@ -3667,6 +4216,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 1,
+			basespell = 7386,
 		},
 	},
 	{
@@ -3675,6 +4226,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 2,
+			basespell = 7386,
 		},
 	},
 	{
@@ -3683,6 +4236,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 3,
+			basespell = 7386,
 		},
 	},
 	{
@@ -3691,6 +4246,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 4,
+			basespell = 7386,
 		},
 	},
 	{
@@ -3699,6 +4256,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 5,
+			basespell = 7386,
 		},
 	},
 	{
@@ -3707,6 +4266,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 1,
+			basespell = 6343,
 		},
 	},
 	{
@@ -3715,6 +4276,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 2,
+			basespell = 6343,
 		},
 	},
 	{
@@ -3723,6 +4286,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 3,
+			basespell = 6343,
 		},
 	},
 	{
@@ -3731,6 +4296,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 4,
+			basespell = 6343,
 		},
 	},
 	{
@@ -3739,6 +4306,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 5,
+			basespell = 6343,
 		},
 	},
 	{
@@ -3747,6 +4316,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 6,
+			basespell = 6343,
 		},
 	},
 	{
@@ -3797,6 +4368,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 1,
+			basespell = 772,
 		},
 	},
 	{
@@ -3805,6 +4378,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 2,
+			basespell = 772,
 		},
 	},
 	{
@@ -3813,6 +4388,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 3,
+			basespell = 772,
 		},
 	},
 	{
@@ -3821,6 +4398,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 4,
+			basespell = 772,
 		},
 	},
 	{
@@ -3829,6 +4408,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 5,
+			basespell = 772,
 		},
 	},
 	{
@@ -3837,6 +4418,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 6,
+			basespell = 772,
 		},
 	},
 	{
@@ -3845,6 +4428,8 @@ local spellData = {
 			unit = "target",
 			classes = { 1 },
 			forever = true,
+			rank = 7,
+			basespell = 772,
 		},
 	},
 
@@ -3987,6 +4572,8 @@ local spellData = {
 			unit = "target",
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 853,
 		},
 	},
 	{
@@ -3995,6 +4582,8 @@ local spellData = {
 			unit = "target",
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 853,
 		},
 	},
 	{
@@ -4003,6 +4592,8 @@ local spellData = {
 			unit = "target",
 			classes = { 2 },
 			forever = true,
+			rank = 3,
+			basespell = 853,
 		},
 	},
 	{
@@ -4011,6 +4602,8 @@ local spellData = {
 			unit = "target",
 			classes = { 2 },
 			forever = true,
+			rank = 4,
+			basespell = 853,
 		},
 	},
 	{
@@ -4051,6 +4644,8 @@ local spellData = {
 			auras = { 19977, 19978, 19979, 25890 },
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 19977,
 		},
 	},
 	{
@@ -4058,6 +4653,8 @@ local spellData = {
 			auras = { 19978, 19979, 25890 },
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 19977,
 		},
 	},
 	{
@@ -4065,6 +4662,8 @@ local spellData = {
 			auras = { 19979, 25890 },
 			classes = { 2 },
 			forever = true,
+			rank = 3,
+			basespell = 19977,
 		},
 	},
 	{
@@ -4079,6 +4678,8 @@ local spellData = {
 			auras = { 19740, 19834, 19835, 19836, 19837, 19838, 25291, 25782, 25916 },
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 19740,
 		},
 	},
 	{
@@ -4086,6 +4687,8 @@ local spellData = {
 			auras = { 19834, 19835, 19836, 19837, 19838, 25291, 25782, 25916 },
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 19740,
 		},
 	},
 	{
@@ -4093,6 +4696,8 @@ local spellData = {
 			auras = { 19835, 19836, 19837, 19838, 25291, 25782, 25916 },
 			classes = { 2 },
 			forever = true,
+			rank = 3,
+			basespell = 19740,
 		},
 	},
 	{
@@ -4100,6 +4705,8 @@ local spellData = {
 			auras = { 19836, 19837, 19838, 25291, 25782, 25916 },
 			classes = { 2 },
 			forever = true,
+			rank = 4,
+			basespell = 19740,
 		},
 	},
 	{
@@ -4107,6 +4714,8 @@ local spellData = {
 			auras = { 19837, 19838, 25291, 25782, 25916 },
 			classes = { 2 },
 			forever = true,
+			rank = 5,
+			basespell = 19740,
 		},
 	},
 	{
@@ -4114,6 +4723,8 @@ local spellData = {
 			auras = { 19838, 25291, 25782, 25916 },
 			classes = { 2 },
 			forever = true,
+			rank = 6,
+			basespell = 19740,
 		},
 	},
 	{
@@ -4121,6 +4732,8 @@ local spellData = {
 			auras = { 25291, 25916 },
 			classes = { 2 },
 			forever = true,
+			rank = 7,
+			basespell = 19740,
 		},
 	},
 	{
@@ -4128,6 +4741,8 @@ local spellData = {
 			auras = { 19838, 25291, 25782, 25916 },
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 25782,
 		},
 	},
 	{
@@ -4135,6 +4750,8 @@ local spellData = {
 			auras = { 25291, 25916 },
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 25782,
 		},
 	},
 	{
@@ -4142,6 +4759,8 @@ local spellData = {
 			auras = { 1022, 5599, 10278 },
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 1022,
 		},
 	},
 	{
@@ -4149,6 +4768,8 @@ local spellData = {
 			auras = { 1022, 5599, 10278 },
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 1022,
 		},
 	},
 	{
@@ -4156,6 +4777,8 @@ local spellData = {
 			auras = { 1022, 5599, 10278 },
 			classes = { 2 },
 			forever = true,
+			rank = 3,
+			basespell = 1022,
 		},
 	},
 	{
@@ -4163,6 +4786,8 @@ local spellData = {
 			auras = { 19742, 25894, 25918 },
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 19742,
 		},
 	},
 	{
@@ -4170,6 +4795,8 @@ local spellData = {
 			auras = { 19850, 25894, 25918 },
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 19742,
 		},
 	},
 	{
@@ -4177,6 +4804,8 @@ local spellData = {
 			auras = { 19852, 25894, 25918 },
 			classes = { 2 },
 			forever = true,
+			rank = 3,
+			basespell = 19742,
 		},
 	},
 	{
@@ -4184,6 +4813,8 @@ local spellData = {
 			auras = { 19853, 25894, 25918 },
 			classes = { 2 },
 			forever = true,
+			rank = 4,
+			basespell = 19742,
 		},
 	},
 	{
@@ -4191,6 +4822,8 @@ local spellData = {
 			auras = { 19854, 25894, 25918 },
 			classes = { 2 },
 			forever = true,
+			rank = 5,
+			basespell = 19742,
 		},
 	},
 	{
@@ -4198,6 +4831,8 @@ local spellData = {
 			auras = { 25290, 25918 },
 			classes = { 2 },
 			forever = true,
+			rank = 6,
+			basespell = 19742,
 		},
 	},
 	{
@@ -4205,6 +4840,8 @@ local spellData = {
 			auras = { 19854, 25894, 25918 },
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 25894,
 		},
 	},
 	{
@@ -4212,6 +4849,8 @@ local spellData = {
 			auras = { 25290, 25918 },
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 25894,
 		},
 	},
 	{
@@ -4219,6 +4858,8 @@ local spellData = {
 			auras = { 498, 5573 },
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 498,
 		},
 	},
 	{
@@ -4226,6 +4867,8 @@ local spellData = {
 			auras = { 498, 5573 },
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 498,
 		},
 	},
 	{
@@ -4233,6 +4876,8 @@ local spellData = {
 			auras = { 642, 1020 },
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 642,
 		},
 	},
 	{
@@ -4240,6 +4885,8 @@ local spellData = {
 			auras = { 642, 1020 },
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 642,
 		},
 	},
 	{
@@ -4255,6 +4902,8 @@ local spellData = {
 			unit = "target",
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 2878,
 		},
 	},
 	{
@@ -4263,6 +4912,8 @@ local spellData = {
 			unit = "target",
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 2878,
 		},
 	},
 	{
@@ -4271,6 +4922,8 @@ local spellData = {
 			unit = "target",
 			classes = { 2 },
 			forever = true,
+			rank = 3,
+			basespell = 2878,
 		},
 	},
 	{
@@ -4286,6 +4939,8 @@ local spellData = {
 			unit = "target",
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 1310911,
 		},
 	},
 	{
@@ -4294,6 +4949,8 @@ local spellData = {
 			unit = "target",
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 1310911,
 		},
 	},
 	{
@@ -4302,6 +4959,8 @@ local spellData = {
 			unit = "target",
 			classes = { 2 },
 			forever = true,
+			rank = 3,
+			basespell = 1310911,
 		},
 	},
 	{
@@ -4323,6 +4982,8 @@ local spellData = {
 			auras = { 20166, 20356, 20357 },
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 20166,
 		},
 	},
 	{
@@ -4330,6 +4991,8 @@ local spellData = {
 			auras = { 20356, 20357 },
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 20166,
 		},
 	},
 	{
@@ -4337,6 +5000,8 @@ local spellData = {
 			auras = { 20357 },
 			classes = { 2 },
 			forever = true,
+			rank = 3,
+			basespell = 20166,
 		},
 	},
 	{
@@ -4344,6 +5009,8 @@ local spellData = {
 			auras = { 21082, 20162, 20305, 20306, 20307, 20308 },
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 21082,
 		},
 	},
 	{
@@ -4351,6 +5018,8 @@ local spellData = {
 			auras = { 20162, 20305, 20306, 20307, 20308 },
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 21082,
 		},
 	},
 	{
@@ -4358,6 +5027,8 @@ local spellData = {
 			auras = { 20305, 20306, 20307, 20308 },
 			classes = { 2 },
 			forever = true,
+			rank = 3,
+			basespell = 21082,
 		},
 	},
 	{
@@ -4365,6 +5036,8 @@ local spellData = {
 			auras = { 20306, 20307, 20308 },
 			classes = { 2 },
 			forever = true,
+			rank = 4,
+			basespell = 21082,
 		},
 	},
 	{
@@ -4372,6 +5045,8 @@ local spellData = {
 			auras = { 20307, 20308 },
 			classes = { 2 },
 			forever = true,
+			rank = 5,
+			basespell = 21082,
 		},
 	},
 	{
@@ -4379,6 +5054,8 @@ local spellData = {
 			auras = { 20308 },
 			classes = { 2 },
 			forever = true,
+			rank = 6,
+			basespell = 21082,
 		},
 	},
 	{
@@ -4386,6 +5063,8 @@ local spellData = {
 			auras = { 20154, 21084, 20287, 20288, 20289, 20290, 20291, 20292, 20293 },
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 20154,
 		},
 	},
 	{
@@ -4393,6 +5072,8 @@ local spellData = {
 			auras = { 21084, 20287, 20288, 20289, 20290, 20291, 20292, 20293 },
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 20154,
 		},
 	},
 	{
@@ -4400,6 +5081,8 @@ local spellData = {
 			auras = { 20287, 21084, 20288, 20289, 20290, 20291, 20292, 20293 },
 			classes = { 2 },
 			forever = true,
+			rank = 3,
+			basespell = 20154,
 		},
 	},
 	{
@@ -4407,6 +5090,8 @@ local spellData = {
 			auras = { 20288, 20289, 20290, 20291, 20292, 20293 },
 			classes = { 2 },
 			forever = true,
+			rank = 4,
+			basespell = 20154,
 		},
 	},
 	{
@@ -4414,6 +5099,8 @@ local spellData = {
 			auras = { 20289, 20290, 20291, 20292, 20293 },
 			classes = { 2 },
 			forever = true,
+			rank = 5,
+			basespell = 20154,
 		},
 	},
 	{
@@ -4421,6 +5108,8 @@ local spellData = {
 			auras = { 20290, 20291, 20292, 20293 },
 			classes = { 2 },
 			forever = true,
+			rank = 6,
+			basespell = 20154,
 		},
 	},
 	{
@@ -4428,6 +5117,8 @@ local spellData = {
 			auras = { 20291, 20292, 20293 },
 			classes = { 2 },
 			forever = true,
+			rank = 7,
+			basespell = 20154,
 		},
 	},
 	{
@@ -4435,6 +5126,8 @@ local spellData = {
 			auras = { 20292, 20293 },
 			classes = { 2 },
 			forever = true,
+			rank = 8,
+			basespell = 20154,
 		},
 	},
 	{
@@ -4442,6 +5135,8 @@ local spellData = {
 			auras = { 20293 },
 			classes = { 2 },
 			forever = true,
+			rank = 9,
+			basespell = 20154,
 		},
 	},
 	{
@@ -4456,6 +5151,8 @@ local spellData = {
 			auras = { 20165, 20347, 20348, 20349 },
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 20165,
 		},
 	},
 	{
@@ -4463,6 +5160,8 @@ local spellData = {
 			auras = { 20347, 20348, 20349 },
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 20165,
 		},
 	},
 	{
@@ -4470,6 +5169,8 @@ local spellData = {
 			auras = { 20348, 20349 },
 			classes = { 2 },
 			forever = true,
+			rank = 3,
+			basespell = 20165,
 		},
 	},
 	{
@@ -4477,6 +5178,8 @@ local spellData = {
 			auras = { 20349 },
 			classes = { 2 },
 			forever = true,
+			rank = 4,
+			basespell = 20165,
 		},
 	},
 	{
@@ -4491,6 +5194,8 @@ local spellData = {
 			auras = { 1311649, 1311656, 20163, 20419, 20421, 20422, 20423 },
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 1311649,
 		},
 	},
 	{
@@ -4498,6 +5203,8 @@ local spellData = {
 			auras = { 1311656, 20163, 20419, 20421, 20422, 20423 },
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 1311649,
 		},
 	},
 	{
@@ -4505,6 +5212,8 @@ local spellData = {
 			auras = { 20163, 20419, 20421, 20422, 20423 },
 			classes = { 2 },
 			forever = true,
+			rank = 3,
+			basespell = 1311649,
 		},
 	},
 	{
@@ -4512,6 +5221,8 @@ local spellData = {
 			auras = { 20419, 20421, 20422, 20423 },
 			classes = { 2 },
 			forever = true,
+			rank = 4,
+			basespell = 1311649,
 		},
 	},
 	{
@@ -4519,6 +5230,8 @@ local spellData = {
 			auras = { 20421, 20422, 20423 },
 			classes = { 2 },
 			forever = true,
+			rank = 5,
+			basespell = 1311649,
 		},
 	},
 	{
@@ -4526,6 +5239,8 @@ local spellData = {
 			auras = { 20422, 20423 },
 			classes = { 2 },
 			forever = true,
+			rank = 6,
+			basespell = 1311649,
 		},
 	},
 	{
@@ -4533,6 +5248,8 @@ local spellData = {
 			auras = { 20423 },
 			classes = { 2 },
 			forever = true,
+			rank = 7,
+			basespell = 1311649,
 		},
 	},
 	{
@@ -4540,6 +5257,8 @@ local spellData = {
 			auras = { 20375, 20915, 20918, 20919, 20920 },
 			classes = { 2 },
 			forever = true,
+			rank = 1,
+			basespell = 20375,
 		},
 	},
 	{
@@ -4547,6 +5266,8 @@ local spellData = {
 			auras = { 20915, 20918, 20919, 20920 },
 			classes = { 2 },
 			forever = true,
+			rank = 2,
+			basespell = 20375,
 		},
 	},
 	{
@@ -4554,6 +5275,8 @@ local spellData = {
 			auras = { 20918, 20919, 20920 },
 			classes = { 2 },
 			forever = true,
+			rank = 3,
+			basespell = 20375,
 		},
 	},
 	{
@@ -4561,6 +5284,8 @@ local spellData = {
 			auras = { 20919, 20920 },
 			classes = { 2 },
 			forever = true,
+			rank = 4,
+			basespell = 20375,
 		},
 	},
 	{
@@ -4568,6 +5293,8 @@ local spellData = {
 			auras = { 20920 },
 			classes = { 2 },
 			forever = true,
+			rank = 5,
+			basespell = 20375,
 		},
 	},
 
@@ -4774,6 +5501,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 702,
 		},
 	},
 	{
@@ -4782,6 +5511,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 702,
 		},
 	},
 	{
@@ -4790,6 +5521,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 3,
+			basespell = 702,
 		},
 	},
 	{
@@ -4798,6 +5531,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 4,
+			basespell = 702,
 		},
 	},
 	{
@@ -4806,6 +5541,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 5,
+			basespell = 702,
 		},
 	},
 	{
@@ -4814,6 +5551,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 6,
+			basespell = 702,
 		},
 	},
 	{
@@ -4855,6 +5594,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 5782,
 		},
 	},
 	{
@@ -4863,6 +5604,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 5782,
 		},
 	},
 	{
@@ -4871,6 +5614,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 3,
+			basespell = 5782,
 		},
 	},
 	{
@@ -4900,6 +5645,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 980,
 		},
 	},
 	{
@@ -4908,6 +5655,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 980,
 		},
 	},
 	{
@@ -4916,6 +5665,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 3,
+			basespell = 980,
 		},
 	},
 	{
@@ -4924,6 +5675,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 4,
+			basespell = 980,
 		},
 	},
 	{
@@ -4932,6 +5685,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 5,
+			basespell = 980,
 		},
 	},
 	{
@@ -4940,6 +5695,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 6,
+			basespell = 980,
 		},
 	},
 	{
@@ -4956,6 +5713,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 710,
 		},
 	},
 	{
@@ -4964,6 +5723,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 710,
 		},
 	},
 	{
@@ -4972,6 +5733,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 704,
 		},
 	},
 	{
@@ -4980,6 +5743,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 704,
 		},
 	},
 	{
@@ -4988,6 +5753,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 3,
+			basespell = 704,
 		},
 	},
 	{
@@ -4996,6 +5763,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 4,
+			basespell = 704,
 		},
 	},
 	{
@@ -5004,6 +5773,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 1714,
 		},
 	},
 	{
@@ -5012,6 +5783,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 1714,
 		},
 	},
 	{
@@ -5020,6 +5793,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 6789,
 		},
 	},
 	{
@@ -5028,6 +5803,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 6789,
 		},
 	},
 	{
@@ -5036,6 +5813,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 3,
+			basespell = 6789,
 		},
 	},
 	{
@@ -5043,6 +5822,8 @@ local spellData = {
 			auras = { 687, 696, 706, 1086, 11733, 11734, 11735 },
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 687,
 		},
 	},
 	{
@@ -5050,6 +5831,8 @@ local spellData = {
 			auras = { 696, 706, 1086, 11733, 11734, 11735 },
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 687,
 		},
 	},
 	{
@@ -5057,6 +5840,8 @@ local spellData = {
 			auras = { 706, 1086, 11733, 11734, 11735 },
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 706,
 		},
 	},
 	{
@@ -5064,6 +5849,8 @@ local spellData = {
 			auras = { 1086, 11733, 11734, 11735 },
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 706,
 		},
 	},
 	{
@@ -5071,6 +5858,8 @@ local spellData = {
 			auras = { 11733, 11734, 11735 },
 			classes = { 9 },
 			forever = true,
+			rank = 3,
+			basespell = 706,
 		},
 	},
 	{
@@ -5078,6 +5867,8 @@ local spellData = {
 			auras = { 11734, 11735 },
 			classes = { 9 },
 			forever = true,
+			rank = 4,
+			basespell = 706,
 		},
 	},
 	{
@@ -5085,6 +5876,8 @@ local spellData = {
 			auras = { 11735 },
 			classes = { 9 },
 			forever = true,
+			rank = 5,
+			basespell = 706,
 		},
 	},
 	{
@@ -5106,6 +5899,8 @@ local spellData = {
 			auras = { 132, 2970, 11743 },
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 132,
 		},
 	},
 	{
@@ -5113,6 +5908,8 @@ local spellData = {
 			auras = { 2970, 11743 },
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 132,
 		},
 	},
 	{
@@ -5120,6 +5917,8 @@ local spellData = {
 			auras = { 11743 },
 			classes = { 9 },
 			forever = true,
+			rank = 3,
+			basespell = 132,
 		},
 	},
 	{
@@ -5135,14 +5934,18 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 5484,
 		},
 	},
 	{
-		[17928] = {					-- Howl of Terror (Rank 1)
+		[17928] = {					-- Howl of Terror (Rank 2)
 			auras = { 5484, 17928 },
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 5484,
 		},
 	},
 	{
@@ -5151,6 +5954,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 348,
 		},
 	},
 	{
@@ -5159,6 +5964,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 348,
 		},
 	},
 	{
@@ -5167,6 +5974,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 3,
+			basespell = 348,
 		},
 	},
 	{
@@ -5175,6 +5984,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 4,
+			basespell = 348,
 		},
 	},
 	{
@@ -5183,6 +5994,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 5,
+			basespell = 348,
 		},
 	},
 	{
@@ -5191,6 +6004,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 6,
+			basespell = 348,
 		},
 	},
 	{
@@ -5199,6 +6014,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 7,
+			basespell = 348,
 		},
 	},
 	{
@@ -5207,6 +6024,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 8,
+			basespell = 348,
 		},
 	},
 	{
@@ -5230,6 +6049,8 @@ local spellData = {
 			auras = { 6229, 11739, 11740, 28610 },
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 6229,
 		},
 	},
 	{
@@ -5237,6 +6058,8 @@ local spellData = {
 			auras = { 11739, 11740, 28610 },
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 6229,
 		},
 	},
 	{
@@ -5244,6 +6067,8 @@ local spellData = {
 			auras = { 11740, 28610 },
 			classes = { 9 },
 			forever = true,
+			rank = 3,
+			basespell = 6229,
 		},
 	},
 	{
@@ -5251,6 +6076,8 @@ local spellData = {
 			auras = { 28610, },
 			classes = { 9 },
 			forever = true,
+			rank = 4,
+			basespell = 6229,
 		},
 	},
 	{
@@ -5259,6 +6086,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 17877,
 		},
 	},
 	{
@@ -5267,6 +6096,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 17877,
 		},
 	},
 	{
@@ -5275,6 +6106,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 3,
+			basespell = 17877,
 		},
 	},
 	{
@@ -5283,6 +6116,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 4,
+			basespell = 17877,
 		},
 	},
 	{
@@ -5291,6 +6126,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 5,
+			basespell = 17877,
 		},
 	},
 	{
@@ -5299,6 +6136,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 6,
+			basespell = 17877,
 		},
 	},
 	{
@@ -5315,6 +6154,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 18265,
 		},
 	},
 	{
@@ -5323,6 +6164,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 18265,
 		},
 	},
 	{
@@ -5331,6 +6174,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 3,
+			basespell = 18265,
 		},
 	},
 	{
@@ -5339,6 +6184,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 4,
+			basespell = 18265,
 		},
 	},
 	{
@@ -5347,6 +6194,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 1098,
 		},
 	},
 	{
@@ -5355,6 +6204,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 1098,
 		},
 	},
 	{
@@ -5363,6 +6214,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 3,
+			basespell = 1098,
 		},
 	},
 	{
@@ -5399,6 +6252,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 1,
+			basespell = 172,
 		},
 	},
 	{
@@ -5407,6 +6262,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 2,
+			basespell = 172,
 		},
 	},
 	{
@@ -5415,6 +6272,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 3,
+			basespell = 172,
 		},
 	},
 	{
@@ -5423,6 +6282,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 4,
+			basespell = 172,
 		},
 	},
 	{
@@ -5431,6 +6292,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 5,
+			basespell = 172,
 		},
 	},
 	{
@@ -5439,6 +6302,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 6,
+			basespell = 172,
 		},
 	},
 	{
@@ -5447,6 +6312,8 @@ local spellData = {
 			unit = "target",
 			classes = { 9 },
 			forever = true,
+			rank = 7,
+			basespell = 172,
 		},
 	},
 	{
@@ -5616,6 +6483,8 @@ local spellData = {
 			unit = "target",
 			classes = { 8 },
 			forever = true,
+			rank = 1,
+			basespell = 118,
 		},
 	},
 	{
@@ -5624,6 +6493,8 @@ local spellData = {
 			unit = "target",
 			classes = { 8 },
 			forever = true,
+			rank = 2,
+			basespell = 118,
 		},
 	},
 	{
@@ -5632,6 +6503,8 @@ local spellData = {
 			unit = "target",
 			classes = { 8 },
 			forever = true,
+			rank = 3,
+			basespell = 118,
 		},
 	},
 	{
@@ -5640,6 +6513,8 @@ local spellData = {
 			unit = "target",
 			classes = { 8 },
 			forever = true,
+			rank = 4,
+			basespell = 118,
 		},
 	},
 	{
@@ -5685,6 +6560,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 1,
+			basespell = 1008,
 		},
 	},
 	{
@@ -5693,6 +6570,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 2,
+			basespell = 1008,
 		},
 	},
 	{
@@ -5701,6 +6580,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 3,
+			basespell = 1008,
 		},
 	},
 	{
@@ -5709,6 +6590,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 4,
+			basespell = 1008,
 		},
 	},
 	{
@@ -5717,6 +6600,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 1,
+			basespell = 1459,
 		},
 	},
 	{
@@ -5725,6 +6610,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 2,
+			basespell = 1459,
 		},
 	},
 	{
@@ -5733,6 +6620,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 3,
+			basespell = 1459,
 		},
 	},
 	{
@@ -5741,6 +6630,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 4,
+			basespell = 1459,
 		},
 	},
 	{
@@ -5749,6 +6640,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 5,
+			basespell = 1459,
 		},
 	},
 	{
@@ -5765,6 +6658,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 1,
+			basespell = 604,
 		},
 	},
 	{
@@ -5773,6 +6668,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 2,
+			basespell = 604,
 		},
 	},
 	{
@@ -5781,6 +6678,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 3,
+			basespell = 604,
 		},
 	},
 	{
@@ -5789,6 +6688,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 4,
+			basespell = 604,
 		},
 	},
 	{
@@ -5797,6 +6698,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 5,
+			basespell = 604,
 		},
 	},
 
@@ -5838,6 +6741,8 @@ local spellData = {
 			auras = { 6117, 22782, 22783 },
 			classes = { 8 },
 			forever = true,
+			rank = 1,
+			basespell = 6117,
 		},
 	},
 	{
@@ -5845,6 +6750,8 @@ local spellData = {
 			auras = { 22782, 22783 },
 			classes = { 8 },
 			forever = true,
+			rank = 2,
+			basespell = 6117,
 		},
 	},
 	{
@@ -5852,6 +6759,8 @@ local spellData = {
 			auras = { 22783 },
 			classes = { 8 },
 			forever = true,
+			rank = 3,
+			basespell = 6117,
 		},
 	},
 	{
@@ -5859,6 +6768,8 @@ local spellData = {
 			auras = { 1463, 8494, 8495, 10191, 10192, 10193 },
 			classes = { 8 },
 			forever = true,
+			rank = 1,
+			basespell = 1463,
 		},
 	},
 	{
@@ -5866,6 +6777,8 @@ local spellData = {
 			auras = { 8494, 8495, 10191, 10192, 10193 },
 			classes = { 8 },
 			forever = true,
+			rank = 2,
+			basespell = 1463,
 		},
 	},
 	{
@@ -5873,6 +6786,8 @@ local spellData = {
 			auras = { 8495, 10191, 10192, 10193 },
 			classes = { 8 },
 			forever = true,
+			rank = 3,
+			basespell = 1463,
 		},
 	},
 	{
@@ -5880,6 +6795,8 @@ local spellData = {
 			auras = { 10191, 10192, 10193 },
 			classes = { 8 },
 			forever = true,
+			rank = 4,
+			basespell = 1463,
 		},
 	},
 	{
@@ -5887,6 +6804,8 @@ local spellData = {
 			auras = { 10192, 10193 },
 			classes = { 8 },
 			forever = true,
+			rank = 5,
+			basespell = 1463,
 		},
 	},
 	{
@@ -5894,6 +6813,8 @@ local spellData = {
 			auras = { 10193 },
 			classes = { 8 },
 			forever = true,
+			rank = 6,
+			basespell = 1463,
 		},
 	},
 
@@ -5924,6 +6845,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 1,
+			basespell = 11113,
 		},
 	},
 	{
@@ -5932,6 +6855,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 2,
+			basespell = 11113,
 		},
 	},
 	{
@@ -5940,6 +6865,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 3,
+			basespell = 11113,
 		},
 	},
 	{
@@ -5948,6 +6875,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 4,
+			basespell = 11113,
 		},
 	},
 	{
@@ -5956,6 +6885,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 5,
+			basespell = 11113,
 		},
 	},
 	{
@@ -5964,6 +6895,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 1,
+			basespell = 543,
 		},
 	},
 	{
@@ -5972,6 +6905,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 2,
+			basespell = 543,
 		},
 	},
 	{
@@ -5980,6 +6915,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 3,
+			basespell = 543,
 		},
 	},
 	{
@@ -5988,6 +6925,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 4,
+			basespell = 543,
 		},
 	},
 	{
@@ -5996,6 +6935,8 @@ local spellData = {
 			classes = { 8 },
 			anySource = true,
 			forever = true,
+			rank = 5,
+			basespell = 543,
 		},
 	},
 	{
@@ -6004,6 +6945,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 1,
+			basespell = 133,
 		},
 	},
 	{
@@ -6012,6 +6955,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 2,
+			basespell = 133,
 		},
 	},
 	{
@@ -6020,6 +6965,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 3,
+			basespell = 133,
 		},
 	},
 	{
@@ -6028,6 +6975,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 4,
+			basespell = 133,
 		},
 	},
 	{
@@ -6036,6 +6985,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 5,
+			basespell = 133,
 		},
 	},
 	{
@@ -6044,6 +6995,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 6,
+			basespell = 133,
 		},
 	},
 	{
@@ -6052,6 +7005,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 7,
+			basespell = 133,
 		},
 	},
 	{
@@ -6060,6 +7015,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 8,
+			basespell = 133,
 		},
 	},
 	{
@@ -6068,6 +7025,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 9,
+			basespell = 133,
 		},
 	},
 	{
@@ -6076,6 +7035,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 10,
+			basespell = 133,
 		},
 	},
 	{
@@ -6084,6 +7045,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 11,
+			basespell = 133,
 		},
 	},
 	{
@@ -6092,6 +7055,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 12,
+			basespell = 133,
 		},
 	},
 	{
@@ -6116,6 +7081,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 1,
+			basespell = 11366,
 		},
 	},
 	{
@@ -6124,6 +7091,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 2,
+			basespell = 11366,
 		},
 	},
 	{
@@ -6132,6 +7101,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 3,
+			basespell = 11366,
 		},
 	},
 	{
@@ -6140,6 +7111,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 4,
+			basespell = 11366,
 		},
 	},
 	{
@@ -6148,6 +7121,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 5,
+			basespell = 11366,
 		},
 	},
 	{
@@ -6156,6 +7131,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 6,
+			basespell = 11366,
 		},
 	},
 	{
@@ -6164,6 +7141,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 7,
+			basespell = 11366,
 		},
 	},
 	{
@@ -6172,6 +7151,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 8,
+			basespell = 11366,
 		},
 	},
 
@@ -6189,6 +7170,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 1,
+			basespell = 120,
 		},
 	},
 	{
@@ -6197,6 +7180,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 2,
+			basespell = 120,
 		},
 	},
 	{
@@ -6205,6 +7190,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 3,
+			basespell = 120,
 		},
 	},
 	{
@@ -6213,6 +7200,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 4,
+			basespell = 120,
 		},
 	},
 	{
@@ -6221,6 +7210,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 5,
+			basespell = 120,
 		},
 	},
 	{
@@ -6228,6 +7219,8 @@ local spellData = {
 			auras = { 168, 7300, 7301, 7302, 7320, 10219, 10220 },
 			classes = { 8 },
 			forever = true,
+			rank = 1,
+			basespell = 168,
 		},
 	},
 	{
@@ -6235,6 +7228,8 @@ local spellData = {
 			auras = { 7300, 7301, 7302, 7320, 10219, 10220 },
 			classes = { 8 },
 			forever = true,
+			rank = 2,
+			basespell = 168,
 		},
 	},
 	{
@@ -6242,6 +7237,8 @@ local spellData = {
 			auras = { 7301, 7302, 7320, 10219, 10220 },
 			classes = { 8 },
 			forever = true,
+			rank = 3,
+			basespell = 168,
 		},
 	},
 	{
@@ -6249,6 +7246,8 @@ local spellData = {
 			auras = { 7302, 7320, 10219, 10220 },
 			classes = { 8 },
 			forever = true,
+			rank = 1,
+			basespell = 7302,
 		},
 	},
 	{
@@ -6256,6 +7255,8 @@ local spellData = {
 			auras = { 7320, 10219, 10220 },
 			classes = { 8 },
 			forever = true,
+			rank = 2,
+			basespell = 7302,
 		},
 	},
 	{
@@ -6263,6 +7264,8 @@ local spellData = {
 			auras = { 10219, 10220 },
 			classes = { 8 },
 			forever = true,
+			rank = 3,
+			basespell = 7302,
 		},
 	},
 	{
@@ -6270,6 +7273,8 @@ local spellData = {
 			auras = { 10220 },
 			classes = { 8 },
 			forever = true,
+			rank = 4,
+			basespell = 7302,
 		},
 	},
 	{
@@ -6277,6 +7282,8 @@ local spellData = {
 			auras = { 6143, 8461, 8462, 10177, 28609 },
 			classes = { 8 },
 			forever = true,
+			rank = 1,
+			basespell = 6143,
 		},
 	},
 	{
@@ -6284,6 +7291,8 @@ local spellData = {
 			auras = { 8461, 8462, 10177, 28609 },
 			classes = { 8 },
 			forever = true,
+			rank = 2,
+			basespell = 6143,
 		},
 	},
 	{
@@ -6291,6 +7300,8 @@ local spellData = {
 			auras = { 8462, 10177, 28609 },
 			classes = { 8 },
 			forever = true,
+			rank = 3,
+			basespell = 6143,
 		},
 	},
 	{
@@ -6298,6 +7309,8 @@ local spellData = {
 			auras = { 10177, 28609 },
 			classes = { 8 },
 			forever = true,
+			rank = 4,
+			basespell = 6143,
 		},
 	},
 	{
@@ -6305,6 +7318,8 @@ local spellData = {
 			auras = { 28609 },
 			classes = { 8 },
 			forever = true,
+			rank = 5,
+			basespell = 6143,
 		},
 	},
 	{
@@ -6313,6 +7328,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 1,
+			basespell = 116,
 		},
 	},
 	{
@@ -6321,6 +7338,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 2,
+			basespell = 116,
 		},
 	},
 	{
@@ -6329,6 +7348,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 3,
+			basespell = 116,
 		},
 	},
 	{
@@ -6337,6 +7358,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 4,
+			basespell = 116,
 		},
 	},
 	{
@@ -6345,6 +7368,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 5,
+			basespell = 116,
 		},
 	},
 	{
@@ -6353,6 +7378,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 6,
+			basespell = 116,
 		},
 	},
 	{
@@ -6361,6 +7388,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 7,
+			basespell = 116,
 		},
 	},
 	{
@@ -6369,6 +7398,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 8,
+			basespell = 116,
 		},
 	},
 	{
@@ -6377,6 +7408,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 9,
+			basespell = 116,
 		},
 	},
 	{
@@ -6385,6 +7418,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 10,
+			basespell = 116,
 		},
 	},
 	{
@@ -6393,6 +7428,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 11,
+			basespell = 116,
 		},
 	},
 	{
@@ -6401,6 +7438,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 1,
+			basespell = 401502,
 		},
 	},
 	{
@@ -6409,6 +7448,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 2,
+			basespell = 401502,
 		},
 	},
 	{
@@ -6417,6 +7458,8 @@ local spellData = {
 			classes = { 8 },
 			unit = "target",
 			forever = true,
+			rank = 3,
+			basespell = 401502,
 		},
 	},
 	{
@@ -6424,6 +7467,8 @@ local spellData = {
 			auras = { 11426, 13031, 13032, 13033 },
 			classes = { 8 },
 			forever = true,
+			rank = 1,
+			basespell = 11426,
 		},
 	},
 	{
@@ -6431,6 +7476,8 @@ local spellData = {
 			auras = { 13031, 13032, 13033 },
 			classes = { 8 },
 			forever = true,
+			rank = 2,
+			basespell = 11426,
 		},
 	},
 	{
@@ -6438,6 +7485,8 @@ local spellData = {
 			auras = { 13032, 13033 },
 			classes = { 8 },
 			forever = true,
+			rank = 3,
+			basespell = 11426,
 		},
 	},
 	{
@@ -6445,6 +7494,8 @@ local spellData = {
 			auras = { 13033 },
 			classes = { 8 },
 			forever = true,
+			rank = 4,
+			basespell = 11426,
 		},
 	},
 	{
@@ -6513,6 +7564,8 @@ local spellData = {
 			unit = "target",
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 8050,
 		},
 	},
 	{
@@ -6521,6 +7574,8 @@ local spellData = {
 			unit = "target",
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 8050,
 		},
 	},
 	{
@@ -6529,6 +7584,8 @@ local spellData = {
 			unit = "target",
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 8050,
 		},
 	},
 	{
@@ -6537,6 +7594,8 @@ local spellData = {
 			unit = "target",
 			classes = { 7 },
 			forever = true,
+			rank = 4,
+			basespell = 8050,
 		},
 	},
 	{
@@ -6545,6 +7604,8 @@ local spellData = {
 			unit = "target",
 			classes = { 7 },
 			forever = true,
+			rank = 5,
+			basespell = 8050,
 		},
 	},
 	{
@@ -6553,6 +7614,8 @@ local spellData = {
 			unit = "target",
 			classes = { 7 },
 			forever = true,
+			rank = 6,
+			basespell = 8050,
 		},
 	},
 	{
@@ -6629,6 +7692,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 8184,
 		},
 	},
 	{
@@ -6636,6 +7701,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 8184,
 		},
 	},
 	{
@@ -6643,6 +7710,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 8184,
 		},
 	},
 	{
@@ -6650,6 +7719,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 8227,
 		},
 	},
 	{
@@ -6657,6 +7728,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 8227,
 		},
 	},
 	{
@@ -6664,6 +7737,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 8227,
 		},
 	},
 	{
@@ -6671,6 +7746,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 4,
+			basespell = 8227,
 		},
 	},
 	{
@@ -6678,6 +7755,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 8181,
 		},
 	},
 	{
@@ -6685,6 +7764,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 8181,
 		},
 	},
 	{
@@ -6692,6 +7773,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 8181,
 		},
 	},
 	{
@@ -6700,6 +7783,8 @@ local spellData = {
 			unit = "target",
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 8056,
 		},
 	},
 	{
@@ -6708,6 +7793,8 @@ local spellData = {
 			unit = "target",
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 8056,
 		},
 	},
 	{
@@ -6716,6 +7803,8 @@ local spellData = {
 			unit = "target",
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 8056,
 		},
 	},
 	{
@@ -6724,6 +7813,8 @@ local spellData = {
 			unit = "target",
 			classes = { 7 },
 			forever = true,
+			rank = 4,
+			basespell = 8056,
 		},
 	},
 	{
@@ -6731,6 +7822,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 8835,
 		},
 	},
 	{
@@ -6738,6 +7831,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 8835,
 		},
 	},
 	{
@@ -6745,6 +7840,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 8835,
 		},
 	},
 	{
@@ -6759,6 +7856,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 5394,
 		},
 	},
 	{
@@ -6766,6 +7865,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 5394,
 		},
 	},
 	{
@@ -6773,6 +7874,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 5394,
 		},
 	},
 	{
@@ -6780,6 +7883,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 4,
+			basespell = 5394,
 		},
 	},
 	{
@@ -6787,6 +7892,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 5,
+			basespell = 5394,
 		},
 	},
 	{
@@ -6794,6 +7901,8 @@ local spellData = {
 			auras = { 324, 325, 905, 945, 8134, 10431, 10432 },
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 324,
 		},
 	},
 	{
@@ -6801,6 +7910,8 @@ local spellData = {
 			auras = { 325, 905, 945, 8134, 10431, 10432 },
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 324,
 		},
 	},
 	{
@@ -6808,6 +7919,8 @@ local spellData = {
 			auras = { 905, 945, 8134, 10431, 10432 },
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 324,
 		},
 	},
 	{
@@ -6815,6 +7928,8 @@ local spellData = {
 			auras = { 945, 8134, 10431, 10432 },
 			classes = { 7 },
 			forever = true,
+			rank = 4,
+			basespell = 324,
 		},
 	},
 	{
@@ -6822,6 +7937,8 @@ local spellData = {
 			auras = { 8134, 10431, 10432 },
 			classes = { 7 },
 			forever = true,
+			rank = 5,
+			basespell = 324,
 		},
 	},
 	{
@@ -6829,6 +7946,8 @@ local spellData = {
 			auras = { 10431, 10432 },
 			classes = { 7 },
 			forever = true,
+			rank = 6,
+			basespell = 324,
 		},
 	},
 	{
@@ -6836,6 +7955,8 @@ local spellData = {
 			auras = { 10432 },
 			classes = { 7 },
 			forever = true,
+			rank = 7,
+			basespell = 324,
 		},
 	},
 	{
@@ -6843,6 +7964,8 @@ local spellData = {
 			duration = 20,
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 10463,
 		},
 	},
 	{
@@ -6850,6 +7973,8 @@ local spellData = {
 			duration = 20,
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 10463,
 		},
 	},
 	{
@@ -6857,6 +7982,8 @@ local spellData = {
 			duration = 20,
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 10463,
 		},
 	},
 	{
@@ -6864,6 +7991,8 @@ local spellData = {
 			duration = 20,
 			classes = { 7 },
 			forever = true,
+			rank = 4,
+			basespell = 10463,
 		},
 	},
 	{
@@ -6871,6 +8000,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 5675,
 		},
 	},
 	{
@@ -6878,6 +8009,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 5675,
 		},
 	},
 	{
@@ -6885,6 +8018,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 5675,
 		},
 	},
 	{
@@ -6892,6 +8027,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 4,
+			basespell = 5675,
 		},
 	},
 	{
@@ -6899,6 +8036,8 @@ local spellData = {
 			duration = 12,
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 16190,
 		},
 	},
 	{
@@ -6906,6 +8045,8 @@ local spellData = {
 			duration = 12,
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 16190,
 		},
 	},
 	{
@@ -6913,6 +8054,8 @@ local spellData = {
 			duration = 12,
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 16190,
 		},
 	},
 	{
@@ -6920,6 +8063,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 10595,
 		},
 	},
 	{
@@ -6927,6 +8072,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 10595,
 		},
 	},
 	{
@@ -6934,6 +8081,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 10595,
 		},
 	},
 	{
@@ -6948,6 +8097,8 @@ local spellData = {
 			duration = 30,
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 3599,
 		},
 	},
 	{
@@ -6955,6 +8106,8 @@ local spellData = {
 			duration = 35,
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 3599,
 		},
 	},
 	{
@@ -6962,6 +8115,8 @@ local spellData = {
 			duration = 40,
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 3599,
 		},
 	},
 	{
@@ -6969,6 +8124,8 @@ local spellData = {
 			duration = 45,
 			classes = { 7 },
 			forever = true,
+			rank = 4,
+			basespell = 3599,
 		},
 	},
 	{
@@ -6976,6 +8133,8 @@ local spellData = {
 			duration = 50,
 			classes = { 7 },
 			forever = true,
+			rank = 5,
+			basespell = 3599,
 		},
 	},
 	{
@@ -6983,6 +8142,8 @@ local spellData = {
 			duration = 55,
 			classes = { 7 },
 			forever = true,
+			rank = 6,
+			basespell = 3599,
 		},
 	},
 	{
@@ -7004,6 +8165,8 @@ local spellData = {
 			duration = 15,
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 5730,
 		},
 	},
 	{
@@ -7011,6 +8174,8 @@ local spellData = {
 			duration = 15,
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 5730,
 		},
 	},
 	{
@@ -7018,6 +8183,8 @@ local spellData = {
 			duration = 15,
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 5730,
 		},
 	},
 	{
@@ -7025,6 +8192,8 @@ local spellData = {
 			duration = 15,
 			classes = { 7 },
 			forever = true,
+			rank = 4,
+			basespell = 5730,
 		},
 	},
 	{
@@ -7032,6 +8201,8 @@ local spellData = {
 			duration = 15,
 			classes = { 7 },
 			forever = true,
+			rank = 5,
+			basespell = 5730,
 		},
 	},
 	{
@@ -7039,6 +8210,8 @@ local spellData = {
 			duration = 15,
 			classes = { 7 },
 			forever = true,
+			rank = 6,
+			basespell = 5730,
 		},
 	},
 	{
@@ -7046,6 +8219,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 8071,
 		},
 	},
 	{
@@ -7053,6 +8228,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 8071,
 		},
 	},
 	{
@@ -7060,6 +8237,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 8071,
 		},
 	},
 	{
@@ -7067,6 +8246,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 4,
+			basespell = 8071,
 		},
 	},
 	{
@@ -7074,6 +8255,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 5,
+			basespell = 8071,
 		},
 	},
 	{
@@ -7081,6 +8264,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 6,
+			basespell = 8071,
 		},
 	},
 	{
@@ -7088,6 +8273,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 8075,
 		},
 	},
 	{
@@ -7095,6 +8282,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 8075,
 		},
 	},
 	{
@@ -7102,6 +8291,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 8075,
 		},
 	},
 	{
@@ -7109,6 +8300,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 4,
+			basespell = 8075,
 		},
 	},
 	{
@@ -7116,6 +8309,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 5,
+			basespell = 8075,
 		},
 	},
 	{
@@ -7144,6 +8339,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 8512,
 		},
 	},
 	{
@@ -7151,6 +8348,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 8512,
 		},
 	},
 	{
@@ -7158,6 +8357,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 8512,
 		},
 	},
 	{
@@ -7165,6 +8366,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 1,
+			basespell = 15107,
 		},
 	},
 	{
@@ -7172,6 +8375,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 2,
+			basespell = 15107,
 		},
 	},
 	{
@@ -7179,6 +8384,8 @@ local spellData = {
 			duration = 60*5,
 			classes = { 7 },
 			forever = true,
+			rank = 3,
+			basespell = 15107,
 		},
 	},
 
@@ -7258,6 +8465,8 @@ local spellData = {
 			auras = { 408521, 1239242, 1239243 },
 			forever = true,
 			classes = { 7 },
+			rank = 1,
+			basespell = 408521,
 		},
 	},
 	{
@@ -7265,6 +8474,8 @@ local spellData = {
 			auras = { 1239242, 1239243 },
 			forever = true,
 			classes = { 7 },
+			rank = 2,
+			basespell = 408521,
 		},
 	},
 	{
@@ -7272,6 +8483,8 @@ local spellData = {
 			auras = { 1239243 },
 			forever = true,
 			classes = { 7 },
+			rank = 3,
+			basespell = 408521,
 		},
 	},
 
@@ -7324,14 +8537,18 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 1,
+			basespell = 408,
 		},
 	},
 	{
-		[8643] = {					-- Kidney Shot (Rank 1)
+		[8643] = {					-- Kidney Shot (Rank 2)
 			auras = { 408, 8643 },
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 2,
+			basespell = 408,
 		},
 	},
 	{
@@ -7368,6 +8585,8 @@ local spellData = {
 			auras = { 2983, 8696, 11305 },
 			forever = true,
 			classes = { 4 },
+			rank = 1,
+			basespell = 2983,
 		},
 	},
 	{
@@ -7375,6 +8594,8 @@ local spellData = {
 			auras = { 8696, 11305 },
 			forever = true,
 			classes = { 4 },
+			rank = 2,
+			basespell = 2983,
 		},
 	},
 	{
@@ -7382,6 +8603,8 @@ local spellData = {
 			auras = { 11305 },
 			forever = true,
 			classes = { 4 },
+			rank = 3,
+			basespell = 2983,
 		},
 	},
 	{
@@ -7407,6 +8630,8 @@ local spellData = {
 			auras = { 5171, 6774 },
 			forever = true,
 			classes = { 4 },
+			rank = 1,
+			basespell = 5171,
 		},
 	},
 	{
@@ -7414,6 +8639,8 @@ local spellData = {
 			auras = { 6774 },
 			forever = true,
 			classes = { 4 },
+			rank = 2,
+			basespell = 5171,
 		},
 	},
 	{
@@ -7427,6 +8654,8 @@ local spellData = {
 			auras = { 1856, 1857 },
 			forever = true,
 			classes = { 4 },
+			rank = 1,
+			basespell = 1856,
 		},
 	},
 	{
@@ -7434,6 +8663,8 @@ local spellData = {
 			auras = { 1857 },
 			forever = true,
 			classes = { 4 },
+			rank = 2,
+			basespell = 1856,
 		},
 	},
 	{
@@ -7455,6 +8686,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 1,
+			basespell = 6770,
 		},
 	},
 	{
@@ -7463,6 +8696,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 2,
+			basespell = 6770,
 		},
 	},
 	{
@@ -7471,6 +8706,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 3,
+			basespell = 6770,
 		},
 	},
 	{
@@ -7499,6 +8736,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 1,
+			basespell = 8647,
 		},
 	},
 	{
@@ -7507,6 +8746,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 2,
+			basespell = 8647,
 		},
 	},
 	{
@@ -7515,6 +8756,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 3,
+			basespell = 8647,
 		},
 	},
 	{
@@ -7523,6 +8766,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 4,
+			basespell = 8647,
 		},
 	},
 	{
@@ -7531,6 +8776,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 5,
+			basespell = 8647,
 		},
 	},
 	{
@@ -7539,6 +8786,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 1,
+			basespell = 1776,
 		},
 	},
 	{
@@ -7547,6 +8796,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 2,
+			basespell = 1776,
 		},
 	},
 	{
@@ -7555,6 +8806,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 3,
+			basespell = 1776,
 		},
 	},
 	{
@@ -7563,6 +8816,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 4,
+			basespell = 1776,
 		},
 	},
 	{
@@ -7571,6 +8826,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 5,
+			basespell = 1776,
 		},
 	},
 	{
@@ -7643,6 +8900,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 1,
+			basespell = 703,
 		},
 	},
 	{
@@ -7651,6 +8910,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 2,
+			basespell = 703,
 		},
 	},
 	{
@@ -7659,6 +8920,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 3,
+			basespell = 703,
 		},
 	},
 	{
@@ -7667,6 +8930,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 4,
+			basespell = 703,
 		},
 	},
 	{
@@ -7675,6 +8940,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 5,
+			basespell = 703,
 		},
 	},
 	{
@@ -7683,6 +8950,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 6,
+			basespell = 703,
 		},
 	},
 	{
@@ -7698,6 +8967,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 1,
+			basespell = 1943,
 		},
 	},
 	{
@@ -7706,6 +8977,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 2,
+			basespell = 1943,
 		},
 	},
 	{
@@ -7714,6 +8987,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 3,
+			basespell = 1943,
 		},
 	},
 	{
@@ -7722,6 +8997,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 4,
+			basespell = 1943,
 		},
 	},
 	{
@@ -7730,6 +9007,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 5,
+			basespell = 1943,
 		},
 	},
 	{
@@ -7738,6 +9017,8 @@ local spellData = {
 			unit = "target",
 			forever = true,
 			classes = { 4 },
+			rank = 6,
+			basespell = 1943,
 		},
 	},
 	{
