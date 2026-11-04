@@ -10,6 +10,26 @@ local SELECTED_TEXTURE_PADDING = 1;
 local CUSTOMIZATION_FRAME_WIDTH = 300;
 local CUSTOMIZATION_FRAME_GAP = 3;
 local CUSTOMIZATION_ICON_SIZE = 32;
+local AuraSettingsFrame
+
+StaticPopupDialogs["ACTIONAURAS_RESTORE_CLASS_DEFAULTS"] = {
+	text = "[PH] Restore default auras for your current class? Custom auras and other classes will be preserved.",
+	button1 = YES,
+	button2 = NO,
+	OnAccept = function()
+		if AuraDataAddon.RestoreClassDefaults then
+			AuraDataAddon.RestoreClassDefaults();
+			if AuraSettingsFrame then
+				AuraSettingsFrame:Refresh();
+			end
+			print("[PH] ActionAuras: Class default auras restored.");
+		end
+	end,
+	timeout = 0,
+	whileDead = true,
+	hideOnEscape = true,
+	preferredIndex = 3,
+};
 
 AuraSettingsListHeaderMixin = CreateFromMixins(ListHeaderMixin, ListHeaderVisualMixin);
 AuraSettingsIconButtonMixin = {};
@@ -38,6 +58,22 @@ function AuraSettingsIconButtonMixin:SetEntry(entry)
 		self.RankText:Show();
 	else
 		self.RankText:Hide();
+	end
+
+	if not entry.isCustom and not entry.isNewButton then
+		if not self.DefaultFX then
+			local offset = .1
+			self.DefaultFX = self:CreateTexture(nil, "OVERLAY");
+			self.DefaultFX:SetAllPoints(true);
+			self.DefaultFX:SetAtlas("common-button-tertiary-normal-pending-FX");
+			self.DefaultFX:SetVertexColor(0.0, 1.0, 1.0, 1.0);
+			self.DefaultFX:SetTexCoord(0.0+offset, 1.0-offset, 0.0+offset, 1.0-offset);
+		end
+		self.DefaultFX:Show();
+	else
+		if self.DefaultFX then
+			self.DefaultFX:Hide();
+		end
 	end
 end
 
@@ -895,7 +931,20 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 		end
 	end
 
-	local function SortByNameAndRank(a, b)
+	local function SortEntries(a, b)
+		local aDisabled = a.disabled or false;
+		local bDisabled = b.disabled or false;
+
+		if aDisabled ~= bDisabled then
+			return not aDisabled;
+		end
+
+		local aCustom = a.isCustom or false;
+		local bCustom = b.isCustom or false;
+		if aCustom ~= bCustom then
+			return aCustom;
+		end
+
 		local nameA = a.name or "";
 		local nameB = b.name or "";
 		if nameA == nameB then
@@ -904,9 +953,9 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 		return nameA < nameB;
 	end
 
-	table.sort(selfBuffs, SortByNameAndRank);
-	table.sort(targetDebuffs, SortByNameAndRank);
-	table.sort(items, SortByNameAndRank);
+	table.sort(selfBuffs, SortEntries);
+	table.sort(targetDebuffs, SortEntries);
+	table.sort(items, SortEntries);
 
 	return {
 		{ key = "selfBuffs", title = "[PH] Self Buffs", entries = selfBuffs },
@@ -1095,6 +1144,10 @@ function AuraSettingsFrameMixin:Refresh()
 			self:ClearSelection();
 		end
 	end
+	
+	if AuraDataAddon.RefreshContainers then
+		AuraDataAddon.RefreshContainers();
+	end
 end
 
 function AuraSettingsFrameMixin:Layout()
@@ -1122,7 +1175,7 @@ function AuraSettingsFrameMixin:Layout()
 	scrollChild:SetHeight(math.max(totalHeight, 1));
 end
 
-local AuraSettingsFrame = CreateFrame("Frame", "AuctionAuraSettingsFrame", UIParent, "PortraitFrameTemplate");
+AuraSettingsFrame = CreateFrame("Frame", "ActionAurasSettingsFrame", UIParent, "PortraitFrameTemplate");
 AuraSettingsFrame:SetSize(410, 500);
 AuraSettingsFrame:SetPoint("CENTER");
 AuraSettingsFrame:SetFrameStrata("HIGH");
@@ -1174,6 +1227,12 @@ filterDropdown:SetupMenu(function(dropdown, rootDescription)
 			AuraSettingsFrame:Refresh();
 		end
 	);
+
+	rootDescription:CreateDivider();
+
+	rootDescription:CreateButton("[PH] Restore Class Default Auras", function()
+		StaticPopup_Show("ACTIONAURAS_RESTORE_CLASS_DEFAULTS");
+	end);
 end);
 
 AuraSettingsFrame.FilterDropdown = filterDropdown;

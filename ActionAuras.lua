@@ -1,15 +1,22 @@
 local AddonName, AuraDataAddon = ...;
 
-local spellData = AuraDataAddon.spellData;
-local itemData = AuraDataAddon.itemData;
+--local spellData = AuraDataAddon.spellData;
+--local itemData = AuraDataAddon.itemData;
 
 local DEFAULT_UNIT = "player";
 local ICON_SIZE = 45;
 local ICON_TEXTURE_PATH = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_White.png";
 
 local build = select(4, GetBuildInfo());
-local IsForever = build >= 16000 and build < 20000;
+local IsForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT;
 AuraDataAddon.IsForever = IsForever;
+
+local function IsEntryForThisClient(auraEntry)
+	if type(auraEntry) == "table" and auraEntry.forever and not IsForever then
+		return false;
+	end
+	return true;
+end
 
 
 local function InitializeAuraButton(button)
@@ -43,17 +50,19 @@ end
 local activeSpellContainers = {};
 local activeItemContainers = {};
 local targetRefreshContainers = {};
+local inUseContainers = {};
+local containerPool = {};
+local containerCount = 0;
 
-local function CreateAuraContainer(namePrefix, actionID, auraEntry, uniqueSuffix)
-	local uniqueKey = actionID..(uniqueSuffix and ("_"..uniqueSuffix) or "");
-	local container = CreateFrame("AuraContainer", namePrefix..uniqueKey, UIParent, "CustomAuraContainerTemplate");
-	container:SetSize(ICON_SIZE, ICON_SIZE);
-	container:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal);
-	container:SetFlowLayoutAnchorPoint("TOPLEFT");
-	container:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Down);
-	container:SetFlowLayoutPadding(0, 0, 0, 0);
+local GROUP_KEY = "TrackedAura";
 
-	local auraSpellIDs = type(auraEntry) == "table" and auraEntry.auras or { auraEntry };
+local function BuildContainerConfig(auraEntry)
+	local auraSpellIDs;
+	if type(auraEntry) == "table" then
+		auraSpellIDs = auraEntry.auras or auraEntry;
+	else
+		auraSpellIDs = { auraEntry };
+	end
 
 	local includeSpellIDs = {};
 	for _, auraSpellID in ipairs(auraSpellIDs) do
@@ -62,55 +71,204 @@ local function CreateAuraContainer(namePrefix, actionID, auraEntry, uniqueSuffix
 
 	local unit = (type(auraEntry) == "table" and auraEntry.unit) or DEFAULT_UNIT;
 	local isSelfBuff = (unit == DEFAULT_UNIT);
-
 	local allowAnySource = (type(auraEntry) == "table" and auraEntry.anySource) or false;
 	local auraFilter = isSelfBuff and AuraUtil.AuraFilters.Helpful or AuraUtil.AuraFilters.Harmful;
+
 	local candidateFilters = { includeSpellIDs = includeSpellIDs };
 	if not allowAnySource then
 		candidateFilters.isFromPlayerOrPlayerPet = true;
 	end
 
-	container:SetUnit(unit);
+	local filterParts = { auraFilter };
+	if not allowAnySource then
+		table.insert(filterParts, AuraUtil.AuraFilters.Player);
+	end
+
+	return unit, AuraUtil.CreateFilterString(unpack(filterParts)), candidateFilters;
+end
+
+local function AcquireAuraContainer(auraEntry)
+	local unit, filterString, candidateFilters = BuildContainerConfig(auraEntry);
+	local container = table.remove(containerPool);
+
+	if container then
+		container:SetUnit(unit);
+		container:SetAuraGroupFilterString(GROUP_KEY, filterString);
+		container:SetAuraGroupCandidateFilters(GROUP_KEY, candidateFilters);
+		container:SetAuraGroupMaxFrameCount(GROUP_KEY, 1);
+		container:Show();
+		container:UpdateAllAuras();
+	else
+		containerCount = containerCount + 1;
+		container = CreateFrame("AuraContainer", "ActionAuraContainer"..containerCount, UIParent, "CustomAuraContainerTemplate");
+		container:SetSize(ICON_SIZE, ICON_SIZE);
+		container:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal);
+		container:SetFlowLayoutAnchorPoint("TOPLEFT");
+		container:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Down);
+		container:SetFlowLayoutPadding(0, 0, 0, 0);
+
+		container:SetUnit(unit);
+
+		--[[
+			so the longest duration aura is given priority combined with maxframecount
+			there's probably some creative way to show multiple stacks or something but idk how yet
+		]]
+		container:AddAuraGroup(GROUP_KEY, filterString, {
+			maxFrameCount = 1,
+			initializeFrame = InitializeAuraButton,
+			sortMethod = AuraContainerSortMethod.Expiration,
+			sortDirection = AuraContainerSortDirection.Reverse,
+		});
+		container:SetAuraGroupCandidateFilters(GROUP_KEY, candidateFilters);
+	end
+
 	container.trackedUnit = unit;
+	container.isAnchored = false;
+	table.insert(inUseContainers, container);
 
 	if unit ~= DEFAULT_UNIT then
 		table.insert(targetRefreshContainers, container);
 	end
 
-	local groupKey = "TrackedAura_"..uniqueKey;
-
-	local filterParts = { auraFilter };
-	if not allowAnySource then
-		table.insert(filterParts, AuraUtil.AuraFilters.Player);
-	end
-	local filterString = AuraUtil.CreateFilterString(unpack(filterParts));
-	
-	--[[
-		so the longest duration aura is given priority combined with maxframecount
-		there's probably some creative way to show multiple stacks or something but idk how yet
-	]]
-	container:AddAuraGroup(groupKey, filterString, {
-		maxFrameCount = 1,
-		initializeFrame = InitializeAuraButton,
-		sortMethod = AuraContainerSortMethod.Expiration,
-		sortDirection = AuraContainerSortDirection.Reverse,
-	});
-	container:SetAuraGroupCandidateFilters(groupKey, candidateFilters);
-
 	return container;
 end
 
-for index, entry in ipairs(spellData) do
-	local actionSpellID, auraEntry = next(entry);
-	local container = CreateAuraContainer("ActionAuraContainer_Spell_", actionSpellID, auraEntry, index);
-	activeSpellContainers[actionSpellID] = activeSpellContainers[actionSpellID] or {};
-	table.insert(activeSpellContainers[actionSpellID], container);
+local function RetireAllContainers()
+	for _, container in ipairs(inUseContainers) do
+		container:SetAuraGroupMaxFrameCount(GROUP_KEY, 0);
+		container:Hide();
+		container:ClearAllPoints();
+		container:SetPoint("CENTER", UIParent, "BOTTOMLEFT", -9999, -9999);
+		container.isAnchored = false;
+		table.insert(containerPool, container);
+	end
+	wipe(inUseContainers);
+	wipe(targetRefreshContainers);
+	wipe(activeSpellContainers);
+	wipe(activeItemContainers);
 end
 
-for actionItemID, auraEntry in pairs(itemData) do
-	local container = CreateAuraContainer("ActionAuraContainer_Item_", actionItemID, auraEntry);
-	activeItemContainers[actionItemID] = activeItemContainers[actionItemID] or {};
-	table.insert(activeItemContainers[actionItemID], container);
+local function ShouldTrackEntry(auraEntry)
+	if type(auraEntry) == "table" and auraEntry.disabled then
+		return false;
+	end
+	return IsEntryForThisClient(auraEntry);
+end
+
+local initFrame = CreateFrame("Frame");
+initFrame:RegisterEvent("ADDON_LOADED");
+initFrame:SetScript("OnEvent", function(self, event, addonName)
+	if addonName == AddonName then
+		ActionAuras_DB = ActionAuras_DB or {};
+
+		if not ActionAuras_DB.spellData then
+			ActionAuras_DB.spellData = CopyTable(AuraDataAddon.DefaultSpellData);
+		end
+		if not ActionAuras_DB.itemData then
+			ActionAuras_DB.itemData = CopyTable(AuraDataAddon.DefaultItemData);
+		end
+
+		AuraDataAddon.spellData = ActionAuras_DB.spellData;
+		AuraDataAddon.itemData = ActionAuras_DB.itemData;
+
+		if AuraDataAddon.InitializeContainers then
+			AuraDataAddon.InitializeContainers();
+		end
+
+		self:UnregisterEvent("ADDON_LOADED");
+	end
+end);
+
+function AuraDataAddon.RestoreClassDefaults()
+	local _, _, classID = UnitClass("player");
+	local newSpellData = {};
+
+	for _, wrapper in ipairs(ActionAuras_DB.spellData or {}) do
+		if type(wrapper) == "table" then
+			local keep = false;
+			for _, auraEntry in pairs(wrapper) do
+				if type(auraEntry) == "table" then
+					if auraEntry.isCustom then
+						keep = true;
+					elseif auraEntry.classes then
+						local isForThisClass = false;
+						for _, cid in ipairs(auraEntry.classes) do
+							if cid == classID then
+								isForThisClass = true;
+								break;
+							end
+						end
+						if not isForThisClass then
+							keep = true;
+						end
+					end
+				end
+			end
+			if keep then
+				table.insert(newSpellData, wrapper);
+			end
+		end
+	end
+
+	for _, wrapper in ipairs(AuraDataAddon.DefaultSpellData or {}) do
+		if type(wrapper) == "table" then
+			for _, auraEntry in pairs(wrapper) do
+				if type(auraEntry) == "table" then
+					local addDefault = false;
+					if not auraEntry.classes then
+						addDefault = true;
+					else
+						for _, cid in ipairs(auraEntry.classes) do
+							if cid == classID then
+								addDefault = true;
+								break;
+							end
+						end
+					end
+					if addDefault and IsEntryForThisClient(auraEntry) then
+						table.insert(newSpellData, CopyTable(wrapper));
+					end
+				end
+			end
+		end
+	end
+
+	ActionAuras_DB.spellData = newSpellData;
+	AuraDataAddon.spellData = ActionAuras_DB.spellData;
+
+	for itemID, defaultEntry in pairs(AuraDataAddon.DefaultItemData or {}) do
+		if IsEntryForThisClient(defaultEntry) then
+			ActionAuras_DB.itemData[itemID] = CopyTable(defaultEntry);
+		end
+	end
+
+	if AuraDataAddon.RefreshContainers then
+		AuraDataAddon.RefreshContainers();
+	end
+end
+
+function AuraDataAddon.InitializeContainers()
+	RetireAllContainers();
+
+	local spellData = AuraDataAddon.spellData;
+	local itemData = AuraDataAddon.itemData;
+
+	for _, entry in ipairs(spellData) do
+		local actionSpellID, auraEntry = next(entry);
+		if actionSpellID and auraEntry and ShouldTrackEntry(auraEntry) then
+			local container = AcquireAuraContainer(auraEntry);
+			activeSpellContainers[actionSpellID] = activeSpellContainers[actionSpellID] or {};
+			table.insert(activeSpellContainers[actionSpellID], container);
+		end
+	end
+
+	for actionItemID, auraEntry in pairs(itemData) do
+		if ShouldTrackEntry(auraEntry) then
+			local container = AcquireAuraContainer(auraEntry);
+			activeItemContainers[actionItemID] = activeItemContainers[actionItemID] or {};
+			table.insert(activeItemContainers[actionItemID], container);
+		end
+	end
 end
 
 local actionBarMappings = {
@@ -202,6 +360,19 @@ anchorFrame:RegisterEvent("ACTIONBAR_PAGE_CHANGED");
 --anchorFrame:RegisterEvent("ACTIONBAR_UPDATE_USABLE"); -- both of these cause a bit higher CPU usage than i'd like atm?
 anchorFrame:RegisterEvent("UPDATE_BONUS_ACTIONBAR");
 anchorFrame:SetScript("OnEvent", UpdateContainerAnchor);
+
+local refreshQueued = false;
+function AuraDataAddon.RefreshContainers()
+	if refreshQueued then
+		return;
+	end
+	refreshQueued = true;
+	RunNextFrame(function()
+		refreshQueued = false;
+		AuraDataAddon.InitializeContainers();
+		UpdateContainerAnchor();
+	end);
+end
 
 --[[
 	autacontainers can be stale if you swpa targets. SetUnit doesn't work unless the token changes

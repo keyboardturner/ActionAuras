@@ -1,6 +1,6 @@
 local AddonName, AuraDataAddon = ...;
 
-local spellData = {
+local DefaultSpellData = {
 
 	-- Racials
 	{
@@ -9446,10 +9446,10 @@ local spellData = {
 
 };
 
-AuraDataAddon.spellData = spellData;
+AuraDataAddon.DefaultSpellData = DefaultSpellData;
 
-local itemData = {
+local DefaultItemData = {
 	[250215] = {1250533},		-- Freightrunner's Flask (trinket test)
 };
 
-AuraDataAddon.itemData = itemData;
+AuraDataAddon.DefaultItemData = DefaultItemData;
