@@ -9449,7 +9449,25 @@ local DefaultSpellData = {
 AuraDataAddon.DefaultSpellData = DefaultSpellData;
 
 local DefaultItemData = {
-	[250215] = {1250533},		-- Freightrunner's Flask (trinket test)
+	--[250215] = {1250533},		-- Freightrunner's Flask (trinket test)
+	{
+		[4592] = {
+			auras = { 1249519 },	-- Longjaw Mudsnapper (Food Buff)
+			forever = true,
+		},
+	},
+	{
+		[280612] = {
+			auras = { 1309410 },	-- Night Watchman's Torch
+			forever = true,
+		},
+	},
+	{
+		[211527] = {
+			auras = { 429959 },		-- Cozy Sleeping Bag
+			forever = true,
+		},
+	},
 };
 
 AuraDataAddon.DefaultItemData = DefaultItemData;

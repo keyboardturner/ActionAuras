@@ -104,15 +104,6 @@ function AuraSettingsIconButtonMixin:OnClick(button)
 		
 		if entry.dbEntry then
 			entry.dbEntry.disabled = entry.disabled;
-		elseif entry.itemID then
-			local dbEntry = AuraDataAddon.itemData[entry.itemID];
-			if type(dbEntry) ~= "table" then
-				dbEntry = { auras = { dbEntry } };
-			elseif not dbEntry.auras then
-				dbEntry.auras = { dbEntry[1] };
-			end
-			dbEntry.disabled = entry.disabled;
-			AuraDataAddon.itemData[entry.itemID] = dbEntry;
 		end
 		
 		if self.owner then
@@ -341,7 +332,7 @@ function AuraCustomizationFrameMixin:SetEntry(entry)
 	else
 		self.RankLabel:Hide();
 	end
-    
+
 	if self.DisableCheckbox then
 		self.DisableCheckbox:SetChecked(entry.disabled or false);
 	end
@@ -382,11 +373,29 @@ function AuraCustomizationFrameMixin:OnActionEditBoxChanged()
 		self.entry.name = name or (type(newActionID) == "number" and newActionID < 900000 and string.format("[PH] Item #%d", newActionID) or "[PH] New Item");
 		self.entry.icon = icon or 134400;
 
-		if oldID and oldID ~= newActionID then
-			AuraDataAddon.itemData[oldID] = nil;
+		if self.entry.wrapper then
+			if oldID and oldID ~= newActionID then
+				local dbEntry = self.entry.wrapper[oldID];
+				self.entry.wrapper[oldID] = nil;
+				if not dbEntry then
+					dbEntry = {
+						auras = { self.entry.auraID or 0 },
+						isCustom = true,
+					};
+				end
+				self.entry.dbEntry = dbEntry;
+				self.entry.wrapper[newActionID] = dbEntry;
+			end
+		else
+			local dbEntry = {
+				auras = { self.entry.auraID or 0 },
+				isCustom = true,
+			};
+			local wrapper = { [newActionID] = dbEntry };
+			table.insert(AuraDataAddon.itemData, wrapper);
+			self.entry.wrapper = wrapper;
+			self.entry.dbEntry = dbEntry;
 		end
-		
-		AuraDataAddon.itemData[newActionID] = AuraDataAddon.itemData[newActionID] or { self.entry.auraID or 0 };
 	else
 		local oldID = self.entry.spellID;
 		self.entry.spellID = newActionID;
@@ -450,20 +459,11 @@ function AuraCustomizationFrameMixin:SetAuraList(newAuras)
 
 	self.AuraLabel:SetText(string.format("[PH] Tracked Auras (%d)", #self.entry.auras));
 
-	if self.entry.itemID then
-		local dbEntry = AuraDataAddon.itemData[self.entry.itemID];
-		if type(dbEntry) == "table" and dbEntry.auras then
-			dbEntry.auras = self.entry.auras;
-		else
-			AuraDataAddon.itemData[self.entry.itemID] = self.entry.auras;
-		end
-	else
-		if self.entry.dbEntry then
-			self.entry.dbEntry.auras = self.entry.auras;
-		elseif self.entry.wrapper and self.entry.spellID then
-			self.entry.dbEntry = { auras = self.entry.auras, isCustom = true };
-			self.entry.wrapper[self.entry.spellID] = self.entry.dbEntry;
-		end
+	if self.entry.dbEntry then
+		self.entry.dbEntry.auras = self.entry.auras;
+	elseif self.entry.wrapper and (self.entry.spellID or self.entry.itemID) then
+		self.entry.dbEntry = { auras = self.entry.auras, isCustom = true };
+		self.entry.wrapper[self.entry.spellID or self.entry.itemID] = self.entry.dbEntry;
 	end
 
 	self:RefreshAuraEditBoxText();
@@ -686,14 +686,6 @@ local function CreateCustomizationFrame(parent)
 				
 				if entry.dbEntry then
 					entry.dbEntry.auras = entry.auras;
-				elseif entry.itemID then
-					local dbEntry = AuraDataAddon.itemData[entry.itemID];
-					if type(dbEntry) == "table" then
-						dbEntry.auras = entry.auras;
-					else
-						dbEntry = { auras = entry.auras };
-					end
-					AuraDataAddon.itemData[entry.itemID] = dbEntry;
 				end
 				
 				self:UpdateList(entry);
@@ -745,15 +737,6 @@ local function CreateCustomizationFrame(parent)
 		local entry = customizationFrame.entry;
 		if entry.dbEntry then
 			entry.dbEntry.disabled = isChecked;
-		elseif entry.itemID then
-			local dbEntry = AuraDataAddon.itemData[entry.itemID];
-			if type(dbEntry) ~= "table" then
-				dbEntry = { auras = { dbEntry } };
-			elseif not dbEntry.auras then
-				dbEntry.auras = { dbEntry[1] };
-			end
-			dbEntry.disabled = isChecked;
-			AuraDataAddon.itemData[entry.itemID] = dbEntry;
 		end
 
 		if customizationFrame.owner then
@@ -905,29 +888,37 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 
 
 	local itemData = AuraDataAddon.itemData or {};
-	for itemID, auraSpellIDs in pairs(itemData) do
-		if IsEntryAllowedForPlayer(auraSpellIDs) then
-			local auraList = GetItemAuraList(auraSpellIDs);
-			local primaryAuraID = auraList[1] or 0;
-			local auraName = GetSpellDisplayInfo(primaryAuraID);
+	for _, wrapper in ipairs(itemData) do
+		if type(wrapper) == "table" then
+			for itemID, auraEntry in pairs(wrapper) do
+				local isCustom = type(auraEntry) == "table" and auraEntry.isCustom;
+				if isCustom or IsEntryAllowedForPlayer(auraEntry) then
+					local auraList = GetItemAuraList(auraEntry);
+					local primaryAuraID = auraList[1] or 0;
+					local auraName = GetSpellDisplayInfo(primaryAuraID);
 
-			local itemName = C_Item.GetItemNameByID(itemID);
-			local itemIcon = C_Item.GetItemIconByID(itemID);
-			if not itemName and type(itemID) == "number" and itemID > 0 then
-				C_Item.RequestLoadItemDataByID(itemID);
+					local itemName = C_Item.GetItemNameByID(itemID);
+					local itemIcon = C_Item.GetItemIconByID(itemID);
+					if not itemName and type(itemID) == "number" and itemID > 0 then
+						C_Item.RequestLoadItemDataByID(itemID);
+					end
+
+					local disabled = (type(auraEntry) == "table" and auraEntry.disabled) or false;
+					table.insert(items, {
+						itemID = itemID,
+						name = itemName or (type(itemID) == "number" and string.format("[PH] Item #%d", itemID) or "[PH] New Item"),
+						icon = itemIcon or 134400,
+						auras = auraList,
+						auraID = primaryAuraID,
+						auraName = auraName or (primaryAuraID > 0 and string.format("[PH] Aura #%d", primaryAuraID) or "[PH] New Aura"),
+						isCustom = isCustom,
+						categoryKey = "items",
+						disabled = disabled,
+						dbEntry = type(auraEntry) == "table" and auraEntry or nil,
+						wrapper = wrapper,
+					});
+				end
 			end
-
-			local disabled = (type(auraSpellIDs) == "table" and auraSpellIDs.disabled) or false;
-			table.insert(items, {
-				itemID = itemID,
-				name = itemName or (type(itemID) == "number" and string.format("[PH] Item #%d", itemID) or "[PH] New Item"),
-				icon = itemIcon or 134400,
-				auras = auraList,
-				auraID = primaryAuraID,
-				auraName = auraName or (primaryAuraID > 0 and string.format("[PH] Aura #%d", primaryAuraID) or "[PH] New Aura"),
-				categoryKey = "items",
-				disabled = disabled,
-			});
 		end
 	end
 
@@ -984,7 +975,7 @@ function AuraSettingsFrameMixin:AddNewEntry(categoryKey)
 	local newID = "custom_" .. self.nextCustomID;
 
 	if categoryKey == "items" then
-		AuraDataAddon.itemData[newID] = { 0 };
+		table.insert(AuraDataAddon.itemData, { [newID] = { auras = { 0 }, isCustom = true } });
 	else
 		local isTarget = (categoryKey == "targetDebuffs");
 		local newEntry = {
@@ -1017,12 +1008,18 @@ function AuraSettingsFrameMixin:DeleteEntry(entry)
 		return;
 	end
 
-	if entry.itemID then
-		AuraDataAddon.itemData[entry.itemID] = nil;
-	elseif entry.wrapper then
-		for i, wrapper in ipairs(AuraDataAddon.spellData or {}) do
+	if entry.wrapper then
+		local list = entry.itemID and AuraDataAddon.itemData or AuraDataAddon.spellData;
+		for i, wrapper in ipairs(list or {}) do
 			if wrapper == entry.wrapper then
-				table.remove(AuraDataAddon.spellData, i);
+				table.remove(list, i);
+				break;
+			end
+		end
+	elseif entry.itemID then
+		for i, wrapper in ipairs(AuraDataAddon.itemData or {}) do
+			if wrapper[entry.itemID] then
+				table.remove(AuraDataAddon.itemData, i);
 				break;
 			end
 		end
@@ -1037,10 +1034,15 @@ function AuraSettingsFrameMixin:DeleteEntry(entry)
 
 	if self.selectedButton and self.selectedButton.entry then
 		local selEntry = self.selectedButton.entry;
-		if (entry.itemID and selEntry.itemID == entry.itemID) or
-		   (entry.wrapper and selEntry.wrapper == entry.wrapper) or
-		   (entry.dbEntry and selEntry.dbEntry == entry.dbEntry) or
-		   (entry.spellID and selEntry.spellID == entry.spellID) then
+		local same;
+		if entry.wrapper then
+			same = (selEntry.wrapper == entry.wrapper);
+		elseif entry.dbEntry then
+			same = (selEntry.dbEntry == entry.dbEntry);
+		else
+			same = (entry.itemID and selEntry.itemID == entry.itemID) or (entry.spellID and selEntry.spellID == entry.spellID);
+		end
+		if same then
 			self:ClearSelection();
 		end
 	end
@@ -1121,11 +1123,11 @@ function AuraSettingsFrameMixin:Refresh()
 				local e = button.entry;
 				if e and not e.isNewButton then
 					local isMatch = false;
-					if selectedEntry.itemID and e.itemID == selectedEntry.itemID then
-						isMatch = true;
-					elseif selectedEntry.wrapper and e.wrapper == selectedEntry.wrapper then
-						isMatch = true;
-					elseif selectedEntry.dbEntry and e.dbEntry == selectedEntry.dbEntry then
+					if selectedEntry.wrapper then
+						isMatch = (e.wrapper == selectedEntry.wrapper);
+					elseif selectedEntry.dbEntry then
+						isMatch = (e.dbEntry == selectedEntry.dbEntry);
+					elseif selectedEntry.itemID and e.itemID == selectedEntry.itemID then
 						isMatch = true;
 					elseif selectedEntry.spellID and e.spellID == selectedEntry.spellID then
 						isMatch = true;

@@ -155,18 +155,126 @@ local function ShouldTrackEntry(auraEntry)
 	return IsEntryForThisClient(auraEntry);
 end
 
+local function NormalizeItemEntry(entry)
+	if type(entry) ~= "table" then
+		return { auras = { entry } };
+	end
+	if entry.auras then
+		return entry;
+	end
+	local normalized = { auras = {} };
+	for k, v in pairs(entry) do
+		if type(k) == "number" then
+			normalized.auras[k] = v;
+		else
+			normalized[k] = v;
+		end
+	end
+	return normalized;
+end
+
+local IGNORED_SIGNATURE_KEYS = { disabled = true, isCustom = true };
+
+local function SerializeValue(value)
+	if type(value) ~= "table" then
+		return tostring(value);
+	end
+	local keys = {};
+	for k in pairs(value) do
+		if not IGNORED_SIGNATURE_KEYS[k] then
+			table.insert(keys, k);
+		end
+	end
+	table.sort(keys, function(a, b) return tostring(a) < tostring(b); end);
+	local parts = {};
+	for _, k in ipairs(keys) do
+		table.insert(parts, tostring(k) .. "=" .. SerializeValue(value[k]));
+	end
+	return "{" .. table.concat(parts, ",") .. "}";
+end
+
+local function GetEntrySignature(kind, id, entry)
+	return kind .. ":" .. tostring(id) .. ":" .. SerializeValue(entry);
+end
+
+local function ForEachEntry(list, callback)
+	for _, wrapper in ipairs(list or {}) do
+		if type(wrapper) == "table" then
+			for id, entry in pairs(wrapper) do
+				callback(id, entry);
+			end
+		end
+	end
+end
+
+local function MarkAllDefaultsSeen()
+	local seen = {};
+	ForEachEntry(AuraDataAddon.DefaultSpellData, function(id, entry)
+		seen[GetEntrySignature("spell", id, entry)] = true;
+	end);
+	ForEachEntry(AuraDataAddon.DefaultItemData, function(id, entry)
+		seen[GetEntrySignature("item", id, entry)] = true;
+	end);
+	ActionAuras_DB.seenDefaults = seen;
+end
+
+local function MergeNewDefaults(dbList, defaultList, kind, seen)
+	for _, wrapper in ipairs(defaultList or {}) do
+		if type(wrapper) == "table" then
+			local newWrapper;
+			for id, entry in pairs(wrapper) do
+				local sig = GetEntrySignature(kind, id, entry);
+				if not seen[sig] then
+					seen[sig] = true;
+					newWrapper = newWrapper or {};
+					newWrapper[id] = CopyTable(entry);
+				end
+			end
+			if newWrapper then
+				table.insert(dbList, newWrapper);
+			end
+		end
+	end
+end
+
+local function SyncDefaultsIntoDB()
+	local isFreshProfile = not ActionAuras_DB.spellData and not ActionAuras_DB.itemData;
+
+	if not ActionAuras_DB.spellData then
+		ActionAuras_DB.spellData = CopyTable(AuraDataAddon.DefaultSpellData);
+	end
+	if not ActionAuras_DB.itemData then
+		ActionAuras_DB.itemData = CopyTable(AuraDataAddon.DefaultItemData);
+	end
+
+	if isFreshProfile then
+		MarkAllDefaultsSeen();
+		return;
+	end
+
+	local seen = ActionAuras_DB.seenDefaults;
+	if not seen then
+		seen = {};
+		ForEachEntry(ActionAuras_DB.spellData, function(id, entry)
+			seen[GetEntrySignature("spell", id, entry)] = true;
+		end);
+		ForEachEntry(ActionAuras_DB.itemData, function(id, entry)
+			seen[GetEntrySignature("item", id, entry)] = true;
+		end);
+		ActionAuras_DB.seenDefaults = seen;
+	end
+
+	MergeNewDefaults(ActionAuras_DB.spellData, AuraDataAddon.DefaultSpellData, "spell", seen);
+	MergeNewDefaults(ActionAuras_DB.itemData, AuraDataAddon.DefaultItemData, "item", seen);
+end
+
 local initFrame = CreateFrame("Frame");
 initFrame:RegisterEvent("ADDON_LOADED");
 initFrame:SetScript("OnEvent", function(self, event, addonName)
 	if addonName == AddonName then
 		ActionAuras_DB = ActionAuras_DB or {};
 
-		if not ActionAuras_DB.spellData then
-			ActionAuras_DB.spellData = CopyTable(AuraDataAddon.DefaultSpellData);
-		end
-		if not ActionAuras_DB.itemData then
-			ActionAuras_DB.itemData = CopyTable(AuraDataAddon.DefaultItemData);
-		end
+		SyncDefaultsIntoDB();
 
 		AuraDataAddon.spellData = ActionAuras_DB.spellData;
 		AuraDataAddon.itemData = ActionAuras_DB.itemData;
@@ -236,11 +344,33 @@ function AuraDataAddon.RestoreClassDefaults()
 	ActionAuras_DB.spellData = newSpellData;
 	AuraDataAddon.spellData = ActionAuras_DB.spellData;
 
-	for itemID, defaultEntry in pairs(AuraDataAddon.DefaultItemData or {}) do
-		if IsEntryForThisClient(defaultEntry) then
-			ActionAuras_DB.itemData[itemID] = CopyTable(defaultEntry);
+	local newItemData = {};
+	for _, wrapper in ipairs(ActionAuras_DB.itemData or {}) do
+		if type(wrapper) == "table" then
+			local keep = false;
+			for _, auraEntry in pairs(wrapper) do
+				if type(auraEntry) == "table" and (auraEntry.isCustom or not IsEntryForThisClient(auraEntry)) then
+					keep = true;
+				end
+			end
+			if keep then
+				table.insert(newItemData, wrapper);
+			end
 		end
 	end
+	for _, wrapper in ipairs(AuraDataAddon.DefaultItemData or {}) do
+		if type(wrapper) == "table" then
+			for _, auraEntry in pairs(wrapper) do
+				if IsEntryForThisClient(auraEntry) then
+					table.insert(newItemData, CopyTable(wrapper));
+					break;
+				end
+			end
+		end
+	end
+
+	ActionAuras_DB.itemData = newItemData;
+	AuraDataAddon.itemData = ActionAuras_DB.itemData;
 
 	if AuraDataAddon.RefreshContainers then
 		AuraDataAddon.RefreshContainers();
@@ -262,11 +392,13 @@ function AuraDataAddon.InitializeContainers()
 		end
 	end
 
-	for actionItemID, auraEntry in pairs(itemData) do
-		if ShouldTrackEntry(auraEntry) then
-			local container = AcquireAuraContainer(auraEntry);
-			activeItemContainers[actionItemID] = activeItemContainers[actionItemID] or {};
-			table.insert(activeItemContainers[actionItemID], container);
+	for _, wrapper in ipairs(itemData) do
+		for actionItemID, auraEntry in pairs(wrapper) do
+			if ShouldTrackEntry(auraEntry) then
+				local container = AcquireAuraContainer(auraEntry);
+				activeItemContainers[actionItemID] = activeItemContainers[actionItemID] or {};
+				table.insert(activeItemContainers[actionItemID], container);
+			end
 		end
 	end
 end
