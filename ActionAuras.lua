@@ -8,6 +8,9 @@ AuraDataAddon.debugAA = debugAA;
 local DEFAULT_UNIT = "player";
 local ICON_SIZE = 45;
 local ICON_TEXTURE_PATH = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_White.png";
+local COOLDOWN_SWIPE_COLOR = CreateColor(1.0, 1.0, 1.0, 1.0);
+local PANDEMIOC_SWIPE_COLOR = CreateColor(1.0, 0.0, 0.0, 1.0);
+local COOLDOWN_BACKGROUND_COLOR = CreateColor(0.0, 0.0, 0.0, 0.75);
 
 local build = select(4, GetBuildInfo());
 local IsForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT;
@@ -22,16 +25,17 @@ end
 
 
 local function InitializeAuraButton(button)
-	if debugAA then print("ActionAuras: InitializeAuraButton called"); end
 	button:SetSize(ICON_SIZE, ICON_SIZE);
+
 	local icon = button:CreateTexture(nil, "ARTWORK");
 	icon:SetAllPoints(button);
 	icon:SetTexture(ICON_TEXTURE_PATH);
+	icon:SetVertexColor(COOLDOWN_SWIPE_COLOR:GetRGBA());
 
 	local pandemicOverlay = button:CreateTexture(nil, "OVERLAY");
 	pandemicOverlay:SetAllPoints(button);
 	pandemicOverlay:SetTexture(ICON_TEXTURE_PATH);
-	pandemicOverlay:SetVertexColor(1, 0, 0, 1);
+	pandemicOverlay:SetVertexColor(PANDEMIOC_SWIPE_COLOR:GetRGBA());
 	pandemicOverlay:Hide();
 	button:AddPandemicRegion(pandemicOverlay);
 
@@ -40,9 +44,8 @@ local function InitializeAuraButton(button)
 	cooldown:SetReverse(true);
 	cooldown:SetDrawEdge(false);
 	cooldown:SetHideCountdownNumbers(true);
-	
 	cooldown:SetSwipeTexture(ICON_TEXTURE_PATH);
-	
+	cooldown:SetSwipeColor(COOLDOWN_BACKGROUND_COLOR:GetRGBA());
 	button:SetDurationCooldown(cooldown);
 
 	if not InCombatLockdown() then
