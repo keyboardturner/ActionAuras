@@ -1,4 +1,5 @@
 local AddonName, AuraDataAddon = ...;
+local debug = false;
 
 --local spellData = AuraDataAddon.spellData;
 --local itemData = AuraDataAddon.itemData;
@@ -20,6 +21,7 @@ end
 
 
 local function InitializeAuraButton(button)
+	if debug then print("ActionAuras: InitializeAuraButton called"); end
 	button:SetSize(ICON_SIZE, ICON_SIZE);
 	local icon = button:CreateTexture(nil, "ARTWORK");
 	icon:SetAllPoints(button);
@@ -47,10 +49,10 @@ local function InitializeAuraButton(button)
 	end
 end
 
-local activeSpellContainers = {};
-local activeItemContainers = {};
-local targetRefreshContainers = {};
-local inUseContainers = {};
+local trackedRecords = {};
+local recordsBySpellID = {};
+local recordsByItemID = {};
+local targetContainers = {};
 local containerPool = {};
 local containerCount = 0;
 
@@ -65,9 +67,12 @@ local function BuildContainerConfig(auraEntry)
 	end
 
 	local includeSpellIDs = {};
+	local sortedIDs = {};
 	for _, auraSpellID in ipairs(auraSpellIDs) do
 		includeSpellIDs[auraSpellID] = true;
+		table.insert(sortedIDs, auraSpellID);
 	end
+	table.sort(sortedIDs);
 
 	local unit = (type(auraEntry) == "table" and auraEntry.unit) or DEFAULT_UNIT;
 	local isSelfBuff = (unit == DEFAULT_UNIT);
@@ -84,24 +89,35 @@ local function BuildContainerConfig(auraEntry)
 		table.insert(filterParts, AuraUtil.AuraFilters.Player);
 	end
 
-	return unit, AuraUtil.CreateFilterString(unpack(filterParts)), candidateFilters;
+	local filterString = AuraUtil.CreateFilterString(unpack(filterParts));
+	local signature = unit .. "|" .. filterString .. "|" .. table.concat(sortedIDs, ",");
+
+	return unit, filterString, candidateFilters, signature;
 end
 
 local function AcquireAuraContainer(auraEntry)
-	local unit, filterString, candidateFilters = BuildContainerConfig(auraEntry);
+	local unit, filterString, candidateFilters, signature = BuildContainerConfig(auraEntry);
 	local container = table.remove(containerPool);
 
 	if container then
-		container:SetUnit(unit);
-		container:SetAuraGroupFilterString(GROUP_KEY, filterString);
-		container:SetAuraGroupCandidateFilters(GROUP_KEY, candidateFilters);
-		container:SetAuraGroupMaxFrameCount(GROUP_KEY, 1);
 		container:Show();
-		container:UpdateAllAuras();
+		container:SetAuraGroupMaxFrameCount(GROUP_KEY, 1);
+		if container.trackedUnit ~= unit then
+			container:SetUnit(unit);
+		end
+		container:SetAuraGroupFilterString(GROUP_KEY, filterString);
+
+		if container.configSignature ~= signature then
+			container:SetAuraGroupCandidateFilters(GROUP_KEY, candidateFilters);
+		else
+			container:UpdateAllAuras();
+		end
 	else
 		containerCount = containerCount + 1;
+		if debug then print("ActionAuras: Creating new container #" .. containerCount); end
 		container = CreateFrame("AuraContainer", "ActionAuraContainer"..containerCount, UIParent, "CustomAuraContainerTemplate");
 		container:SetSize(ICON_SIZE, ICON_SIZE);
+		container:SetFrameStrata("HIGH");
 		container:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal);
 		container:SetFlowLayoutAnchorPoint("TOPLEFT");
 		container:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Down);
@@ -115,37 +131,23 @@ local function AcquireAuraContainer(auraEntry)
 		]]
 		container:AddAuraGroup(GROUP_KEY, filterString, {
 			maxFrameCount = 1,
+			candidateFilters = candidateFilters,
 			initializeFrame = InitializeAuraButton,
 			sortMethod = AuraContainerSortMethod.Expiration,
 			sortDirection = AuraContainerSortDirection.Reverse,
 		});
-		container:SetAuraGroupCandidateFilters(GROUP_KEY, candidateFilters);
 	end
 
 	container.trackedUnit = unit;
-	container.isAnchored = false;
-	table.insert(inUseContainers, container);
-
-	if unit ~= DEFAULT_UNIT then
-		table.insert(targetRefreshContainers, container);
-	end
-
+	container.configSignature = signature;
 	return container;
 end
 
-local function RetireAllContainers()
-	for _, container in ipairs(inUseContainers) do
-		container:SetAuraGroupMaxFrameCount(GROUP_KEY, 0);
-		container:Hide();
-		container:ClearAllPoints();
-		container:SetPoint("CENTER", UIParent, "BOTTOMLEFT", -9999, -9999);
-		container.isAnchored = false;
-		table.insert(containerPool, container);
-	end
-	wipe(inUseContainers);
-	wipe(targetRefreshContainers);
-	wipe(activeSpellContainers);
-	wipe(activeItemContainers);
+local function ReleaseAuraContainer(container)
+	container:SetAuraGroupMaxFrameCount(GROUP_KEY, 0);
+	container:Hide();
+	container:ClearAllPoints();
+	table.insert(containerPool, container);
 end
 
 local function ShouldTrackEntry(auraEntry)
@@ -208,6 +210,7 @@ local function ForEachEntry(list, callback)
 end
 
 local function MarkAllDefaultsSeen()
+	if debug then print("ActionAuras: MarkAllDefaultsSeen called"); end
 	local seen = {};
 	ForEachEntry(AuraDataAddon.DefaultSpellData, function(id, entry)
 		seen[GetEntrySignature("spell", id, entry)] = true;
@@ -238,6 +241,7 @@ local function MergeNewDefaults(dbList, defaultList, kind, seen)
 end
 
 local function SyncDefaultsIntoDB()
+	if debug then print("ActionAuras: SyncDefaultsIntoDB called"); end
 	local isFreshProfile = not ActionAuras_DB.spellData and not ActionAuras_DB.itemData;
 
 	if not ActionAuras_DB.spellData then
@@ -272,6 +276,7 @@ local initFrame = CreateFrame("Frame");
 initFrame:RegisterEvent("ADDON_LOADED");
 initFrame:SetScript("OnEvent", function(self, event, addonName)
 	if addonName == AddonName then
+		if debug then print("ActionAuras: ADDON_LOADED received for " .. addonName); end
 		ActionAuras_DB = ActionAuras_DB or {};
 
 		SyncDefaultsIntoDB();
@@ -288,6 +293,7 @@ initFrame:SetScript("OnEvent", function(self, event, addonName)
 end);
 
 function AuraDataAddon.RestoreClassDefaults()
+	if debug then print("ActionAuras: RestoreClassDefaults called"); end
 	local _, _, classID = UnitClass("player");
 	local newSpellData = {};
 
@@ -377,111 +383,158 @@ function AuraDataAddon.RestoreClassDefaults()
 	end
 end
 
+local function ReleaseAllRecords()
+	for _, record in ipairs(trackedRecords) do
+		if record.container then
+			ReleaseAuraContainer(record.container);
+		end
+	end
+	wipe(trackedRecords);
+	wipe(recordsBySpellID);
+	wipe(recordsByItemID);
+	wipe(targetContainers);
+end
+
+local function AddRecord(recordsByID, actionID, auraEntry)
+	local unit = (type(auraEntry) == "table" and auraEntry.unit) or DEFAULT_UNIT;
+	local record = { auraEntry = auraEntry, isTarget = (unit ~= DEFAULT_UNIT) };
+	table.insert(trackedRecords, record);
+	recordsByID[actionID] = recordsByID[actionID] or {};
+	table.insert(recordsByID[actionID], record);
+end
+
 function AuraDataAddon.InitializeContainers()
-	RetireAllContainers();
+	if debug then print("ActionAuras: InitializeContainers called"); end
+	ReleaseAllRecords();
 
-	local spellData = AuraDataAddon.spellData;
-	local itemData = AuraDataAddon.itemData;
-
-	for _, entry in ipairs(spellData) do
+	for _, entry in ipairs(AuraDataAddon.spellData) do
 		local actionSpellID, auraEntry = next(entry);
 		if actionSpellID and auraEntry and ShouldTrackEntry(auraEntry) then
-			local container = AcquireAuraContainer(auraEntry);
-			activeSpellContainers[actionSpellID] = activeSpellContainers[actionSpellID] or {};
-			table.insert(activeSpellContainers[actionSpellID], container);
+			AddRecord(recordsBySpellID, actionSpellID, auraEntry);
 		end
 	end
 
-	for _, wrapper in ipairs(itemData) do
+	for _, wrapper in ipairs(AuraDataAddon.itemData) do
 		for actionItemID, auraEntry in pairs(wrapper) do
 			if ShouldTrackEntry(auraEntry) then
-				local container = AcquireAuraContainer(auraEntry);
-				activeItemContainers[actionItemID] = activeItemContainers[actionItemID] or {};
-				table.insert(activeItemContainers[actionItemID], container);
+				AddRecord(recordsByItemID, actionItemID, auraEntry);
 			end
 		end
 	end
 end
 
-local actionBarMappings = {
-	{ start = 1, stop = 12, prefix = "ActionButton" },
-	{ start = 61, stop = 72, prefix = "MultiBarBottomLeftButton" },
-	{ start = 49, stop = 60, prefix = "MultiBarBottomRightButton" },
-	{ start = 25, stop = 36, prefix = "MultiBarRightButton" },
-	{ start = 37, stop = 48, prefix = "MultiBarLeftButton" },
-	{ start = 145, stop = 156, prefix = "MultiBar5Button" },
-	{ start = 157, stop = 168, prefix = "MultiBar6Button" },
-	{ start = 169, stop = 180, prefix = "MultiBar7Button" },
-	{ start = 73, stop = 84, prefix = "ActionButton" },
-	{ start = 121, stop = 132, prefix = "ActionButton" },
+local BAR_PREFIXES = {
+	"ActionButton",
+	"MultiBarBottomLeftButton",
+	"MultiBarBottomRightButton",
+	"MultiBarRightButton",
+	"MultiBarLeftButton",
+	"MultiBar5Button",
+	"MultiBar6Button",
+	"MultiBar7Button",
 };
+local BUTTONS_PER_BAR = 12;
 
-local function ResetContainers(containerTable)
-	for _, containers in pairs(containerTable) do
-		for _, container in ipairs(containers) do
-			container:ClearAllPoints();
-			container:SetPoint("CENTER", UIParent, "BOTTOMLEFT", -9999, -9999); -- yeah uhhh don't look at this :^)
-			container.isAnchored = false;
-		end
+local buttonCache = {};
+local function GetBarButton(prefix, index)
+	local name = prefix .. index;
+	local button = buttonCache[name];
+	if not button then
+		button = _G[name];
+		buttonCache[name] = button;
 	end
+	return button;
 end
 
-local function AnchorContainer(containerTable, key, button)
-	local containers = key and containerTable[key];
-	if not containers then
-		return false;
-	end
-
-	local anchoredAny = false;
-	for _, container in ipairs(containers) do
-		if not container.isAnchored then
-			container:SetPoint("CENTER", button, "CENTER", 0, 0);
-			container:SetFrameStrata("HIGH");
-			container.isAnchored = true;
-			anchoredAny = true;
+local function GetSpellAndItemForAction(action)
+	local actionType, actionID, subType = GetActionInfo(action);
+	if actionType == "spell" then
+		return actionID, nil;
+	elseif actionType == "item" then
+		return nil, actionID;
+	elseif actionType == "macro" then
+		if subType == "spell" then
+			return actionID, nil;
+		end
+		local spellID = GetMacroSpell(actionID);
+		if spellID then
+			return spellID, nil;
+		end
+		local _, itemLink = GetMacroItem(actionID);
+		if itemLink then
+			return nil, tonumber(itemLink:match("item:(%d+)"));
 		end
 	end
-	return anchoredAny;
+	return nil, nil;
 end
 
-local function UpdateContainerAnchor(eventthing, event)
-	--print("firing event", event); -- spammy debug
-	ResetContainers(activeSpellContainers);
-	ResetContainers(activeItemContainers);
-
-	for _, barInfo in ipairs(actionBarMappings) do
-		for i = barInfo.start, barInfo.stop do
-			local buttonName = barInfo.prefix .. (i - barInfo.start + 1);
-			local button = _G[buttonName];
-			
-			if button and button.action then
-				local actionType, actionID, subType = GetActionInfo(button.action);
-				local spellIDToCheck = nil;
-				local itemIDToCheck = nil;
-				
-				if actionType == "spell" then
-					spellIDToCheck = actionID;
-				elseif actionType == "item" then
-					itemIDToCheck = actionID;
-				elseif actionType == "macro" then
-					if subType == "spell" then
-						spellIDToCheck = actionID;
-					else
-						spellIDToCheck = GetMacroSpell(actionID);
-						if not spellIDToCheck then
-							local _, itemLink = GetMacroItem(actionID);
-							if itemLink then
-								itemIDToCheck = tonumber(itemLink:match("item:(%d+)"));
-							end
-						end
-					end
-				end
-				
-				AnchorContainer(activeSpellContainers, spellIDToCheck, button);
-				AnchorContainer(activeItemContainers, itemIDToCheck, button);
+local function ClaimRecords(records, button)
+	if records then
+		for _, record in ipairs(records) do
+			if not record.foundButton then
+				record.foundButton = button;
 			end
 		end
 	end
+end
+
+local anchorQueued = false;
+
+local function ApplyAnchors()
+	anchorQueued = false;
+	if #trackedRecords == 0 then
+		return;
+	end
+	if debug then print("ActionAuras: ApplyAnchors (" .. #trackedRecords .. " tracked)"); end
+
+	for _, record in ipairs(trackedRecords) do
+		record.foundButton = nil;
+	end
+
+	for _, prefix in ipairs(BAR_PREFIXES) do
+		for i = 1, BUTTONS_PER_BAR do
+			local button = GetBarButton(prefix, i);
+			if button and button.action then
+				local spellID, itemID = GetSpellAndItemForAction(button.action);
+				ClaimRecords(recordsBySpellID[spellID], button);
+				ClaimRecords(recordsByItemID[itemID], button);
+			end
+		end
+	end
+
+	wipe(targetContainers);
+	for _, record in ipairs(trackedRecords) do
+		local button = record.foundButton;
+		if button then
+			local container = record.container;
+			if not container then
+				container = AcquireAuraContainer(record.auraEntry);
+				record.container = container;
+				record.anchoredTo = nil;
+			end
+			if record.anchoredTo ~= button then
+				container:ClearAllPoints();
+				container:SetPoint("CENTER", button, "CENTER", 0, 0);
+				record.anchoredTo = button;
+			end
+			if record.isTarget then
+				table.insert(targetContainers, container);
+			end
+		elseif record.container then
+			ReleaseAuraContainer(record.container);
+			record.container = nil;
+			record.anchoredTo = nil;
+		end
+	end
+end
+
+-- ACTIONBAR_SLOT_CHANGED can fire in bursts so put everything into a single pass on next frame
+local function QueueAnchorUpdate()
+	if anchorQueued then
+		return;
+	end
+	anchorQueued = true;
+	RunNextFrame(ApplyAnchors);
 end
 
 local anchorFrame = CreateFrame("Frame");
@@ -491,10 +544,11 @@ anchorFrame:RegisterEvent("ACTIONBAR_PAGE_CHANGED");
 --anchorFrame:RegisterEvent("ACTIONBAR_UPDATE_STATE");
 --anchorFrame:RegisterEvent("ACTIONBAR_UPDATE_USABLE"); -- both of these cause a bit higher CPU usage than i'd like atm?
 anchorFrame:RegisterEvent("UPDATE_BONUS_ACTIONBAR");
-anchorFrame:SetScript("OnEvent", UpdateContainerAnchor);
+anchorFrame:SetScript("OnEvent", QueueAnchorUpdate);
 
 local refreshQueued = false;
 function AuraDataAddon.RefreshContainers()
+	if debug then print("ActionAuras: RefreshContainers called (queued=" .. tostring(refreshQueued) .. ")"); end
 	if refreshQueued then
 		return;
 	end
@@ -502,7 +556,7 @@ function AuraDataAddon.RefreshContainers()
 	RunNextFrame(function()
 		refreshQueued = false;
 		AuraDataAddon.InitializeContainers();
-		UpdateContainerAnchor();
+		ApplyAnchors();
 	end);
 end
 
@@ -513,7 +567,7 @@ end
 local targetRefreshFrame = CreateFrame("Frame");
 targetRefreshFrame:RegisterEvent("PLAYER_TARGET_CHANGED");
 targetRefreshFrame:SetScript("OnEvent", function()
-	for _, container in ipairs(targetRefreshContainers) do
+	for _, container in ipairs(targetContainers) do
 		container:UpdateAllAuras();
 	end
 end);

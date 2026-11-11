@@ -547,10 +547,20 @@ local function CreateCustomizationFrame(parent)
 	actionEditBox:SetSize(CUSTOMIZATION_FRAME_WIDTH - 40, 20);
 	actionEditBox:SetPoint("TOPLEFT", actionLabel, "BOTTOMLEFT", 6, -6);
 	actionEditBox:SetAutoFocus(false);
-	actionEditBox:SetScript("OnTextChanged", function(eb, isUserInput)
-		if isUserInput then
-			customizationFrame:OnActionEditBoxChanged();
-		end
+	actionEditBox:SetScript("OnEnterPressed", function(eb)
+		customizationFrame:OnActionEditBoxChanged();
+		eb:ClearFocus();
+	end);
+	actionEditBox:SetScript("OnEditFocusLost", function(eb)
+		customizationFrame:OnActionEditBoxChanged();
+	end);
+	actionEditBox:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText("[PH] Helpful tip here.", 1, 1, 1, 1, true);
+		GameTooltip:Show();
+	end);
+	actionEditBox:SetScript("OnLeave", function(self)
+		GameTooltip:Hide();
 	end);
 	customizationFrame.ActionEditBox = actionEditBox;
 
