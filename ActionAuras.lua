@@ -1,5 +1,6 @@
 local AddonName, AuraDataAddon = ...;
-local debug = false;
+local debugAA = false;
+AuraDataAddon.debugAA = debugAA;
 
 --local spellData = AuraDataAddon.spellData;
 --local itemData = AuraDataAddon.itemData;
@@ -21,7 +22,7 @@ end
 
 
 local function InitializeAuraButton(button)
-	if debug then print("ActionAuras: InitializeAuraButton called"); end
+	if debugAA then print("ActionAuras: InitializeAuraButton called"); end
 	button:SetSize(ICON_SIZE, ICON_SIZE);
 	local icon = button:CreateTexture(nil, "ARTWORK");
 	icon:SetAllPoints(button);
@@ -114,7 +115,7 @@ local function AcquireAuraContainer(auraEntry)
 		end
 	else
 		containerCount = containerCount + 1;
-		if debug then print("ActionAuras: Creating new container #" .. containerCount); end
+		if debugAA then print("ActionAuras: Creating new container #" .. containerCount); end
 		container = CreateFrame("AuraContainer", "ActionAuraContainer"..containerCount, UIParent, "CustomAuraContainerTemplate");
 		container:SetSize(ICON_SIZE, ICON_SIZE);
 		container:SetFrameStrata("HIGH");
@@ -210,7 +211,7 @@ local function ForEachEntry(list, callback)
 end
 
 local function MarkAllDefaultsSeen()
-	if debug then print("ActionAuras: MarkAllDefaultsSeen called"); end
+	if debugAA then print("ActionAuras: MarkAllDefaultsSeen called"); end
 	local seen = {};
 	ForEachEntry(AuraDataAddon.DefaultSpellData, function(id, entry)
 		seen[GetEntrySignature("spell", id, entry)] = true;
@@ -241,7 +242,7 @@ local function MergeNewDefaults(dbList, defaultList, kind, seen)
 end
 
 local function SyncDefaultsIntoDB()
-	if debug then print("ActionAuras: SyncDefaultsIntoDB called"); end
+	if debugAA then print("ActionAuras: SyncDefaultsIntoDB called"); end
 	local isFreshProfile = not ActionAuras_DB.spellData and not ActionAuras_DB.itemData;
 
 	if not ActionAuras_DB.spellData then
@@ -276,7 +277,7 @@ local initFrame = CreateFrame("Frame");
 initFrame:RegisterEvent("ADDON_LOADED");
 initFrame:SetScript("OnEvent", function(self, event, addonName)
 	if addonName == AddonName then
-		if debug then print("ActionAuras: ADDON_LOADED received for " .. addonName); end
+		if debugAA then print("ActionAuras: ADDON_LOADED received for " .. addonName); end
 		ActionAuras_DB = ActionAuras_DB or {};
 
 		SyncDefaultsIntoDB();
@@ -293,7 +294,7 @@ initFrame:SetScript("OnEvent", function(self, event, addonName)
 end);
 
 function AuraDataAddon.RestoreClassDefaults()
-	if debug then print("ActionAuras: RestoreClassDefaults called"); end
+	if debugAA then print("ActionAuras: RestoreClassDefaults called"); end
 	local _, _, classID = UnitClass("player");
 	local newSpellData = {};
 
@@ -404,7 +405,7 @@ local function AddRecord(recordsByID, actionID, auraEntry)
 end
 
 function AuraDataAddon.InitializeContainers()
-	if debug then print("ActionAuras: InitializeContainers called"); end
+	if debugAA then print("ActionAuras: InitializeContainers called"); end
 	ReleaseAllRecords();
 
 	for _, entry in ipairs(AuraDataAddon.spellData) do
@@ -485,7 +486,7 @@ local function ApplyAnchors()
 	if #trackedRecords == 0 then
 		return;
 	end
-	if debug then print("ActionAuras: ApplyAnchors (" .. #trackedRecords .. " tracked)"); end
+	if debugAA then print("ActionAuras: ApplyAnchors (" .. #trackedRecords .. " tracked)"); end
 
 	for _, record in ipairs(trackedRecords) do
 		record.foundButton = nil;
@@ -548,7 +549,7 @@ anchorFrame:SetScript("OnEvent", QueueAnchorUpdate);
 
 local refreshQueued = false;
 function AuraDataAddon.RefreshContainers()
-	if debug then print("ActionAuras: RefreshContainers called (queued=" .. tostring(refreshQueued) .. ")"); end
+	if debugAA then print("ActionAuras: RefreshContainers called (queued=" .. tostring(refreshQueued) .. ")"); end
 	if refreshQueued then
 		return;
 	end

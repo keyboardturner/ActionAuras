@@ -1,4 +1,5 @@
 local AddonName, AuraDataAddon = ...;
+local debugAA = AuraDataAddon.debugAA;
 
 local ICON_SIZE = 36;
 local ICON_PADDING = 4;
@@ -123,9 +124,9 @@ function AuraSettingsIconButtonMixin:OnClick(button)
 		return;
 	end
 
-	if entry.itemID then
+	if entry.itemID and debugAA then
 		print(string.format("[PH] ActionAuras: Item %s (%d)", entry.name, entry.itemID));
-	else
+	elseif debugAA then
 		print(string.format("[PH] ActionAuras: Spell %s (%d) - Aura %s (%d)", entry.name, entry.spellID, entry.auraName, entry.auraID));
 	end
 
