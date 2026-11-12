@@ -1,0 +1,628 @@
+local AddonName, AuraDataAddon = ...;
+local debugAA = AuraDataAddon.debugAA;
+
+AuraDataAddon.NormalColor = AuraDataAddon.NormalColor;
+AuraDataAddon.PandemicColor = AuraDataAddon.PandemicColor;
+AuraDataAddon.BackgroundColor = AuraDataAddon.BackgroundColor;
+
+local APPEARANCE_FRAME_WIDTH = 300;
+local APPEARANCE_FRAME_GAP = 3;
+
+local AppearancePreviewFrame;
+local AppearanceOptionsContainer;
+local TabButtonAuras, TabButtonAppearance;
+
+local function CreateAppearancePreviewFrame(parent)
+	local frame = CreateFrame("Frame", "ActionAuraAppearancePreviewFrame", parent, "DialogBorderTemplate");
+	frame:SetPoint("TOPLEFT", parent, "TOPRIGHT", APPEARANCE_FRAME_GAP, 0);
+	frame:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", APPEARANCE_FRAME_GAP + APPEARANCE_FRAME_WIDTH, 0);
+	frame:SetFrameStrata(parent:GetFrameStrata());
+
+	local closeButton = CreateFrame("Button", nil, frame, "UIPanelCloseButton");
+	closeButton:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0);
+	closeButton:SetScript("OnClick", function()
+		if TabButtonAuras then
+			TabButtonAuras:Click();
+		end
+	end);
+
+	local title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal");
+	title:SetPoint("TOP", frame, "TOP", 0, -16);
+	title:SetText("[PH] Aura Preview");
+
+	local previewContainer = CreateFrame("Frame", nil, frame, "BackdropTemplate");
+	previewContainer:SetSize(80, 80);
+	previewContainer:SetPoint("CENTER", frame, "CENTER", 0, 20);
+	previewContainer:SetBackdrop({
+		bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+		edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+		tile = true, tileSize = 16, edgeSize = 16,
+		insets = { left = 4, right = 4, top = 4, bottom = 4 }
+	});
+	previewContainer:SetBackdropColor(0.1, 0.1, 0.1, 1);
+	previewContainer:SetBackdropBorderColor(0.4, 0.4, 0.4, 1);
+
+	local previewButton = CreateFrame("Button", nil, previewContainer);
+	local initialSize = AuraDataAddon.iconSize or 45;
+	previewButton:SetSize(initialSize, initialSize);
+	previewButton:SetPoint("CENTER", previewContainer, "CENTER", 0, 0);
+
+	local icon = previewButton:CreateTexture(nil, "ARTWORK");
+	icon:SetAllPoints(previewButton);
+	icon:SetTexture(136081); --interface/icons/spell_nature_rejuvenation.blp
+	icon:SetVertexColor(1, 1, 1, 1);
+	previewButton.Icon = icon;
+
+	local normalBorder = previewButton:CreateTexture(nil, "ARTWORK", nil, 1);
+	normalBorder:SetAllPoints(previewButton);
+	normalBorder:SetTexture(AuraDataAddon.ICON_TEXTURE_PATH);
+	normalBorder:SetVertexColor(AuraDataAddon.NormalColor:GetRGBA());
+	previewButton.NormalBorder = normalBorder;
+
+	local pandemicOverlay = previewButton:CreateTexture(nil, "OVERLAY");
+	pandemicOverlay:SetAllPoints(previewButton);
+	pandemicOverlay:SetTexture(AuraDataAddon.ICON_TEXTURE_PATH);
+	pandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
+	pandemicOverlay:Hide();
+	previewButton.PandemicOverlay = pandemicOverlay;
+
+	local cooldown = CreateFrame("Cooldown", nil, previewButton, "CooldownFrameTemplate");
+	cooldown:SetAllPoints(icon);
+	cooldown:SetReverse(true);
+	cooldown:SetDrawEdge(false);
+	cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers);
+	cooldown:SetSwipeTexture(AuraDataAddon.ICON_TEXTURE_PATH);
+	cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
+	previewButton.Cooldown = cooldown;
+	frame.PreviewButton = previewButton;
+
+	local elapsedSinceStart = 0;
+
+	frame:SetScript("OnShow", function()
+		elapsedSinceStart = 0;
+		cooldown:SetCooldown(GetTime(), 10);
+		pandemicOverlay:Hide();
+
+		previewButton:SetScript("OnUpdate", function(self, elapsed)
+			elapsedSinceStart = elapsedSinceStart + elapsed;
+			if elapsedSinceStart >= 10 then
+				elapsedSinceStart = 0;
+				cooldown:SetCooldown(GetTime(), 10);
+			end
+
+			local remaining = 10 - elapsedSinceStart;
+			if remaining <= 5 then
+				pandemicOverlay:Show();
+			else
+				pandemicOverlay:Hide();
+			end
+		end);
+	end);
+
+	frame:SetScript("OnHide", function()
+		previewButton:SetScript("OnUpdate", nil);
+		cooldown:Clear();
+		pandemicOverlay:Hide();
+	end);
+
+	frame:Hide();
+	return frame;
+end
+
+local function RefreshAppearancePreview()
+	local pb = AppearancePreviewFrame and AppearancePreviewFrame.PreviewButton;
+	if not pb then return; end
+	local size = AuraDataAddon.iconSize or 45;
+	pb:SetSize(size, size);
+	pb.NormalBorder:SetVertexColor(AuraDataAddon.NormalColor:GetRGBA());
+	pb.PandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
+	pb.Cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
+	pb.Cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers);
+end
+
+local function InitializeAppearanceCheckbox(button, data)
+	button:SetHeight(30);
+	button:SetScript("OnEnter", function()
+		PlaySound(286119);
+	end)
+	if not button.checkbox then
+		button.checkbox = CreateFrame("CheckButton", nil, button, "ChatConfigCheckButtonTemplate");
+		button.checkbox:SetPoint("LEFT", 10, 0);
+		button.checkbox:SetSize(24, 24);
+
+		button.label = button.checkbox.Text;
+		button.label:ClearAllPoints();
+		button.label:SetPoint("LEFT", button.checkbox, "RIGHT", 5, 0);
+		button.label:SetPoint("RIGHT", button, "RIGHT", -5, 0);
+		button.label:SetJustifyH("LEFT");
+	end
+	button.checkbox:Show();
+	button.label:Show();
+	button.label:SetText(data.label);
+
+	local isChecked = data.getValue and data.getValue() or false;
+	button.checkbox:SetChecked(isChecked);
+	button.checkbox:SetScript("OnClick", function(self)
+		local val = self:GetChecked();
+		if data.setValue then
+			data.setValue(val);
+		end
+		if data.callback then
+			data.callback(val);
+		end
+		PlaySound(286147);
+	end);
+end
+
+local function InitializeAppearanceDropdown(button, data)
+	button:SetHeight(30);
+	button:SetScript("OnEnter", function()
+		PlaySound(286119);
+	end)
+	if not button.dropdown then
+		button.dropdown = CreateFrame("DropdownButton", nil, button, "WowStyle1DropdownTemplate");
+		button.dropdown:SetPoint("RIGHT", button, "RIGHT", -10, 0);
+		button.dropdown:SetWidth(150);
+
+		button.dropdownLabel = button:CreateFontString(nil, "OVERLAY", "GameTooltipText");
+		button.dropdownLabel:SetPoint("LEFT", button, "LEFT", 25, 0);
+		button.dropdownLabel:SetPoint("RIGHT", button.dropdown, "LEFT", -10, 0);
+		button.dropdownLabel:SetJustifyH("LEFT");
+	end
+	button.dropdown:Show();
+	button.dropdownLabel:Show();
+	button.dropdownLabel:SetText(data.label);
+
+	local function GetCurrentValue()
+		return data.getValue and data.getValue() or data.defaultValue;
+	end
+
+	local function UpdateDropdownText()
+		local currentVal = GetCurrentValue();
+		for _, opt in ipairs(data.options) do
+			if opt.value == currentVal then
+				button.dropdown.Text:SetText(opt.text);
+				break;
+			end
+		end
+	end
+
+	button.dropdown:SetupMenu(function(dropdown, rootDescription)
+		rootDescription:SetScrollMode(300);
+		for _, option in ipairs(data.options) do
+			rootDescription:CreateRadio(option.text, function() return GetCurrentValue() == option.value; end, function()
+				if data.setValue then data.setValue(option.value); end
+				UpdateDropdownText();
+				if data.callback then data.callback(option.value); end
+			end, option.value);
+		end
+	end);
+	UpdateDropdownText();
+end
+
+local function InitializeAppearanceSlider(button, data)
+	button:SetHeight(30);
+	button:SetScript("OnEnter", function()
+		PlaySound(286119);
+	end)
+	local options = Settings.CreateSliderOptions(data.min, data.max, data.step);
+	options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, data.formatter);
+
+	if not button.slider then
+		button.slider = CreateFrame("Frame", nil, button, "MinimalSliderWithSteppersTemplate");
+		button.slider:SetPoint("RIGHT", button, "RIGHT", -10, 0);
+		button.slider:SetWidth(150);
+		button.slider.RightText:ClearAllPoints();
+		button.slider.RightText:SetPoint("TOP", button.slider, "TOP", 0, 0);
+
+		button.sliderLabel = button:CreateFontString(nil, "OVERLAY", "GameTooltipText");
+		button.sliderLabel:SetPoint("LEFT", button, "LEFT", 25, 0);
+		button.sliderLabel:SetPoint("RIGHT", button.slider, "LEFT", -10, 0);
+		button.sliderLabel:SetJustifyH("LEFT");
+		button.sliderLabel:SetTextColor(1, 1, 1);
+	end
+	button.slider:Show();
+	button.sliderLabel:Show();
+	button.sliderLabel:SetText(data.label);
+
+	if button.slider.OnValueChangedCallback then
+		button.slider:UnregisterCallback("OnValueChanged", button.slider.OnValueChangedCallback);
+		button.slider.OnValueChangedCallback = nil;
+	end
+
+	button.slider.isInitializing = true;
+	local currentVal = tonumber(data.getValue and data.getValue() or data.defaultValue);
+	button.slider:Init(currentVal, options.minValue, options.maxValue, options.steps, options.formatters);
+
+	button.slider.OnValueChangedCallback = function(self, value)
+		if button.slider.isInitializing then return; end
+		if data.setValue then
+			data.setValue(value);
+		end
+		if data.callback then
+			data.callback(value);
+		end
+	end;
+	button.slider:RegisterCallback("OnValueChanged", button.slider.OnValueChangedCallback, button.slider);
+	button.slider:SetValue(currentVal);
+	button.slider.isInitializing = false;
+end
+
+local function InitializeAppearanceColorSwatch(button, data)
+	button:SetHeight(30);
+	button:SetScript("OnEnter", function()
+		PlaySound(286119);
+	end)
+	if not button.swatch then
+		local swatch = CreateFrame("Button", nil, button, "ColorSwatchTemplate");
+		swatch:SetPoint("LEFT", button, "LEFT", 10, 0);
+		swatch:RegisterForClicks("AnyUp");
+		button.swatch = swatch;
+
+		button.label = button:CreateFontString(nil, "OVERLAY", "GameTooltipText");
+		button.label:SetPoint("LEFT", swatch, "RIGHT", 10, 0);
+		button.label:SetPoint("RIGHT", button, "RIGHT", -10, 0);
+		button.label:SetJustifyH("LEFT");
+	end
+	button.swatch:Show();
+	button.label:Show();
+	button.label:SetText(data.label);
+
+	local function UpdateSwatchColor()
+		local c = data.getColorFunc();
+		if button.swatch.Color then
+			button.swatch.Color:SetVertexColor(c.r, c.g, c.b, c.a);
+		end
+	end
+	UpdateSwatchColor();
+
+	button.swatch:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText(data.label, 1, 1, 1);
+		GameTooltip:AddLine("[PH] Left-Click to open Color Picker", 1, 1, 1);
+		GameTooltip:AddLine("[PH] Right-Click for color options", 1, 1, 1);
+		GameTooltip:Show();
+	end);
+	button.swatch:SetScript("OnLeave", GameTooltip_Hide);
+
+	local function ApplyColor(r, g, b, a)
+		local colorObj = CreateColor(r, g, b, a);
+		data.setColorFunc(colorObj);
+		UpdateSwatchColor();
+		RefreshAppearancePreview();
+		
+		if AuraDataAddon.RefreshActiveAuraColors then
+			AuraDataAddon.RefreshActiveAuraColors();
+		end
+		
+		if AuraDataAddon.RefreshContainers then
+			AuraDataAddon.RefreshContainers();
+		end
+	end
+
+	button.swatch:SetScript("OnClick", function(_, buttonName)
+		if buttonName == "RightButton" then
+			MenuUtil.CreateContextMenu(button.swatch, function(owner, rootDescription)
+				rootDescription:CreateTitle("[PH] Color Options");
+
+				rootDescription:CreateButton("[PH] Copy Color", function()
+					local current = data.getColorFunc();
+					AuraDataAddon.ColorClipboard = { r = current.r, g = current.g, b = current.b, a = current.a };
+				end);
+
+				local pasteBtn = rootDescription:CreateButton("[PH] Paste Color", function()
+					if not AuraDataAddon.ColorClipboard then return; end
+					local c = AuraDataAddon.ColorClipboard;
+					ApplyColor(c.r, c.g, c.b, c.a);
+				end);
+				if not AuraDataAddon.ColorClipboard then pasteBtn:SetEnabled(false); end
+
+				rootDescription:CreateButton(RESET_TO_DEFAULT, function()
+					if data.defaultColor then
+						local c = data.defaultColor;
+						ApplyColor(c.r, c.g, c.b, c.a);
+					end
+				end);
+			end);
+			return;
+		end
+
+		local current = data.getColorFunc();
+		local info = {
+			r = current.r,
+			g = current.g,
+			b = current.b,
+			opacity = current.a,
+			hasOpacity = true,
+			swatchFunc = function()
+				local r, g, b = ColorPickerFrame:GetColorRGB();
+				ApplyColor(r, g, b, ColorPickerFrame:GetColorAlpha());
+			end,
+			opacityFunc = function()
+				local r, g, b = ColorPickerFrame:GetColorRGB();
+				ApplyColor(r, g, b, ColorPickerFrame:GetColorAlpha());
+			end,
+			cancelFunc = function()
+				ApplyColor(ColorPickerFrame:GetPreviousValues());
+			end,
+		};
+
+		ColorPickerFrame:SetupColorPickerAndShow(info);
+	end);
+end
+
+local function InitializeAppearanceHeader(button, data)
+	button:SetHeight(30);
+	button:SetScript("OnEnter", function()
+		PlaySound(286119);
+	end)
+	if not button.headerLabel then
+		button.headerLabel = button:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge");
+		button.headerLabel:SetPoint("LEFT", 10, -5);
+		button.headerLabel:SetPoint("RIGHT", -10, -5);
+		button.headerLabel:SetJustifyH("LEFT");
+		button.headerLabel:SetTextColor(1, 0.82, 0);
+	end
+	button.headerLabel:Show();
+	button.headerLabel:SetText(data.label);
+end
+
+local function AppearanceRowInitializer(button, data)
+	if button.checkbox then
+		button.checkbox:Hide();
+		button.label:Hide();
+	end
+	if button.dropdown then
+		button.dropdown:Hide();
+		button.dropdownLabel:Hide();
+	end
+	if button.slider then
+		button.slider:Hide();
+		button.sliderLabel:Hide();
+	end
+	if button.swatch then
+		button.swatch:Hide();
+		button.label:Hide();
+	end
+	if button.headerLabel then
+		button.headerLabel:Hide();
+	end
+
+	if data.type == "checkbox" then
+		InitializeAppearanceCheckbox(button, data);
+	elseif data.type == "dropdown" then
+		InitializeAppearanceDropdown(button, data);
+	elseif data.type == "slider" then
+		InitializeAppearanceSlider(button, data);
+	elseif data.type == "color" then
+		InitializeAppearanceColorSwatch(button, data);
+	elseif data.type == "header" then
+		InitializeAppearanceHeader(button, data);
+	end
+end
+
+local function CreateAppearanceOptionsContainer(parent)
+	local container = CreateFrame("Frame", nil, parent);
+	container:SetAllPoints(parent.Inset);
+	container:Hide();
+
+	local searchBox = CreateFrame("EditBox", nil, container, "SearchBoxTemplate");
+	searchBox:SetPoint("TOPLEFT", container, "TOPLEFT", 65, 0);
+	searchBox:SetPoint("TOPRIGHT", container, "TOPRIGHT", -25, 0);
+	searchBox:SetHeight(20);
+	searchBox:SetAutoFocus(false);
+	container.SearchBox = searchBox;
+
+	local scrollBox = CreateFrame("Frame", nil, container, "WowScrollBoxList");
+	scrollBox:SetPoint("TOPLEFT", 5, -25);
+	scrollBox:SetPoint("BOTTOMRIGHT", -20, 5);
+
+	local scrollBar = CreateFrame("EventFrame", nil, container, "MinimalScrollBar");
+	scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 10, 0);
+	scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 10, 0);
+
+	local bg = container:CreateTexture(nil, "BACKGROUND", nil, -2);
+	bg:SetPoint("TOPLEFT", scrollBox, "TOPLEFT", -2, 2);
+	bg:SetPoint("BOTTOMRIGHT", scrollBox, "BOTTOMRIGHT", 2, -2);
+	bg:SetAtlas("GO-bg-Group");
+	bg:SetTextureSliceMargins(10, 10, 10, 10);
+	bg:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched);
+
+	local scrollView = CreateScrollBoxListLinearView();
+	ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, scrollView);
+	scrollView:SetElementInitializer("Button", AppearanceRowInitializer);
+	scrollView:SetElementExtent(30);
+	scrollView:SetPadding(5, 5, 5, 5, 5);
+
+	local appearanceSettingsData = {
+		{
+			type = "header",
+			label = "[PH] Aura Appearance",
+		},
+		{
+			type = "slider",
+			label = "[PH] Aura Size",
+			min = 20,
+			max = 96,
+			step = 1,
+			defaultValue = AuraDataAddon.Defaults.iconSize,
+			getValue = function() return AuraDataAddon.iconSize; end,
+			setValue = function(val)
+				AuraDataAddon.iconSize = val;
+				ActionAuras_DB.iconSize = val;
+				if AuraDataAddon.RefreshAuraSize then
+					AuraDataAddon.RefreshAuraSize();
+				end
+				RefreshAppearancePreview();
+			end,
+			formatter = function(value) return string.format("%d", value); end,
+		},
+		{
+			type = "checkbox",
+			label = "[PH] Show Countdown Numbers",
+			getValue = function() return not AuraDataAddon.hideCountdownNumbers; end,
+			setValue = function(val)
+				local hide = not val;
+				AuraDataAddon.hideCountdownNumbers = hide;
+				ActionAuras_DB.hideCountdownNumbers = hide;
+				if AuraDataAddon.RefreshCooldownNumbers then
+					AuraDataAddon.RefreshCooldownNumbers();
+				end
+				RefreshAppearancePreview();
+			end,
+		},
+		{
+			type = "color",
+			label = "[PH] Normal State Color",
+			getColorFunc = function() return AuraDataAddon.NormalColor; end,
+			setColorFunc = function(c)
+				AuraDataAddon.NormalColor = c;
+				ActionAuras_DB.NormalColor = { r = c.r, g = c.g, b = c.b, a = c.a };
+			end,
+			defaultColor = AuraDataAddon.Defaults.NormalColor,
+		},
+		{
+			type = "color",
+			label = "[PH] Pandemic Region Color",
+			getColorFunc = function() return AuraDataAddon.PandemicColor; end,
+			setColorFunc = function(c)
+				AuraDataAddon.PandemicColor = c;
+				ActionAuras_DB.PandemicColor = { r = c.r, g = c.g, b = c.b, a = c.a };
+			end,
+			defaultColor = AuraDataAddon.Defaults.PandemicColor,
+		},
+		{
+			type = "color",
+			label = "[PH] Background Color",
+			getColorFunc = function() return AuraDataAddon.BackgroundColor; end,
+			setColorFunc = function(c)
+				AuraDataAddon.BackgroundColor = c;
+				ActionAuras_DB.BackgroundColor = { r = c.r, g = c.g, b = c.b, a = c.a };
+			end,
+			defaultColor = AuraDataAddon.Defaults.BackgroundColor,
+		},
+	};
+
+	for _, data in ipairs(appearanceSettingsData) do
+		if data.label then
+			data.searchText = data.label:lower();
+		end
+	end
+
+	local function FilterAppearanceSettings()
+		local query = searchBox:GetText():lower();
+		local filtered = {};
+		local currentHeaderData = nil;
+		local headerAdded = false;
+
+		for _, data in ipairs(appearanceSettingsData) do
+			if data.type == "header" then
+				currentHeaderData = data;
+				headerAdded = false;
+			end
+			local isMatch = query == "" or (data.searchText and data.searchText:find(query, 1, true));
+			if isMatch then
+				if currentHeaderData and not headerAdded then
+					if data ~= currentHeaderData then
+						table.insert(filtered, currentHeaderData);
+					end
+					headerAdded = true;
+				end
+				table.insert(filtered, data);
+			end
+		end
+
+		scrollView:SetDataProvider(CreateDataProvider(filtered));
+	end
+
+	searchBox:HookScript("OnTextChanged", function(self)
+		self.t = 0;
+		self:SetScript("OnUpdate", function(self, elapsed)
+			self.t = self.t + elapsed;
+			if self.t >= 0.2 then
+				self.t = 0;
+				self:SetScript("OnUpdate", nil);
+				FilterAppearanceSettings();
+			end
+		end);
+	end);
+
+	FilterAppearanceSettings();
+	return container;
+end
+
+local function InitializeAppearanceTab(settingsFrame)
+	local aurasContentContainer = CreateFrame("Frame", nil, settingsFrame);
+	aurasContentContainer:SetAllPoints(settingsFrame);
+
+	if settingsFrame.Inset then
+		settingsFrame.Inset:SetParent(aurasContentContainer);
+	end
+	if settingsFrame.ScrollBar then
+		settingsFrame.ScrollBar:SetParent(aurasContentContainer);
+	end
+	if settingsFrame.FilterDropdown then
+		settingsFrame.FilterDropdown:SetParent(aurasContentContainer);
+	end
+
+	AppearancePreviewFrame = CreateAppearancePreviewFrame(settingsFrame);
+	AppearanceOptionsContainer = CreateAppearanceOptionsContainer(settingsFrame);
+
+	local function SwitchTab(tabID)
+		PanelTemplates_SetTab(settingsFrame, tabID);
+		if tabID == 1 then
+			if AppearanceOptionsContainer then
+				AppearanceOptionsContainer:Hide();
+			end
+			if AppearancePreviewFrame then
+				AppearancePreviewFrame:Hide();
+			end
+			if aurasContentContainer then
+				aurasContentContainer:Show();
+			end
+		elseif tabID == 2 then
+			if aurasContentContainer then
+				aurasContentContainer:Hide();
+			end
+			if settingsFrame.CustomizationFrame then
+				settingsFrame:ClearSelection();
+				settingsFrame.CustomizationFrame:Hide();
+			end
+			if AppearanceOptionsContainer then
+				AppearanceOptionsContainer:Show();
+			end
+			if AppearancePreviewFrame then
+				AppearancePreviewFrame:Show();
+			end
+		end
+		PlaySound(681);
+	end
+
+	TabButtonAuras = CreateFrame("Button", nil, settingsFrame, "PanelTabButtonTemplate");
+	TabButtonAuras:SetID(1);
+	TabButtonAuras:SetText("[PH] Auras");
+	TabButtonAuras:SetPoint("TOPLEFT", settingsFrame, "BOTTOMLEFT", 15, 2);
+	PanelTemplates_TabResize(TabButtonAuras, 0);
+	TabButtonAuras:SetScript("OnClick", function()
+		SwitchTab(1);
+	end);
+
+	TabButtonAppearance = CreateFrame("Button", nil, settingsFrame, "PanelTabButtonTemplate");
+	TabButtonAppearance:SetID(2);
+	TabButtonAppearance:SetText("[PH] Appearance");
+	TabButtonAppearance:SetPoint("LEFT", TabButtonAuras, "RIGHT", 0, 0);
+	PanelTemplates_TabResize(TabButtonAppearance, 0);
+	TabButtonAppearance:SetScript("OnClick", function()
+		SwitchTab(2);
+	end);
+
+	settingsFrame.numTabs = 2;
+	PanelTemplates_SetNumTabs(settingsFrame, 2);
+	SwitchTab(1);
+end
+
+local initFrame = CreateFrame("Frame");
+initFrame:RegisterEvent("PLAYER_LOGIN");
+initFrame:SetScript("OnEvent", function()
+	InitializeAppearanceTab(_G["ActionAurasSettingsFrame"]);
+end);

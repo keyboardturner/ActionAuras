@@ -1,9 +1,12 @@
-## Interface: 120100, 120105
-## Title: ActionAuras
-## Notes: ActionAuras Test
+## Interface: 120100
 ## Author: Keyboardturner
 ## Version: 0.0.1
+## Title: ActionAuras
+## Notes: ActionAuras Test
+## IconTexture: Interface/Addons/Artificer/Textures/ArtificerIcon_Small.blp
+## SavedVariables: ActionAuras_DB, ActionAuraProfiles_DB
 
 AuraData.lua
-ActionAurasSettings.lua
 ActionAuras.lua
+ActionAurasSettings.lua
+ActionAurasAppearance.lua

@@ -5,37 +5,54 @@ AuraDataAddon.debugAA = debugAA;
 --local spellData = AuraDataAddon.spellData;
 --local itemData = AuraDataAddon.itemData;
 
+local Defaults = {
+	iconSize = 45,
+	texturePath = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_White.png",
+	hideCountdownNumbers = true,
+	NormalColor = { r = 1.0, g = 1.0, b = 1.0, a = 1.0 },
+	PandemicColor = { r = 1.0, g = 0.0, b = 0.0, a = 1.0 },
+	BackgroundColor = { r = 0.0, g = 0.0, b = 0.0, a = 0.75 },
+};
+AuraDataAddon.Defaults = Defaults;
+
 local DEFAULT_UNIT = "player";
-local ICON_SIZE = 45;
+AuraDataAddon.iconSize = 45;
 local ICON_TEXTURE_PATH = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_White.png";
-local COOLDOWN_SWIPE_COLOR = CreateColor(1.0, 1.0, 1.0, 1.0);
-local PANDEMIOC_SWIPE_COLOR = CreateColor(1.0, 0.0, 0.0, 1.0);
-local COOLDOWN_BACKGROUND_COLOR = CreateColor(0.0, 0.0, 0.0, 0.75);
+AuraDataAddon.ICON_TEXTURE_PATH = ICON_TEXTURE_PATH;
+AuraDataAddon.NormalColor = AuraDataAddon.NormalColor or CreateColor(1.0, 1.0, 1.0, 1.0);
+AuraDataAddon.PandemicColor = AuraDataAddon.PandemicColor or CreateColor(1.0, 0.0, 0.0, 1.0);
+AuraDataAddon.BackgroundColor = AuraDataAddon.BackgroundColor or CreateColor(0.0, 0.0, 0.0, 0.75);
+AuraDataAddon.hideCountdownNumbers = true;
 
 local build = select(4, GetBuildInfo());
 local IsForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT;
 AuraDataAddon.IsForever = IsForever;
 
 local function IsEntryForThisClient(auraEntry)
-	if type(auraEntry) == "table" and auraEntry.forever and not IsForever then
-		return false;
+	if type(auraEntry) == "table" and auraEntry.forever ~= nil then
+		if auraEntry.forever and not IsForever then
+			return false;
+		elseif not auraEntry.forever and IsForever then
+			return false;
+		end
 	end
 	return true;
 end
 
+local activeAuraButtons = {};
 
 local function InitializeAuraButton(button)
-	button:SetSize(ICON_SIZE, ICON_SIZE);
+	button:SetSize(AuraDataAddon.iconSize, AuraDataAddon.iconSize);
 
 	local icon = button:CreateTexture(nil, "ARTWORK");
 	icon:SetAllPoints(button);
 	icon:SetTexture(ICON_TEXTURE_PATH);
-	icon:SetVertexColor(COOLDOWN_SWIPE_COLOR:GetRGBA());
+	icon:SetVertexColor(AuraDataAddon.NormalColor:GetRGBA());
 
 	local pandemicOverlay = button:CreateTexture(nil, "OVERLAY");
 	pandemicOverlay:SetAllPoints(button);
 	pandemicOverlay:SetTexture(ICON_TEXTURE_PATH);
-	pandemicOverlay:SetVertexColor(PANDEMIOC_SWIPE_COLOR:GetRGBA());
+	pandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
 	pandemicOverlay:Hide();
 	button:AddPandemicRegion(pandemicOverlay);
 
@@ -43,13 +60,66 @@ local function InitializeAuraButton(button)
 	cooldown:SetAllPoints(icon);
 	cooldown:SetReverse(true);
 	cooldown:SetDrawEdge(false);
-	cooldown:SetHideCountdownNumbers(true);
+	cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers);
 	cooldown:SetSwipeTexture(ICON_TEXTURE_PATH);
-	cooldown:SetSwipeColor(COOLDOWN_BACKGROUND_COLOR:GetRGBA());
+	cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
 	button:SetDurationCooldown(cooldown);
 
 	if not InCombatLockdown() then
 		button:EnableMouse(false);
+	end
+
+	button.AuraIconTexture = icon;
+	button.PandemicOverlay = pandemicOverlay;
+	button.Cooldown = cooldown;
+	table.insert(activeAuraButtons, button);
+end
+
+function AuraDataAddon.RefreshActiveAuraColors()
+	if activeAuraButtons then
+		for _, button in ipairs(activeAuraButtons) do
+			if button and button.AuraIconTexture and button.PandemicOverlay and button.Cooldown then
+				button.AuraIconTexture:SetVertexColor(AuraDataAddon.NormalColor:GetRGBA());
+				button.PandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
+				button.Cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
+			end
+		end
+	end
+end
+
+function AuraDataAddon.RefreshAuraSize()
+	local size = AuraDataAddon.iconSize;
+	if activeAuraButtons then
+		for _, button in ipairs(activeAuraButtons) do
+			if button then
+				button:SetSize(size, size);
+			end
+		end
+	end
+	if trackedRecords then
+		for _, record in ipairs(trackedRecords) do
+			if record.container then
+				record.container:SetSize(size, size);
+			end
+		end
+	end
+	if containerPool then
+		for _, container in ipairs(containerPool) do
+			if container then
+				container:SetSize(size, size);
+			end
+		end
+	end
+end
+
+function AuraDataAddon.RefreshCooldownNumbers()
+	local hideCD = AuraDataAddon.hideCountdownNumbers;
+	if activeAuraButtons then
+		for _, button in ipairs(activeAuraButtons) do
+			if button and button.Cooldown then
+				button.Cooldown:SetHideCountdownNumbers(hideCD);
+			end
+		end
 	end
 end
 
@@ -120,10 +190,10 @@ local function AcquireAuraContainer(auraEntry)
 		containerCount = containerCount + 1;
 		if debugAA then print("ActionAuras: Creating new container #" .. containerCount); end
 		container = CreateFrame("AuraContainer", "ActionAuraContainer"..containerCount, UIParent, "CustomAuraContainerTemplate");
-		container:SetSize(ICON_SIZE, ICON_SIZE);
+		container:SetSize(AuraDataAddon.iconSize, AuraDataAddon.iconSize);
 		container:SetFrameStrata("HIGH");
 		container:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal);
-		container:SetFlowLayoutAnchorPoint("TOPLEFT");
+		container:SetFlowLayoutAnchorPoint("CENTER");
 		container:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Down);
 		container:SetFlowLayoutPadding(0, 0, 0, 0);
 
@@ -282,6 +352,18 @@ initFrame:SetScript("OnEvent", function(self, event, addonName)
 	if addonName == AddonName then
 		if debugAA then print("ActionAuras: ADDON_LOADED received for " .. addonName); end
 		ActionAuras_DB = ActionAuras_DB or {};
+
+		if ActionAuras_DB.iconSize == nil then
+			ActionAuras_DB.iconSize = 45;
+		end
+		AuraDataAddon.iconSize = ActionAuras_DB.iconSize;
+
+		if ActionAuras_DB.hideCountdownNumbers == nil then
+			ActionAuras_DB.hideCountdownNumbers = true;
+		end
+		AuraDataAddon.hideCountdownNumbers = ActionAuras_DB.hideCountdownNumbers;
+
+		ActionAuras_DB.auraAnchor = nil;
 
 		SyncDefaultsIntoDB();
 

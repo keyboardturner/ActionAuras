@@ -1217,6 +1217,7 @@ local scrollBar = CreateFrame("EventFrame", nil, AuraSettingsFrame, "MinimalScro
 scrollBar:SetPoint("TOPRIGHT", inset, "TOPRIGHT", -6, -6);
 scrollBar:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -6, 6);
 ScrollUtil.InitScrollFrameWithScrollBar(scrollFrame, scrollBar);
+AuraSettingsFrame.ScrollBar = scrollBar;
 
 AuraSettingsFrame.CustomizationFrame = CreateCustomizationFrame(AuraSettingsFrame);
 
@@ -1262,6 +1263,17 @@ AuraSettingsFrame:SetScript("OnHide", function(self)
 end);
 AuraSettingsFrame:OnLoad();
 
+local reopenAfterCombat = false;
+
+local originalShow = AuraSettingsFrame.Show;
+function AuraSettingsFrame:Show()
+	if InCombatLockdown() then
+		reopenAfterCombat = true;
+		return;
+	end
+	originalShow(self);
+end
+
 function AuraSettingsFrame_Toggle()
 	if AuraSettingsFrame:IsShown() then
 		AuraSettingsFrame:Hide();
@@ -1279,5 +1291,29 @@ itemLoadWatcher:RegisterEvent("ITEM_DATA_LOAD_RESULT");
 itemLoadWatcher:SetScript("OnEvent", function(_, _, itemID, success)
 	if success and AuraSettingsFrame and AuraSettingsFrame:IsShown() then
 		AuraSettingsFrame:Refresh();
+	end
+end);
+
+--stuff explodes in combat, kinda expected, so just hide it away on combat start, re-open after if was open when it started
+local combatLockdownWatcher = CreateFrame("Frame");
+combatLockdownWatcher:RegisterEvent("PLAYER_REGEN_DISABLED");
+combatLockdownWatcher:RegisterEvent("PLAYER_REGEN_ENABLED");
+combatLockdownWatcher:SetScript("OnEvent", function(self, event)
+	if event == "PLAYER_REGEN_DISABLED" then
+		if AuraSettingsFrame and AuraSettingsFrame:IsShown() then
+			reopenAfterCombat = true;
+			AuraSettingsFrame:Hide();
+		end
+
+		if ColorPickerFrame and ColorPickerFrame:IsShown() then
+			ColorPickerFrame:Hide();
+		end
+	elseif event == "PLAYER_REGEN_ENABLED" then
+		if reopenAfterCombat then
+			reopenAfterCombat = false;
+			if AuraSettingsFrame then
+				AuraSettingsFrame:Show();
+			end
+		end
 	end
 end);
