@@ -42,33 +42,37 @@ local function CreateAppearancePreviewFrame(parent)
 	});
 	previewContainer:SetBackdropColor(0.1, 0.1, 0.1, 1);
 	previewContainer:SetBackdropBorderColor(0.4, 0.4, 0.4, 1);
+	local initialSize = AuraDataAddon.iconSize or 45;
 
 	local previewButton = CreateFrame("Button", nil, previewContainer);
-	local initialSize = AuraDataAddon.iconSize or 45;
 	previewButton:SetSize(initialSize, initialSize);
 	previewButton:SetPoint("CENTER", previewContainer, "CENTER", 0, 0);
 
 	local icon = previewButton:CreateTexture(nil, "ARTWORK");
-	icon:SetAllPoints(previewButton);
+	icon:SetSize(45, 45);
+	icon:SetPoint("CENTER", previewButton, "CENTER");
 	icon:SetTexture(136081); --interface/icons/spell_nature_rejuvenation.blp
 	icon:SetVertexColor(1, 1, 1, 1);
 	previewButton.Icon = icon;
 
 	local normalBorder = previewButton:CreateTexture(nil, "ARTWORK", nil, 1);
-	normalBorder:SetAllPoints(previewButton);
+	normalBorder:SetSize(initialSize, initialSize);
+	normalBorder:SetPoint("CENTER", previewButton, "CENTER");
 	normalBorder:SetTexture(AuraDataAddon.ICON_TEXTURE_PATH);
 	normalBorder:SetVertexColor(AuraDataAddon.NormalColor:GetRGBA());
 	previewButton.NormalBorder = normalBorder;
 
 	local pandemicOverlay = previewButton:CreateTexture(nil, "OVERLAY");
-	pandemicOverlay:SetAllPoints(previewButton);
+	pandemicOverlay:SetSize(initialSize, initialSize);
+	pandemicOverlay:SetPoint("CENTER", previewButton, "CENTER");
 	pandemicOverlay:SetTexture(AuraDataAddon.ICON_TEXTURE_PATH);
 	pandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
 	pandemicOverlay:Hide();
 	previewButton.PandemicOverlay = pandemicOverlay;
 
 	local cooldown = CreateFrame("Cooldown", nil, previewButton, "CooldownFrameTemplate");
-	cooldown:SetAllPoints(icon);
+	cooldown:SetSize(initialSize, initialSize);
+	cooldown:SetPoint("CENTER", previewButton, "CENTER");
 	cooldown:SetReverse(true);
 	cooldown:SetDrawEdge(false);
 	cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers);
@@ -125,6 +129,10 @@ local function RefreshAppearancePreview()
 	if not pb then return; end
 	local size = AuraDataAddon.iconSize or 45;
 	pb:SetSize(size, size);
+	pb.Icon:SetSize(45, 45);
+	pb.NormalBorder:SetSize(size, size);
+	pb.PandemicOverlay:SetSize(size, size);
+	pb.Cooldown:SetSize(size, size);
 	pb.NormalBorder:SetVertexColor(AuraDataAddon.NormalColor:GetRGBA());
 	pb.PandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
 	pb.Cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());

@@ -1082,6 +1082,7 @@ end
 
 function AuraSettingsFrameMixin:OnShow()
 	self:Refresh();
+	PlaySound(166313);
 end
 
 function AuraSettingsFrameMixin:GetSelectedButton()
@@ -1260,6 +1261,7 @@ AuraSettingsFrame:SetScript("OnDragStop", ClickToDragMixin.OnDragStop);
 AuraSettingsFrame:SetScript("OnShow", AuraSettingsFrame.OnShow);
 AuraSettingsFrame:SetScript("OnHide", function(self)
 	self:ClearSelection();
+	PlaySound(58158);
 end);
 AuraSettingsFrame:OnLoad();
 
