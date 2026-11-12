@@ -4,6 +4,7 @@ local debugAA = AuraDataAddon.debugAA;
 AuraDataAddon.NormalColor = AuraDataAddon.NormalColor;
 AuraDataAddon.PandemicColor = AuraDataAddon.PandemicColor;
 AuraDataAddon.BackgroundColor = AuraDataAddon.BackgroundColor;
+AuraDataAddon.countdownColor = AuraDataAddon.countdownColor;
 
 local APPEARANCE_FRAME_WIDTH = 300;
 local APPEARANCE_FRAME_GAP = 3;
@@ -73,6 +74,16 @@ local function CreateAppearancePreviewFrame(parent)
 	cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers);
 	cooldown:SetSwipeTexture(AuraDataAddon.ICON_TEXTURE_PATH);
 	cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
+
+	local cdText = cooldown:GetCountdownFontString();
+	if cdText then
+		local fontPath, _, fontFlags = cdText:GetFont();
+		cdText:SetFont(fontPath, AuraDataAddon.countdownSize or 16, fontFlags);
+		cdText:SetTextColor(AuraDataAddon.countdownColor:GetRGBA());
+		cdText:ClearAllPoints();
+		cdText:SetPoint("CENTER", cooldown, "CENTER", AuraDataAddon.countdownX or 0, AuraDataAddon.countdownY or 0);
+	end
+
 	previewButton.Cooldown = cooldown;
 	frame.PreviewButton = previewButton;
 
@@ -118,6 +129,15 @@ local function RefreshAppearancePreview()
 	pb.PandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
 	pb.Cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
 	pb.Cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers);
+
+	local cdText = pb.Cooldown:GetCountdownFontString();
+	if cdText then
+		local fontPath, _, fontFlags = cdText:GetFont();
+		cdText:SetFont(fontPath, AuraDataAddon.countdownSize or 16, fontFlags);
+		cdText:SetTextColor(AuraDataAddon.countdownColor:GetRGBA());
+		cdText:ClearAllPoints();
+		cdText:SetPoint("CENTER", pb.Cooldown, "CENTER", AuraDataAddon.countdownX or 0, AuraDataAddon.countdownY or 0);
+	end
 end
 
 local function InitializeAppearanceCheckbox(button, data)
@@ -458,20 +478,6 @@ local function CreateAppearanceOptionsContainer(parent)
 			formatter = function(value) return string.format("%d", value); end,
 		},
 		{
-			type = "checkbox",
-			label = "[PH] Show Countdown Numbers",
-			getValue = function() return not AuraDataAddon.hideCountdownNumbers; end,
-			setValue = function(val)
-				local hide = not val;
-				AuraDataAddon.hideCountdownNumbers = hide;
-				ActionAuras_DB.hideCountdownNumbers = hide;
-				if AuraDataAddon.RefreshCooldownNumbers then
-					AuraDataAddon.RefreshCooldownNumbers();
-				end
-				RefreshAppearancePreview();
-			end,
-		},
-		{
 			type = "color",
 			label = "[PH] Normal State Color",
 			getColorFunc = function() return AuraDataAddon.NormalColor; end,
@@ -500,6 +506,91 @@ local function CreateAppearanceOptionsContainer(parent)
 				ActionAuras_DB.BackgroundColor = { r = c.r, g = c.g, b = c.b, a = c.a };
 			end,
 			defaultColor = AuraDataAddon.Defaults.BackgroundColor,
+		},
+		{
+			type = "header",
+			label = "[PH] Countdown Numbers",
+		},
+		{
+			type = "checkbox",
+			label = "[PH] Show Countdown Numbers",
+			getValue = function() return not AuraDataAddon.hideCountdownNumbers; end,
+			setValue = function(val)
+				local hide = not val;
+				AuraDataAddon.hideCountdownNumbers = hide;
+				ActionAuras_DB.hideCountdownNumbers = hide;
+				if AuraDataAddon.RefreshCooldownNumbers then
+					AuraDataAddon.RefreshCooldownNumbers();
+				end
+				RefreshAppearancePreview();
+			end,
+		},
+		{
+			type = "slider",
+			label = "[PH] Countdown Size",
+			min = 8,
+			max = 32,
+			step = 1,
+			defaultValue = AuraDataAddon.Defaults.countdownSize,
+			getValue = function() return AuraDataAddon.countdownSize; end,
+			setValue = function(val)
+				AuraDataAddon.countdownSize = val;
+				ActionAuras_DB.countdownSize = val;
+				if AuraDataAddon.RefreshCountdownSize then
+					AuraDataAddon.RefreshCountdownSize();
+				end
+				RefreshAppearancePreview();
+			end,
+			formatter = function(value) return string.format("%d", value); end,
+		},
+		{
+			type = "slider",
+			label = "[PH] Countdown X Offset",
+			min = -30,
+			max = 30,
+			step = 1,
+			defaultValue = AuraDataAddon.Defaults.countdownX,
+			getValue = function() return AuraDataAddon.countdownX; end,
+			setValue = function(val)
+				AuraDataAddon.countdownX = val;
+				ActionAuras_DB.countdownX = val;
+				if AuraDataAddon.RefreshCountdownOffset then
+					AuraDataAddon.RefreshCountdownOffset();
+				end
+				RefreshAppearancePreview();
+			end,
+			formatter = function(value) return string.format("%d", value); end,
+		},
+		{
+			type = "slider",
+			label = "[PH] Countdown Y Offset",
+			min = -30,
+			max = 30,
+			step = 1,
+			defaultValue = AuraDataAddon.Defaults.countdownY,
+			getValue = function() return AuraDataAddon.countdownY; end,
+			setValue = function(val)
+				AuraDataAddon.countdownY = val;
+				ActionAuras_DB.countdownY = val;
+				if AuraDataAddon.RefreshCountdownOffset then
+					AuraDataAddon.RefreshCountdownOffset();
+				end
+				RefreshAppearancePreview();
+			end,
+			formatter = function(value) return string.format("%d", value); end,
+		},
+		{
+			type = "color",
+			label = "[PH] Countdown Color",
+			getColorFunc = function() return AuraDataAddon.countdownColor; end,
+			setColorFunc = function(c)
+				AuraDataAddon.countdownColor = c;
+				ActionAuras_DB.countdownColor = { r = c.r, g = c.g, b = c.b, a = c.a };
+				if AuraDataAddon.RefreshCountdownColor then
+					AuraDataAddon.RefreshCountdownColor();
+				end
+			end,
+			defaultColor = AuraDataAddon.Defaults.countdownColor,
 		},
 	};
 

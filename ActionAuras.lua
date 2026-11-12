@@ -12,6 +12,10 @@ local Defaults = {
 	NormalColor = { r = 1.0, g = 1.0, b = 1.0, a = 1.0 },
 	PandemicColor = { r = 1.0, g = 0.0, b = 0.0, a = 1.0 },
 	BackgroundColor = { r = 0.0, g = 0.0, b = 0.0, a = 0.75 },
+	countdownColor = { r = 1.0, g = 1.0, b = 1.0, a = 1.0 },
+	countdownSize = 16,
+	countdownX = 0,
+	countdownY = 0,
 };
 AuraDataAddon.Defaults = Defaults;
 
@@ -23,6 +27,11 @@ AuraDataAddon.NormalColor = AuraDataAddon.NormalColor or CreateColor(1.0, 1.0, 1
 AuraDataAddon.PandemicColor = AuraDataAddon.PandemicColor or CreateColor(1.0, 0.0, 0.0, 1.0);
 AuraDataAddon.BackgroundColor = AuraDataAddon.BackgroundColor or CreateColor(0.0, 0.0, 0.0, 0.75);
 AuraDataAddon.hideCountdownNumbers = true;
+AuraDataAddon.countdownSize = 16;
+AuraDataAddon.hideCountdownNumbers = true;
+AuraDataAddon.countdownSize = 16;
+AuraDataAddon.countdownX = 0;
+AuraDataAddon.countdownY = 0;
 
 local build = select(4, GetBuildInfo());
 local IsForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT;
@@ -63,6 +72,16 @@ local function InitializeAuraButton(button)
 	cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers);
 	cooldown:SetSwipeTexture(ICON_TEXTURE_PATH);
 	cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
+
+	local cdText = cooldown:GetCountdownFontString();
+	if cdText then
+		local fontPath, _, fontFlags = cdText:GetFont();
+		cdText:SetFont(fontPath, AuraDataAddon.countdownSize, fontFlags);
+		cdText:SetTextColor(AuraDataAddon.countdownColor:GetRGBA());
+		cdText:ClearAllPoints();
+		cdText:SetPoint("CENTER", cooldown, "CENTER", AuraDataAddon.countdownX, AuraDataAddon.countdownY);
+	end
+
 	button:SetDurationCooldown(cooldown);
 
 	if not InCombatLockdown() then
@@ -82,6 +101,47 @@ function AuraDataAddon.RefreshActiveAuraColors()
 				button.AuraIconTexture:SetVertexColor(AuraDataAddon.NormalColor:GetRGBA());
 				button.PandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
 				button.Cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
+			end
+		end
+	end
+end
+
+function AuraDataAddon.RefreshCountdownColor()
+	if activeAuraButtons then
+		for _, button in ipairs(activeAuraButtons) do
+			if button and button.Cooldown then
+				local cdText = button.Cooldown:GetCountdownFontString();
+				if cdText then
+					cdText:SetTextColor(AuraDataAddon.countdownColor:GetRGBA());
+				end
+			end
+		end
+	end
+end
+
+function AuraDataAddon.RefreshCountdownSize()
+	if activeAuraButtons then
+		for _, button in ipairs(activeAuraButtons) do
+			if button and button.Cooldown then
+				local cdText = button.Cooldown:GetCountdownFontString();
+				if cdText then
+					local fontPath, _, fontFlags = cdText:GetFont();
+					cdText:SetFont(fontPath, AuraDataAddon.countdownSize, fontFlags);
+				end
+			end
+		end
+	end
+end
+
+function AuraDataAddon.RefreshCountdownOffset()
+	if activeAuraButtons then
+		for _, button in ipairs(activeAuraButtons) do
+			if button and button.Cooldown then
+				local cdText = button.Cooldown:GetCountdownFontString();
+				if cdText then
+					cdText:ClearAllPoints();
+					cdText:SetPoint("CENTER", button.Cooldown, "CENTER", AuraDataAddon.countdownX, AuraDataAddon.countdownY);
+				end
 			end
 		end
 	end
@@ -356,6 +416,32 @@ initFrame:SetScript("OnEvent", function(self, event, addonName)
 		if ActionAuras_DB.iconSize == nil then
 			ActionAuras_DB.iconSize = 45;
 		end
+		AuraDataAddon.iconSize = ActionAuras_DB.iconSize;
+
+		if ActionAuras_DB.countdownSize == nil then
+			ActionAuras_DB.countdownSize = 16;
+		end
+		AuraDataAddon.countdownSize = ActionAuras_DB.countdownSize;
+
+		if ActionAuras_DB.countdownX == nil then
+			ActionAuras_DB.countdownX = 0;
+		end
+		AuraDataAddon.countdownX = ActionAuras_DB.countdownX;
+
+		if ActionAuras_DB.countdownY == nil then
+			ActionAuras_DB.countdownY = 0;
+		end
+		AuraDataAddon.countdownY = ActionAuras_DB.countdownY;
+
+		if ActionAuras_DB.countdownColor == nil then
+			ActionAuras_DB.countdownColor = { r = 1.0, g = 1.0, b = 1.0, a = 1.0 };
+		end
+		AuraDataAddon.countdownColor = CreateColor(
+			ActionAuras_DB.countdownColor.r,
+			ActionAuras_DB.countdownColor.g,
+			ActionAuras_DB.countdownColor.b,
+			ActionAuras_DB.countdownColor.a
+		);
 		AuraDataAddon.iconSize = ActionAuras_DB.iconSize;
 
 		if ActionAuras_DB.hideCountdownNumbers == nil then
