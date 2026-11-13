@@ -10,3 +10,4 @@ AuraData.lua
 ActionAuras.lua
 ActionAurasSettings.lua
 ActionAurasAppearance.lua
+ActionAurasProfiles.lua

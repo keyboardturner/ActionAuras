@@ -865,6 +865,7 @@ local function CreateAppearanceOptionsContainer(parent)
 		end);
 	end);
 
+	container.Refresh = FilterAppearanceSettings;
 	FilterAppearanceSettings();
 	return container;
 end
@@ -937,6 +938,17 @@ local function InitializeAppearanceTab(settingsFrame)
 	settingsFrame.numTabs = 2;
 	PanelTemplates_SetNumTabs(settingsFrame, 2);
 	SwitchTab(1);
+
+	AuraDataAddon.AppearancePreviewFrame = AppearancePreviewFrame;
+	AuraDataAddon.RefreshAppearanceUI = function()
+		RefreshAppearancePreview();
+		if AppearanceOptionsContainer and AppearanceOptionsContainer.Refresh then
+			AppearanceOptionsContainer.Refresh();
+		end
+	end;
+	if AuraDataAddon.InitializeProfileUI then
+		AuraDataAddon.InitializeProfileUI(AppearancePreviewFrame);
+	end
 end
 
 local initFrame = CreateFrame("Frame");
