@@ -42,6 +42,8 @@ local function CreateAppearancePreviewFrame(parent)
 	});
 	previewContainer:SetBackdropColor(0.1, 0.1, 0.1, 1);
 	previewContainer:SetBackdropBorderColor(0.4, 0.4, 0.4, 1);
+
+	local config = AuraDataAddon.GetCurrentTextureConfig();
 	local initialSize = AuraDataAddon.iconSize or 45;
 
 	local previewButton = CreateFrame("Button", nil, previewContainer);
@@ -58,26 +60,26 @@ local function CreateAppearancePreviewFrame(parent)
 	local normalBorder = previewButton:CreateTexture(nil, "ARTWORK", nil, 1);
 	normalBorder:SetSize(initialSize, initialSize);
 	normalBorder:SetPoint("CENTER", previewButton, "CENTER");
-	normalBorder:SetTexture(AuraDataAddon.ICON_TEXTURE_PATH);
+	AuraDataAddon.ApplyBorderTexture(normalBorder, config);
 	normalBorder:SetVertexColor(AuraDataAddon.NormalColor:GetRGBA());
 	previewButton.NormalBorder = normalBorder;
 
 	local pandemicOverlay = previewButton:CreateTexture(nil, "OVERLAY");
 	pandemicOverlay:SetSize(initialSize, initialSize);
 	pandemicOverlay:SetPoint("CENTER", previewButton, "CENTER");
-	pandemicOverlay:SetTexture(AuraDataAddon.ICON_TEXTURE_PATH);
+	AuraDataAddon.ApplyBorderTexture(pandemicOverlay, config);
 	pandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
 	pandemicOverlay:Hide();
 	previewButton.PandemicOverlay = pandemicOverlay;
 
 	local cooldown = CreateFrame("Cooldown", nil, previewButton, "CooldownFrameTemplate");
-	cooldown:SetSize(initialSize, initialSize);
-	cooldown:SetPoint("CENTER", previewButton, "CENTER");
+	cooldown:ClearAllPoints();
+	cooldown:SetPoint("TOPLEFT", previewButton, "TOPLEFT", 0, 0);
+	cooldown:SetPoint("BOTTOMRIGHT", previewButton, "BOTTOMRIGHT", 0, 0);
 	cooldown:SetReverse(true);
 	cooldown:SetDrawEdge(false);
 	cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers);
-	cooldown:SetSwipeTexture(AuraDataAddon.ICON_TEXTURE_PATH);
-	cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
+	AuraDataAddon.ApplySwipeTexture(cooldown, config);
 
 	local cdText = cooldown:GetCountdownFontString();
 	if cdText then
@@ -128,11 +130,15 @@ local function RefreshAppearancePreview()
 	local pb = AppearancePreviewFrame and AppearancePreviewFrame.PreviewButton;
 	if not pb then return; end
 	local size = AuraDataAddon.iconSize or 45;
+	local config = AuraDataAddon.GetCurrentTextureConfig();
 	pb:SetSize(size, size);
 	pb.Icon:SetSize(45, 45);
 	pb.NormalBorder:SetSize(size, size);
 	pb.PandemicOverlay:SetSize(size, size);
 	pb.Cooldown:SetSize(size, size);
+	AuraDataAddon.ApplyBorderTexture(pb.NormalBorder, config);
+	AuraDataAddon.ApplyBorderTexture(pb.PandemicOverlay, config);
+	AuraDataAddon.ApplySwipeTexture(pb.Cooldown, config);
 	pb.NormalBorder:SetVertexColor(AuraDataAddon.NormalColor:GetRGBA());
 	pb.PandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
 	pb.Cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
@@ -468,6 +474,27 @@ local function CreateAppearanceOptionsContainer(parent)
 			label = "[PH] Aura Appearance",
 		},
 		{
+			type = "dropdown",
+			label = "[PH] Aura Texture",
+			defaultValue = "ActionAurasDefault",
+			options = (function()
+				local opts = {};
+				for _, t in ipairs(AuraDataAddon.Cooldown_Textures) do
+					table.insert(opts, { text = t.name, value = t.key });
+				end
+				return opts;
+			end)(),
+			getValue = function() return AuraDataAddon.textureKey; end,
+			setValue = function(val)
+				AuraDataAddon.textureKey = val;
+				ActionAuras_DB.textureKey = val;
+				RefreshAppearancePreview();
+				if AuraDataAddon.RefreshTexture then
+					AuraDataAddon.RefreshTexture();
+				end
+			end,
+		},
+		{
 			type = "slider",
 			label = "[PH] Aura Size",
 			min = 20,
@@ -484,6 +511,19 @@ local function CreateAppearanceOptionsContainer(parent)
 				RefreshAppearancePreview();
 			end,
 			formatter = function(value) return string.format("%d", value); end,
+		},
+		{
+			type = "checkbox",
+			label = "[PH] Desaturate Texture",
+			getValue = function() return AuraDataAddon.desaturateTexture; end,
+			setValue = function(val)
+				AuraDataAddon.desaturateTexture = val;
+				ActionAuras_DB.desaturateTexture = val;
+				if AuraDataAddon.RefreshTexture then
+					AuraDataAddon.RefreshTexture();
+				end
+				RefreshAppearancePreview();
+			end,
 		},
 		{
 			type = "color",

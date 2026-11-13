@@ -7,7 +7,9 @@ AuraDataAddon.debugAA = debugAA;
 
 local Defaults = {
 	iconSize = 45,
+	textureKey = "ActionAurasDefault",
 	texturePath = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_White.png",
+	desaturateTexture = true,
 	hideCountdownNumbers = true,
 	NormalColor = { r = 1.0, g = 1.0, b = 1.0, a = 1.0 },
 	PandemicColor = { r = 1.0, g = 0.0, b = 0.0, a = 1.0 },
@@ -23,6 +25,7 @@ local DEFAULT_UNIT = "player";
 AuraDataAddon.iconSize = 45;
 local ICON_TEXTURE_PATH = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_White.png";
 AuraDataAddon.ICON_TEXTURE_PATH = ICON_TEXTURE_PATH;
+AuraDataAddon.desaturateTexture = true;
 AuraDataAddon.NormalColor = AuraDataAddon.NormalColor or CreateColor(1.0, 1.0, 1.0, 1.0);
 AuraDataAddon.PandemicColor = AuraDataAddon.PandemicColor or CreateColor(1.0, 0.0, 0.0, 1.0);
 AuraDataAddon.BackgroundColor = AuraDataAddon.BackgroundColor or CreateColor(0.0, 0.0, 0.0, 0.75);
@@ -33,9 +36,205 @@ AuraDataAddon.countdownSize = 16;
 AuraDataAddon.countdownX = 0;
 AuraDataAddon.countdownY = 0;
 
+local Cooldown_Textures = {
+	{
+		key = "ActionAurasDefault",
+		name = "[PH] Action Auras Default",
+		texture = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_White.png",
+	},
+	{
+		key = "ActionAurasSquare",
+		name = "[PH] Action Auras Square",
+		texture = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_Square.png",
+	},
+	{
+		key = "ActionAurasCircle",
+		name = "[PH] Action Auras Circle",
+		texture = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_Circle.png",
+	},
+	{
+		key = "ActionAurasOcto",
+		name = "[PH] Action Auras Octagon",
+		texture = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_Octo.png",
+	},
+	{
+		key = "delves-curios-icon-border",
+		name = "delves-curios-icon-border",
+		atlas = "delves-curios-icon-border",
+	},
+	{
+		key = "UI-Frame-IconBorder",
+		name = "UI-Frame-IconBorder",
+		atlas = "UI-Frame-IconBorder",
+	},
+	{
+		key = "auctionhouse-itemicon-border-color",
+		name = "auctionhouse-itemicon-border-color",
+		atlas = "auctionhouse-itemicon-border-color",
+	},
+	{
+		key = "Capacitance-Blacksmithing-IconBorder",
+		name = "Capacitance-Blacksmithing-IconBorder",
+		atlas = "Capacitance-Blacksmithing-IconBorder",
+	},
+	{
+		key = "cyphersetupgrade-leftitem-border-full",
+		name = "cyphersetupgrade-leftitem-border-full",
+		atlas = "cyphersetupgrade-leftitem-border-full",
+	},
+	{
+		key = "gamepad-actionbar-squareslot-border-hover",
+		name = "gamepad-actionbar-squareslot-border-hover",
+		atlas = "gamepad-actionbar-squareslot-border-hover",
+	},
+	{
+		key = "gamepad-actionbar-circleslot-border-hover",
+		name = "gamepad-actionbar-circleslot-border-hover",
+		atlas = "gamepad-actionbar-circleslot-border-hover",
+	},
+	{
+		key = "gamepad-actionbar-glow-square",
+		name = "gamepad-actionbar-glow-square",
+		atlas = "gamepad-actionbar-glow-square",
+	},
+	{
+		key = "gamepad-actionbar-glow-circ",
+		name = "gamepad-actionbar-glow-circ",
+		atlas = "gamepad-actionbar-glow-circ",
+	},
+	{
+		key = "talents-node-square-ghost",
+		name = "talents-node-square-ghost",
+		atlas = "talents-node-square-ghost",
+	},
+	{
+		key = "talents-node-circle-ghost",
+		name = "talents-node-circle-ghost",
+		atlas = "talents-node-circle-ghost",
+	},
+	{
+		key = "Legacy-Tree-Frame-icon-frame-disable",
+		name = "Legacy-Tree-Frame-icon-frame-disable",
+		atlas = "Legacy-Tree-Frame-icon-frame-disable",
+	},
+	{
+		key = "orderhalltalents-choice-prereq-highlight-glow",
+		name = "orderhalltalents-choice-prereq-highlight-glow",
+		atlas = "orderhalltalents-choice-prereq-highlight-glow",
+	},
+	{
+		key = "common-button-tertiary-normal-pending-FX",
+		name = "common-button-tertiary-normal-pending-FX",
+		atlas = "common-button-tertiary-normal-pending-FX",
+	},
+	{
+		key = "common-button-tertiary-normal-electrified",
+		name = "common-button-tertiary-normal-electrified",
+		atlas = "common-button-tertiary-normal-electrified",
+	},
+	{
+		key = "ItemSlotState_Focused",
+		name = "ItemSlotState_Focused",
+		atlas = "ItemSlotState_Focused",
+	},
+	{
+		key = "CampCollection-frame-hover",
+		name = "CampCollection-frame-hover",
+		atlas = "CampCollection-frame-hover",
+	},
+	{
+		key = "transmog-gearSlot-lineSquare",
+		name = "transmog-gearSlot-lineSquare",
+		atlas = "transmog-gearSlot-lineSquare",
+	},
+	{
+		key = "transmog-outfit-card-lineGlw-purple",
+		name = "transmog-outfit-card-lineGlw-purple",
+		atlas = "transmog-outfit-card-lineGlw-purple",
+	},
+	{
+		key = "gamepad-actionbar-squareslot-interrupt_mask",
+		name = "gamepad-actionbar-squareslot-interrupt_mask",
+		atlas = "gamepad-actionbar-squareslot-interrupt_mask",
+	},
+	{
+		key = "gamepad-actionbar-squareslot-aoetarget-mask",
+		name = "gamepad-actionbar-squareslot-aoetarget-mask",
+		atlas = "gamepad-actionbar-squareslot-aoetarget-mask",
+	},
+
+};
+AuraDataAddon.Cooldown_Textures = Cooldown_Textures;
+
 local build = select(4, GetBuildInfo());
 local IsForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT;
 AuraDataAddon.IsForever = IsForever;
+local activeAuraButtons = {};
+
+function AuraDataAddon.GetCurrentTextureConfig()
+	for _, item in ipairs(AuraDataAddon.Cooldown_Textures) do
+		if item.key == AuraDataAddon.textureKey then
+			return item;
+		end
+	end
+	return AuraDataAddon.Cooldown_Textures[1];
+end
+
+function AuraDataAddon.ApplyBorderTexture(texture, config)
+	local info = config.atlas and C_Texture.GetAtlasInfo(config.atlas);
+	if info and (info.file or info.filename) then
+		texture:SetTexture(info.file or info.filename);
+		texture:SetTexCoord(info.leftTexCoord, info.rightTexCoord, info.topTexCoord, info.bottomTexCoord);
+		texture:SetTextureSliceMargins(0, 0, 0, 0);
+	elseif config.atlas then
+		texture:SetAtlas(config.atlas);
+	else
+		texture:SetTexture(config.texture);
+		texture:SetTexCoord(0, 1, 0, 1);
+	end
+	texture:SetDesaturated(AuraDataAddon.desaturateTexture);
+end
+
+function AuraDataAddon.ApplySwipeTexture(cooldown, config)
+	local file = config.texture;
+	local low, high = CreateVector2D(0, 0), CreateVector2D(1, 1);
+
+	if config.atlas then
+		local info = C_Texture.GetAtlasInfo(config.atlas);
+		if info and (info.file or info.filename) then
+			file = info.file or info.filename;
+			low  = CreateVector2D(info.leftTexCoord, info.topTexCoord);
+			high = CreateVector2D(info.rightTexCoord, info.bottomTexCoord);
+		end
+	end
+
+	cooldown:SetSwipeTexture(file, 1, 1, 1, 1);
+	cooldown:SetTexCoordRange(low, high);
+	cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
+end
+
+function AuraDataAddon.ApplyTextureToButton(button)
+	if not button then return; end
+	local config = AuraDataAddon.GetCurrentTextureConfig();
+
+	if button.AuraIconTexture then
+		AuraDataAddon.ApplyBorderTexture(button.AuraIconTexture, config);
+	end
+	if button.PandemicOverlay then
+		AuraDataAddon.ApplyBorderTexture(button.PandemicOverlay, config);
+	end
+	if button.Cooldown then
+		AuraDataAddon.ApplySwipeTexture(button.Cooldown, config);
+	end
+end
+
+function AuraDataAddon.RefreshTexture()
+	if activeAuraButtons then
+		for _, button in ipairs(activeAuraButtons) do
+			AuraDataAddon.ApplyTextureToButton(button);
+		end
+	end
+end
 
 local function IsEntryForThisClient(auraEntry)
 	if type(auraEntry) == "table" and auraEntry.forever ~= nil then
@@ -48,30 +247,32 @@ local function IsEntryForThisClient(auraEntry)
 	return true;
 end
 
-local activeAuraButtons = {};
-
 local function InitializeAuraButton(button)
 	button:SetSize(AuraDataAddon.iconSize, AuraDataAddon.iconSize);
 
 	local icon = button:CreateTexture(nil, "ARTWORK");
 	icon:SetAllPoints(button);
-	icon:SetTexture(ICON_TEXTURE_PATH);
 	icon:SetVertexColor(AuraDataAddon.NormalColor:GetRGBA());
 
 	local pandemicOverlay = button:CreateTexture(nil, "OVERLAY");
 	pandemicOverlay:SetAllPoints(button);
-	pandemicOverlay:SetTexture(ICON_TEXTURE_PATH);
 	pandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
 	pandemicOverlay:Hide();
 	button:AddPandemicRegion(pandemicOverlay);
 
 	local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate");
-	cooldown:SetAllPoints(icon);
+	cooldown:ClearAllPoints();
+	cooldown:SetPoint("TOPLEFT", icon, "TOPLEFT", 0, 0);
+	cooldown:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 0, 0);
 	cooldown:SetReverse(true);
 	cooldown:SetDrawEdge(false);
 	cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers);
-	cooldown:SetSwipeTexture(ICON_TEXTURE_PATH);
 	cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
+	button.AuraIconTexture = icon;
+	button.PandemicOverlay = pandemicOverlay;
+	button.Cooldown = cooldown;
+
+	AuraDataAddon.ApplyTextureToButton(button);
 
 	local cdText = cooldown:GetCountdownFontString();
 	if cdText then
@@ -87,10 +288,7 @@ local function InitializeAuraButton(button)
 	if not InCombatLockdown() then
 		button:EnableMouse(false);
 	end
-
-	button.AuraIconTexture = icon;
-	button.PandemicOverlay = pandemicOverlay;
-	button.Cooldown = cooldown;
+	
 	table.insert(activeAuraButtons, button);
 end
 
@@ -412,6 +610,56 @@ initFrame:SetScript("OnEvent", function(self, event, addonName)
 	if addonName == AddonName then
 		if debugAA then print("ActionAuras: ADDON_LOADED received for " .. addonName); end
 		ActionAuras_DB = ActionAuras_DB or {};
+
+		if ActionAuras_DB.NormalColor == nil then
+			ActionAuras_DB.NormalColor = CopyTable(Defaults.NormalColor);
+		end
+		AuraDataAddon.NormalColor = CreateColor(
+			ActionAuras_DB.NormalColor.r,
+			ActionAuras_DB.NormalColor.g,
+			ActionAuras_DB.NormalColor.b,
+			ActionAuras_DB.NormalColor.a
+		);
+
+		if ActionAuras_DB.PandemicColor == nil then
+			ActionAuras_DB.PandemicColor = CopyTable(Defaults.PandemicColor);
+		end
+		AuraDataAddon.PandemicColor = CreateColor(
+			ActionAuras_DB.PandemicColor.r,
+			ActionAuras_DB.PandemicColor.g,
+			ActionAuras_DB.PandemicColor.b,
+			ActionAuras_DB.PandemicColor.a
+		);
+
+		if ActionAuras_DB.BackgroundColor == nil then
+			ActionAuras_DB.BackgroundColor = CopyTable(Defaults.BackgroundColor);
+		end
+		AuraDataAddon.BackgroundColor = CreateColor(
+			ActionAuras_DB.BackgroundColor.r,
+			ActionAuras_DB.BackgroundColor.g,
+			ActionAuras_DB.BackgroundColor.b,
+			ActionAuras_DB.BackgroundColor.a
+		);
+
+		if ActionAuras_DB.countdownColor == nil then
+			ActionAuras_DB.countdownColor = CopyTable(Defaults.countdownColor);
+		end
+		AuraDataAddon.countdownColor = CreateColor(
+			ActionAuras_DB.countdownColor.r,
+			ActionAuras_DB.countdownColor.g,
+			ActionAuras_DB.countdownColor.b,
+			ActionAuras_DB.countdownColor.a
+		);
+
+		if ActionAuras_DB.textureKey == nil then
+			ActionAuras_DB.textureKey = Defaults.textureKey;
+		end
+		AuraDataAddon.textureKey = ActionAuras_DB.textureKey;
+
+		if ActionAuras_DB.desaturateTexture == nil then
+			ActionAuras_DB.desaturateTexture = Defaults.desaturateTexture;
+		end
+		AuraDataAddon.desaturateTexture = ActionAuras_DB.desaturateTexture;
 
 		if ActionAuras_DB.iconSize == nil then
 			ActionAuras_DB.iconSize = 45;
