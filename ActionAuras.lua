@@ -18,6 +18,8 @@ local Defaults = {
 	countdownSize = 16,
 	countdownX = 0,
 	countdownY = 0,
+	auraX = 0,
+	auraY = 0,
 };
 AuraDataAddon.Defaults = Defaults;
 
@@ -35,6 +37,8 @@ AuraDataAddon.hideCountdownNumbers = true;
 AuraDataAddon.countdownSize = 16;
 AuraDataAddon.countdownX = 0;
 AuraDataAddon.countdownY = 0;
+AuraDataAddon.auraX = 0;
+AuraDataAddon.auraY = 0;
 
 local Cooldown_Textures = {
 	{
@@ -56,6 +60,21 @@ local Cooldown_Textures = {
 		key = "ActionAurasOcto",
 		name = "[PH] Action Auras Octagon",
 		texture = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_Octo.png",
+	},
+	{
+		key = "SquareMask",
+		name = "[PH] SquareMask",
+		texture = 4733159,
+	},
+	{
+		key = "PerksSquareGoldMask",
+		name = "[PH] PerksSquareGoldMask",
+		texture = 6715404,
+	},
+	{
+		key = "CircleMask",
+		name = "[PH] CircleMask",
+		texture = 3528314,
 	},
 	{
 		key = "delves-curios-icon-border",
@@ -170,6 +189,12 @@ local build = select(4, GetBuildInfo());
 local IsForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT;
 AuraDataAddon.IsForever = IsForever;
 local activeAuraButtons = {};
+local trackedRecords = {};
+local recordsBySpellID = {};
+local recordsByItemID = {};
+local targetContainers = {};
+local containerPool = {};
+local containerCount = 0;
 
 function AuraDataAddon.GetCurrentTextureConfig()
 	for _, item in ipairs(AuraDataAddon.Cooldown_Textures) do
@@ -225,6 +250,17 @@ function AuraDataAddon.ApplyTextureToButton(button)
 	end
 	if button.Cooldown then
 		AuraDataAddon.ApplySwipeTexture(button.Cooldown, config);
+	end
+end
+
+function AuraDataAddon.RefreshAuraOffset()
+	if trackedRecords then
+		for _, record in ipairs(trackedRecords) do
+			if record.container and record.anchoredTo then
+				record.container:ClearAllPoints();
+				record.container:SetPoint("CENTER", record.anchoredTo, "CENTER", AuraDataAddon.auraX, AuraDataAddon.auraY);
+			end
+		end
 	end
 end
 
@@ -380,13 +416,6 @@ function AuraDataAddon.RefreshCooldownNumbers()
 		end
 	end
 end
-
-local trackedRecords = {};
-local recordsBySpellID = {};
-local recordsByItemID = {};
-local targetContainers = {};
-local containerPool = {};
-local containerCount = 0;
 
 local GROUP_KEY = "TrackedAura";
 
@@ -655,6 +684,16 @@ initFrame:SetScript("OnEvent", function(self, event, addonName)
 			ActionAuras_DB.textureKey = Defaults.textureKey;
 		end
 		AuraDataAddon.textureKey = ActionAuras_DB.textureKey;
+
+		if ActionAuras_DB.auraX == nil then
+			ActionAuras_DB.auraX = Defaults.auraX;
+		end
+		AuraDataAddon.auraX = ActionAuras_DB.auraX;
+
+		if ActionAuras_DB.auraY == nil then
+			ActionAuras_DB.auraY = Defaults.auraY;
+		end
+		AuraDataAddon.auraY = ActionAuras_DB.auraY;
 
 		if ActionAuras_DB.desaturateTexture == nil then
 			ActionAuras_DB.desaturateTexture = Defaults.desaturateTexture;
@@ -930,13 +969,11 @@ local function ApplyAnchors()
 			if not container then
 				container = AcquireAuraContainer(record.auraEntry);
 				record.container = container;
-				record.anchoredTo = nil;
 			end
-			if record.anchoredTo ~= button then
-				container:ClearAllPoints();
-				container:SetPoint("CENTER", button, "CENTER", 0, 0);
-				record.anchoredTo = button;
-			end
+			container:ClearAllPoints();
+			container:SetPoint("CENTER", button, "CENTER", AuraDataAddon.auraX, AuraDataAddon.auraY);
+			record.anchoredTo = button;
+
 			if record.isTarget then
 				table.insert(targetContainers, container);
 			end

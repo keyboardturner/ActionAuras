@@ -8,6 +8,7 @@ AuraDataAddon.countdownColor = AuraDataAddon.countdownColor;
 
 local APPEARANCE_FRAME_WIDTH = 300;
 local APPEARANCE_FRAME_GAP = 3;
+local ACTION_BUTTON_SIZE = 45;
 
 local AppearancePreviewFrame;
 local AppearanceOptionsContainer;
@@ -18,6 +19,7 @@ local function CreateAppearancePreviewFrame(parent)
 	frame:SetPoint("TOPLEFT", parent, "TOPRIGHT", APPEARANCE_FRAME_GAP, 0);
 	frame:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", APPEARANCE_FRAME_GAP + APPEARANCE_FRAME_WIDTH, 0);
 	frame:SetFrameStrata(parent:GetFrameStrata());
+	frame.previewScale = 1;
 
 	local closeButton = CreateFrame("Button", nil, frame, "UIPanelCloseButton");
 	closeButton:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0);
@@ -31,31 +33,58 @@ local function CreateAppearancePreviewFrame(parent)
 	title:SetPoint("TOP", frame, "TOP", 0, -16);
 	title:SetText("[PH] Aura Preview");
 
-	local previewContainer = CreateFrame("Frame", nil, frame, "BackdropTemplate");
-	previewContainer:SetSize(80, 80);
-	previewContainer:SetPoint("CENTER", frame, "CENTER", 0, 20);
-	previewContainer:SetBackdrop({
-		bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+	local backdropInfo = {
+		bgFile = "interface\\reforging\\itemupgradetooltipfullmask",
 		edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-		tile = true, tileSize = 16, edgeSize = 16,
-		insets = { left = 4, right = 4, top = 4, bottom = 4 }
-	});
-	previewContainer:SetBackdropColor(0.1, 0.1, 0.1, 1);
-	previewContainer:SetBackdropBorderColor(0.4, 0.4, 0.4, 1);
+		tile = false,
+		tileEdge = true,
+		tileSize = 8,
+		edgeSize = 8,
+		insets = { left = 1, right = 1, top = 1, bottom = 1 },
+	};
+
+	local dummyBounds = CreateFrame("Frame", nil, frame, "BackdropTemplate");
+	dummyBounds:SetBackdrop(backdropInfo);
+	dummyBounds:SetSize(APPEARANCE_FRAME_WIDTH - 20, 180);
+	dummyBounds:SetPoint("TOP", frame, "TOP", 0, -40);
+
+	local dummyPlate = CreateFrame("Frame", nil, dummyBounds, "BackdropTemplate");
+	dummyPlate:SetSize(45, 45);
+	dummyPlate:SetPoint("CENTER", 0, 0);
+
+	local bg = dummyPlate:CreateTexture(nil, "BACKGROUND");
+	bg:SetAllPoints();
+	bg:SetAtlas("transmog-setCard-transmogrified");
+
+	local actionIcon = dummyPlate:CreateTexture(nil, "ARTWORK");
+	actionIcon:SetAllPoints(dummyPlate);
+	actionIcon:SetTexture(136081); --interface/icons/spell_nature_rejuvenation.blp
+	dummyPlate.Icon = actionIcon;
 
 	local config = AuraDataAddon.GetCurrentTextureConfig();
 	local initialSize = AuraDataAddon.iconSize or 45;
 
-	local previewButton = CreateFrame("Button", nil, previewContainer);
+	local previewButton = CreateFrame("Button", nil, dummyBounds);
 	previewButton:SetSize(initialSize, initialSize);
-	previewButton:SetPoint("CENTER", previewContainer, "CENTER", 0, 0);
+	previewButton.elapsedSinceStart = 0;
 
-	local icon = previewButton:CreateTexture(nil, "ARTWORK");
-	icon:SetSize(45, 45);
-	icon:SetPoint("CENTER", previewButton, "CENTER");
-	icon:SetTexture(136081); --interface/icons/spell_nature_rejuvenation.blp
-	icon:SetVertexColor(1, 1, 1, 1);
-	previewButton.Icon = icon;
+	local function UpdateDummyPlate()
+		local auraSize = AuraDataAddon.iconSize or 45;
+		local w = math.max(auraSize, ACTION_BUTTON_SIZE);
+		local h = w;
+		local maxW = dummyBounds:GetWidth() - 20;
+		local maxH = dummyBounds:GetHeight() - 20;
+		local scale = math.min(maxW / w, maxH / h, 1);
+		frame.previewScale = scale;
+
+		dummyPlate:SetSize(ACTION_BUTTON_SIZE * scale, ACTION_BUTTON_SIZE * scale);
+		dummyPlate:SetPoint("CENTER", dummyBounds, "CENTER", 0, 0);
+
+		local posX = (AuraDataAddon.auraX or 0) * scale;
+		local posY = (AuraDataAddon.auraY or 0) * scale;
+		previewButton:ClearAllPoints();
+		previewButton:SetPoint("CENTER", dummyPlate, "CENTER", posX, posY);
+	end
 
 	local normalBorder = previewButton:CreateTexture(nil, "ARTWORK", nil, 1);
 	normalBorder:SetSize(initialSize, initialSize);
@@ -78,6 +107,7 @@ local function CreateAppearancePreviewFrame(parent)
 	cooldown:SetPoint("BOTTOMRIGHT", previewButton, "BOTTOMRIGHT", 0, 0);
 	cooldown:SetReverse(true);
 	cooldown:SetDrawEdge(false);
+	cooldown:SetDrawSwipe(true);
 	cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers);
 	AuraDataAddon.ApplySwipeTexture(cooldown, config);
 
@@ -92,22 +122,153 @@ local function CreateAppearancePreviewFrame(parent)
 
 	previewButton.Cooldown = cooldown;
 	frame.PreviewButton = previewButton;
+	frame.UpdateDummyPlate = UpdateDummyPlate;
 
-	local elapsedSinceStart = 0;
+	previewButton:EnableMouse(true);
+	local dragOffsetX, dragOffsetY = 0, 0;
+
+	previewButton:SetScript("OnMouseDown", function(self, button)
+		if button ~= "LeftButton" then return; end
+		local scale = UIParent:GetEffectiveScale();
+		local mouseX, mouseY = GetCursorPosition();
+		mouseX, mouseY = mouseX / scale, mouseY / scale;
+
+		local iconX, iconY = self:GetCenter();
+		dragOffsetX = mouseX - iconX;
+		dragOffsetY = mouseY - iconY;
+
+		self:SetScript("OnUpdate", function(self)
+			local mx, my = GetCursorPosition();
+			mx, my = mx / scale, my / scale;
+
+			local halfW = self:GetWidth() / 2;
+			local halfH = self:GetHeight() / 2;
+
+			local targetX = mx - dragOffsetX;
+			local targetY = my - dragOffsetY;
+			targetX = math.max(dummyBounds:GetLeft() + halfW, math.min(dummyBounds:GetRight() - halfW, targetX));
+			targetY = math.max(dummyBounds:GetBottom() + halfH, math.min(dummyBounds:GetTop() - halfH, targetY));
+
+			self:ClearAllPoints();
+			self:SetPoint("CENTER", UIParent, "BOTTOMLEFT", targetX, targetY);
+		end);
+	end);
+
+	previewButton:SetScript("OnMouseUp", function(self, button)
+		if button ~= "LeftButton" then return; end
+		self:SetScript("OnUpdate", nil);
+
+		local dpX, dpY = dummyPlate:GetCenter();
+		local icX, icY = self:GetCenter();
+		local dX = icX - dpX;
+		local dY = icY - dpY;
+
+		local realX = dX / frame.previewScale;
+		local realY = dY / frame.previewScale;
+
+		AuraDataAddon.auraX = realX;
+		ActionAuras_DB.auraX = realX;
+		AuraDataAddon.auraY = realY;
+		ActionAuras_DB.auraY = realY;
+
+		if AuraDataAddon.RefreshAuraOffset then
+			AuraDataAddon.RefreshAuraOffset();
+		end
+
+		self:ClearAllPoints();
+		self:SetPoint("CENTER", dummyPlate, "CENTER", dX, dY);
+
+		self.elapsedSinceStart = 0;
+		cooldown:SetCooldown(GetTime(), 10);
+		pandemicOverlay:Hide();
+
+		self:SetScript("OnUpdate", function(s, elapsed)
+			s.elapsedSinceStart = s.elapsedSinceStart + elapsed;
+			if s.elapsedSinceStart >= 10 then
+				s.elapsedSinceStart = 0;
+				cooldown:SetCooldown(GetTime(), 10);
+			end
+
+			local remaining = 10 - s.elapsedSinceStart;
+			if remaining <= 5 then
+				pandemicOverlay:Show();
+			else
+				pandemicOverlay:Hide();
+			end
+		end);
+	end);
+
+	local function ResetAuraPosition(axis)
+		if axis == "X" then
+			AuraDataAddon.auraX = 0;
+			ActionAuras_DB.auraX = 0;
+		elseif axis == "Y" then
+			AuraDataAddon.auraY = 0;
+			ActionAuras_DB.auraY = 0;
+		end
+
+		if AuraDataAddon.RefreshAuraOffset then
+			AuraDataAddon.RefreshAuraOffset();
+		end
+		UpdateDummyPlate();
+	end
+
+	local vLine = CreateFrame("Button", nil, dummyBounds);
+	vLine:SetWidth(4);
+	vLine:SetPoint("TOP", dummyBounds, "TOP", 0, 0);
+	vLine:SetPoint("BOTTOM", dummyBounds, "BOTTOM", 0, 0);
+	vLine:SetFrameLevel(dummyPlate:GetFrameLevel() + 1);
+	local vTex = vLine:CreateTexture(nil, "BACKGROUND");
+	vTex:SetAllPoints();
+	vTex:SetColorTexture(0, 1, 1, 0.2);
+	vLine:SetScript("OnEnter", function(self)
+		vTex:SetColorTexture(0, 1, 1, 0.6);
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText("[PH] Align Horizontally / Reset X Offset", 1, 1, 1);
+		GameTooltip:Show();
+	end);
+	vLine:SetScript("OnLeave", function()
+		vTex:SetColorTexture(0, 1, 1, 0.2);
+		GameTooltip_Hide();
+	end);
+	vLine:SetScript("OnClick", function() ResetAuraPosition("X"); end);
+
+	local hLine = CreateFrame("Button", nil, dummyBounds);
+	hLine:SetHeight(4);
+	hLine:SetPoint("LEFT", dummyBounds, "LEFT", 0, 0);
+	hLine:SetPoint("RIGHT", dummyBounds, "RIGHT", 0, 0);
+	hLine:SetFrameLevel(dummyPlate:GetFrameLevel() + 1);
+	local hTex = hLine:CreateTexture(nil, "BACKGROUND");
+	hTex:SetAllPoints();
+	hTex:SetColorTexture(0, 1, 1, 0.2);
+	hLine:SetScript("OnEnter", function(self)
+		hTex:SetColorTexture(0, 1, 1, 0.6);
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText("[PH] Align Vertically / Reset Y Offset", 1, 1, 1);
+		GameTooltip:Show();
+	end);
+	hLine:SetScript("OnLeave", function()
+		hTex:SetColorTexture(0, 1, 1, 0.2);
+		GameTooltip_Hide();
+	end);
+	hLine:SetScript("OnClick", function() ResetAuraPosition("Y"); end);
+
+	previewButton:SetFrameLevel(vLine:GetFrameLevel() + 2);
 
 	frame:SetScript("OnShow", function()
-		elapsedSinceStart = 0;
+		previewButton.elapsedSinceStart = 0;
+		UpdateDummyPlate();
 		cooldown:SetCooldown(GetTime(), 10);
 		pandemicOverlay:Hide();
 
 		previewButton:SetScript("OnUpdate", function(self, elapsed)
-			elapsedSinceStart = elapsedSinceStart + elapsed;
-			if elapsedSinceStart >= 10 then
-				elapsedSinceStart = 0;
+			self.elapsedSinceStart = self.elapsedSinceStart + elapsed;
+			if self.elapsedSinceStart >= 10 then
+				self.elapsedSinceStart = 0;
 				cooldown:SetCooldown(GetTime(), 10);
 			end
 
-			local remaining = 10 - elapsedSinceStart;
+			local remaining = 10 - self.elapsedSinceStart;
 			if remaining <= 5 then
 				pandemicOverlay:Show();
 			else
@@ -132,10 +293,11 @@ local function RefreshAppearancePreview()
 	local size = AuraDataAddon.iconSize or 45;
 	local config = AuraDataAddon.GetCurrentTextureConfig();
 	pb:SetSize(size, size);
-	pb.Icon:SetSize(45, 45);
+	if AppearancePreviewFrame.UpdateDummyPlate then
+		AppearancePreviewFrame.UpdateDummyPlate();
+	end
 	pb.NormalBorder:SetSize(size, size);
 	pb.PandemicOverlay:SetSize(size, size);
-	pb.Cooldown:SetSize(size, size);
 	AuraDataAddon.ApplyBorderTexture(pb.NormalBorder, config);
 	AuraDataAddon.ApplyBorderTexture(pb.PandemicOverlay, config);
 	AuraDataAddon.ApplySwipeTexture(pb.Cooldown, config);
@@ -143,6 +305,14 @@ local function RefreshAppearancePreview()
 	pb.PandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
 	pb.Cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
 	pb.Cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers);
+
+	pb.elapsedSinceStart = 0;
+	if pb.Cooldown then
+		pb.Cooldown:SetCooldown(GetTime(), 10);
+	end
+	if pb.PandemicOverlay then
+		pb.PandemicOverlay:Hide();
+	end
 
 	local cdText = pb.Cooldown:GetCountdownFontString();
 	if cdText then
@@ -350,6 +520,15 @@ local function InitializeAppearanceColorSwatch(button, data)
 					ApplyColor(c.r, c.g, c.b, c.a);
 				end);
 				if not AuraDataAddon.ColorClipboard then pasteBtn:SetEnabled(false); end
+
+				rootDescription:CreateButton("[PH] Class Color", function()
+					local _, classFilename = UnitClass("player");
+					local classColor = C_ClassColor.GetClassColor(classFilename);
+					if classColor then
+						local current = data.getColorFunc();
+						ApplyColor(classColor.r, classColor.g, classColor.b, current.a);
+					end
+				end);
 
 				rootDescription:CreateButton(RESET_TO_DEFAULT, function()
 					if data.defaultColor then
