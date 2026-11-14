@@ -34,6 +34,58 @@ StaticPopupDialogs["ACTIONAURAS_RESTORE_CLASS_DEFAULTS"] = {
 	preferredIndex = 3,
 };
 
+local MeowFrameMixin = {};
+
+MeowFrameMixin.SoundFileList = {
+	-- baby murloc
+	657586, 657588, 657590, 657592, 657594,
+	657596, 657598, 544712, 544713, 544715,
+
+	-- baby croc
+	544686, 544685, 544687, 544683, 544684,
+};
+
+function MeowFrameMixin:OnLoad()
+	self.clickCount = 0;
+	self.clickThreshold = 20;
+	self.timeFrame = .2;
+	self.lastClickTime = 0;
+
+	self:RegisterForClicks("AnyDown", "AnyUp");
+end
+
+function MeowFrameMixin:OnClick(button, down)
+	local portrait = self:GetParent().PortraitContainer.portrait;
+	local currentTime = GetTime();
+
+	if not down then
+		portrait:SetTexCoord(0.03, 1, 0.03, 1);
+	else
+		portrait:SetTexCoord(0.05, 0.98, 0.05, 0.98);
+	end
+
+	if currentTime - self.lastClickTime > self.timeFrame then
+		self:ResetClicks();
+	end
+
+	self.clickCount = self.clickCount + 1;
+	self.lastClickTime = currentTime;
+
+	if self.clickCount >= self.clickThreshold then
+		self:ResetClicks();
+		self:Mrow();
+	end
+end
+
+function MeowFrameMixin:ResetClicks()
+	self.clickCount = 0;
+end
+
+function MeowFrameMixin:Mrow()
+	local sound = self.SoundFileList[math.random(1, #self.SoundFileList)];
+	PlaySoundFile(sound, "SFX");
+end
+
 AuraSettingsListHeaderMixin = CreateFromMixins(ListHeaderMixin, ListHeaderVisualMixin);
 AuraSettingsIconButtonMixin = {};
 
@@ -1363,6 +1415,18 @@ AuraDataAddon:RestoreFrameSettings(AuraSettingsFrame, "SettingsFrame");
 tinsert(UISpecialFrames, "ActionAurasSettingsFrame");
 
 Mixin(AuraSettingsFrame, AuraSettingsFrameMixin);
+
+local meowButton = CreateFrame("Button", nil, AuraSettingsFrame);
+meowButton:SetAllPoints(AuraSettingsFrame.PortraitContainer.portrait);
+
+if FrameUtil and FrameUtil.SpecializeFrameWithMixins then
+	FrameUtil.SpecializeFrameWithMixins(meowButton, MeowFrameMixin);
+else
+	Mixin(meowButton, MeowFrameMixin);
+end
+
+meowButton:OnLoad();
+meowButton:SetScript("OnClick", meowButton.OnClick);
 
 local inset = CreateFrame("Frame", nil, AuraSettingsFrame, "InsetFrameTemplate");
 inset:SetPoint("TOPLEFT", AuraSettingsFrame, "TOPLEFT", 8, -60);
