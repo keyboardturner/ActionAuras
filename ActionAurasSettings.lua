@@ -11,6 +11,7 @@ local SELECTED_TEXTURE_PADDING = 1;
 local CUSTOMIZATION_FRAME_WIDTH = 300;
 local CUSTOMIZATION_FRAME_GAP = 3;
 local CUSTOMIZATION_ICON_SIZE = 32;
+local USE_ACTIVE_PROFILE_TEXT = "[PH] Use Active Profile";
 local AuraSettingsFrame
 
 StaticPopupDialogs["ACTIONAURAS_RESTORE_CLASS_DEFAULTS"] = {
@@ -337,6 +338,7 @@ function AuraCustomizationFrameMixin:SetEntry(entry)
 	if self.DisableCheckbox then
 		self.DisableCheckbox:SetChecked(entry.disabled or false);
 	end
+	self:RefreshProfileDropdown();
 
 	local actionID = entry.spellID or entry.itemID or 0;
 	self.ActionLabel:SetText(string.format("[PH] Targeted Action: %s", entry.name));
@@ -504,6 +506,62 @@ function AuraCustomizationFrameMixin:OnAuraEditBoxChanged()
 
 	self:SetAuraList(newAuras);
 	self.AuraEditBox:ClearFocus();
+end
+
+local function GetValidEntryProfile(entry)
+	local profile = entry and entry.dbEntry and entry.dbEntry.profile;
+	if profile and not (ActionAuras_DB and ActionAuras_DB.Profiles and ActionAuras_DB.Profiles[profile]) then
+		return nil;
+	end
+	return profile;
+end
+
+function AuraCustomizationFrameMixin:RefreshProfileDropdown()
+	if not self.ProfileDropdown then return; end
+	self.ProfileDropdown:SetDefaultText(GetValidEntryProfile(self.entry) or USE_ACTIVE_PROFILE_TEXT);
+	self.ProfileDropdown:GenerateMenu();
+end
+
+function AuraCustomizationFrameMixin:EnsureDBEntry()
+	local entry = self.entry;
+	if not entry then return nil; end
+	if entry.dbEntry then
+		return entry.dbEntry;
+	end
+
+	local wrapper = entry.wrapper;
+	local actionID = entry.spellID or entry.itemID;
+	if not wrapper or actionID == nil then
+		return nil;
+	end
+
+	local kind = entry.itemID and "item" or "spell";
+	local oldSignature = AuraDataAddon.GetEntrySignature(kind, actionID, wrapper[actionID]);
+
+	local dbEntry = { auras = entry.auras };
+	wrapper[actionID] = dbEntry;
+	entry.dbEntry = dbEntry;
+
+	local seen = ActionAuras_DB and ActionAuras_DB.seenDefaults;
+	if seen and seen[oldSignature] then
+		seen[AuraDataAddon.GetEntrySignature(kind, actionID, dbEntry)] = true;
+	end
+
+	return dbEntry;
+end
+
+function AuraCustomizationFrameMixin:SetEntryProfile(profileName)
+	if self.suppressEvents or not self.entry then return; end
+
+	local dbEntry = self:EnsureDBEntry();
+	if not dbEntry then return; end
+
+	dbEntry.profile = profileName;
+	self:RefreshProfileDropdown();
+
+	if self.owner then
+		self.owner:Refresh();
+	end
 end
 
 local function CreateCustomizationFrame(parent)
@@ -755,6 +813,53 @@ local function CreateCustomizationFrame(parent)
 		end
 	end);
 	customizationFrame.DisableCheckbox = disableCheckbox;
+
+	local profileLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	profileLabel:SetPoint("TOPLEFT", disableCheckbox, "BOTTOMLEFT", 6, -12);
+	profileLabel:SetText("[PH] Appearance Profile");
+	customizationFrame.ProfileLabel = profileLabel;
+
+	local profileDropdown = CreateFrame("DropdownButton", nil, customizationFrame, "WowStyle1DropdownTemplate");
+	profileDropdown:SetPoint("TOPLEFT", profileLabel, "BOTTOMLEFT", 0, -4);
+	profileDropdown:SetWidth(CUSTOMIZATION_FRAME_WIDTH - 50);
+	profileDropdown:SetDefaultText(USE_ACTIVE_PROFILE_TEXT);
+	customizationFrame.ProfileDropdown = profileDropdown;
+
+	profileDropdown:SetupMenu(function(dropdown, rootDescription)
+		rootDescription:SetScrollMode(300);
+
+		local function GetCurrent()
+			return GetValidEntryProfile(customizationFrame.entry);
+		end
+
+		rootDescription:CreateRadio(USE_ACTIVE_PROFILE_TEXT,
+			function() return GetCurrent() == nil; end,
+			function() customizationFrame:SetEntryProfile(nil); end
+		);
+		rootDescription:CreateDivider();
+
+		local names = AuraDataAddon.GetProfileNames and AuraDataAddon.GetProfileNames() or {};
+		for _, name in ipairs(names) do
+			rootDescription:CreateRadio(name,
+				function() return GetCurrent() == name; end,
+				function() customizationFrame:SetEntryProfile(name); end
+			);
+		end
+	end);
+
+	local profileHint = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall");
+	profileHint:SetPoint("TOPLEFT", profileDropdown, "BOTTOMLEFT", 0, -4);
+	profileHint:SetPoint("RIGHT", customizationFrame, "RIGHT", -16, 0);
+	profileHint:SetJustifyH("LEFT");
+	profileHint:SetWordWrap(true);
+	profileHint:SetText("[PH] Overrides the active appearance profile for this entry only.");
+	customizationFrame.ProfileHint = profileHint;
+
+	AuraDataAddon.RefreshEntryProfileUI = function()
+		if customizationFrame:IsShown() and customizationFrame.entry then
+			customizationFrame:RefreshProfileDropdown();
+		end
+	end;
 
 	customizationFrame:Hide();
 	return customizationFrame;

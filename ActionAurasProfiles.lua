@@ -189,8 +189,8 @@ function AuraDataAddon.LoadProfile(profileName, silent)
 		AuraDataAddon.SaveActiveProfile();
 	end
 
-	ApplyAppearance(profile);
 	loadedProfileName = profileName;
+	ApplyAppearance(profile);
 
 	if not silent then
 		print(string.format("[PH] Profile '%s' loaded.", profileName));
@@ -241,6 +241,50 @@ function AuraDataAddon.SetProfileForCurrentSpec(profileName)
 		char.specs[specIndex] = nil;
 	end
 	AuraDataAddon.CheckForLinkedProfile();
+end
+
+function AuraDataAddon.GetProfileAppearance(profileName)
+	if not profileName or profileName == loadedProfileName then return nil; end
+	local data = EnsureDB().Profiles[profileName];
+	if not data then return nil; end
+
+	local resolved = {};
+	for _, key in ipairs(APPEARANCE_KEYS) do
+		local value = data[key];
+		if value == nil then
+			value = GetDefaultValue(key);
+		end
+		if COLOR_KEYS[key] then
+			value = CreateColor(value.r, value.g, value.b, value.a);
+		end
+		resolved[key] = value;
+	end
+	return resolved;
+end
+
+AuraDataAddon.GetProfileNames = GetSortedProfileNames;
+
+local function ForEachTrackedEntry(callback)
+	for _, list in ipairs({ AuraDataAddon.spellData or {}, AuraDataAddon.itemData or {} }) do
+		for _, wrapper in ipairs(list) do
+			if type(wrapper) == "table" then
+				for _, entry in pairs(wrapper) do
+					if type(entry) == "table" then
+						callback(entry);
+					end
+				end
+			end
+		end
+	end
+end
+
+local function NotifyEntryOverridesChanged()
+	if AuraDataAddon.RefreshContainers then
+		AuraDataAddon.RefreshContainers();
+	end
+	if AuraDataAddon.RefreshEntryProfileUI then
+		AuraDataAddon.RefreshEntryProfileUI();
+	end
 end
 
 local function TrimName(name)
@@ -301,8 +345,15 @@ function AuraDataAddon.RenameProfile(oldName, rawNewName)
 		loadedProfileName = newName;
 	end
 
+	ForEachTrackedEntry(function(entry)
+		if entry.profile == oldName then
+			entry.profile = newName;
+		end
+	end);
+
 	print(string.format("[PH] Profile '%s' renamed to '%s'.", oldName, newName));
 	if UpdateProfileUI then UpdateProfileUI(); end
+	NotifyEntryOverridesChanged();
 	return true;
 end
 
@@ -327,8 +378,15 @@ function AuraDataAddon.DeleteProfile(name)
 		loadedProfileName = nil;
 	end
 
+	ForEachTrackedEntry(function(entry)
+		if entry.profile == name then
+			entry.profile = nil;
+		end
+	end);
+
 	print(string.format("[PH] Profile '%s' deleted.", name));
 	AuraDataAddon.CheckForLinkedProfile();
+	NotifyEntryOverridesChanged();
 	return true;
 end
 
@@ -387,7 +445,7 @@ StaticPopupDialogs["ACTIONAURAS_RENAME_PROFILE"] = {
 };
 
 StaticPopupDialogs["ACTIONAURAS_DELETE_PROFILE"] = {
-	text = "[PH] Delete profile '%s'? Characters and specializations using it will fall back to another profile.",
+	text = "[PH] Delete profile '%s'? Characters, specializations and individual aura entries using it will fall back to another profile.",
 	button1 = YES,
 	button2 = NO,
 	OnAccept = function(self, profileName)

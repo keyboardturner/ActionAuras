@@ -196,16 +196,47 @@ local targetContainers = {};
 local containerPool = {};
 local containerCount = 0;
 
-function AuraDataAddon.GetCurrentTextureConfig()
+function AuraDataAddon.ResolveAppearance(profileName)
+	if profileName and AuraDataAddon.GetProfileAppearance then
+		local resolved = AuraDataAddon.GetProfileAppearance(profileName);
+		if resolved then
+			return resolved;
+		end
+	end
+	return AuraDataAddon;
+end
+
+local function GetEntryProfileName(auraEntry)
+	return type(auraEntry) == "table" and auraEntry.profile or nil;
+end
+
+local function FindOwningContainer(frame)
+	local parent = frame:GetParent();
+	while parent do
+		if parent.isActionAurasContainer then
+			return parent;
+		end
+		parent = parent.GetParent and parent:GetParent() or nil;
+	end
+	return nil;
+end
+
+function AuraDataAddon.GetButtonAppearance(button)
+	local container = button and button.aaContainer;
+	return AuraDataAddon.ResolveAppearance(container and container.profileOverride);
+end
+
+function AuraDataAddon.GetCurrentTextureConfig(appearance)
+	local textureKey = (appearance or AuraDataAddon).textureKey;
 	for _, item in ipairs(AuraDataAddon.Cooldown_Textures) do
-		if item.key == AuraDataAddon.textureKey then
+		if item.key == textureKey then
 			return item;
 		end
 	end
 	return AuraDataAddon.Cooldown_Textures[1];
 end
 
-function AuraDataAddon.ApplyBorderTexture(texture, config)
+function AuraDataAddon.ApplyBorderTexture(texture, config, appearance)
 	local info = config.atlas and C_Texture.GetAtlasInfo(config.atlas);
 	if info and (info.file or info.filename) then
 		texture:SetTexture(info.file or info.filename);
@@ -217,10 +248,10 @@ function AuraDataAddon.ApplyBorderTexture(texture, config)
 		texture:SetTexture(config.texture);
 		texture:SetTexCoord(0, 1, 0, 1);
 	end
-	texture:SetDesaturated(AuraDataAddon.desaturateTexture);
+	texture:SetDesaturated((appearance or AuraDataAddon).desaturateTexture);
 end
 
-function AuraDataAddon.ApplySwipeTexture(cooldown, config)
+function AuraDataAddon.ApplySwipeTexture(cooldown, config, appearance)
 	local file = config.texture;
 	local low, high = CreateVector2D(0, 0), CreateVector2D(1, 1);
 
@@ -235,21 +266,22 @@ function AuraDataAddon.ApplySwipeTexture(cooldown, config)
 
 	cooldown:SetSwipeTexture(file, 1, 1, 1, 1);
 	cooldown:SetTexCoordRange(low, high);
-	cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
+	cooldown:SetSwipeColor((appearance or AuraDataAddon).BackgroundColor:GetRGBA());
 end
 
-function AuraDataAddon.ApplyTextureToButton(button)
+function AuraDataAddon.ApplyTextureToButton(button, appearance)
 	if not button then return; end
-	local config = AuraDataAddon.GetCurrentTextureConfig();
+	appearance = appearance or AuraDataAddon.GetButtonAppearance(button);
+	local config = AuraDataAddon.GetCurrentTextureConfig(appearance);
 
 	if button.AuraIconTexture then
-		AuraDataAddon.ApplyBorderTexture(button.AuraIconTexture, config);
+		AuraDataAddon.ApplyBorderTexture(button.AuraIconTexture, config, appearance);
 	end
 	if button.PandemicOverlay then
-		AuraDataAddon.ApplyBorderTexture(button.PandemicOverlay, config);
+		AuraDataAddon.ApplyBorderTexture(button.PandemicOverlay, config, appearance);
 	end
 	if button.Cooldown then
-		AuraDataAddon.ApplySwipeTexture(button.Cooldown, config);
+		AuraDataAddon.ApplySwipeTexture(button.Cooldown, config, appearance);
 	end
 end
 
@@ -257,8 +289,9 @@ function AuraDataAddon.RefreshAuraOffset()
 	if trackedRecords then
 		for _, record in ipairs(trackedRecords) do
 			if record.container and record.anchoredTo then
+				local AA = AuraDataAddon.ResolveAppearance(GetEntryProfileName(record.auraEntry));
 				record.container:ClearAllPoints();
-				record.container:SetPoint("CENTER", record.anchoredTo, "CENTER", AuraDataAddon.auraX, AuraDataAddon.auraY);
+				record.container:SetPoint("CENTER", record.anchoredTo, "CENTER", AA.auraX, AA.auraY);
 			end
 		end
 	end
@@ -283,16 +316,47 @@ local function IsEntryForThisClient(auraEntry)
 	return true;
 end
 
+local function ApplyFullAppearance(button, AA)
+	AA = AA or AuraDataAddon.GetButtonAppearance(button);
+
+	button:SetSize(AA.iconSize, AA.iconSize);
+	AuraDataAddon.ApplyTextureToButton(button, AA);
+
+	if button.AuraIconTexture then
+		button.AuraIconTexture:SetVertexColor(AA.NormalColor:GetRGBA());
+	end
+	if button.PandemicOverlay then
+		button.PandemicOverlay:SetVertexColor(AA.PandemicColor:GetRGBA());
+	end
+
+	local cooldown = button.Cooldown;
+	if cooldown then
+		cooldown:SetHideCountdownNumbers(AA.hideCountdownNumbers);
+
+		local cdText = cooldown:GetCountdownFontString();
+		if cdText then
+			local fontPath, _, fontFlags = cdText:GetFont();
+			cdText:SetFont(fontPath, AA.countdownSize, fontFlags);
+			cdText:SetTextColor(AA.countdownColor:GetRGBA());
+			cdText:ClearAllPoints();
+			cdText:SetPoint("CENTER", cooldown, "CENTER", AA.countdownX, AA.countdownY);
+		end
+	end
+end
+
 local function InitializeAuraButton(button)
-	button:SetSize(AuraDataAddon.iconSize, AuraDataAddon.iconSize);
+	button.aaContainer = FindOwningContainer(button);
+	if debugAA and not button.aaContainer then
+		print("ActionAuras: could not find owning container for aura button; per-entry profile will not apply");
+	end
 
 	local icon = button:CreateTexture(nil, "ARTWORK");
 	icon:SetAllPoints(button);
-	icon:SetVertexColor(AuraDataAddon.NormalColor:GetRGBA());
+	--icon:SetVertexColor(AuraDataAddon.NormalColor:GetRGBA());
 
 	local pandemicOverlay = button:CreateTexture(nil, "OVERLAY");
 	pandemicOverlay:SetAllPoints(button);
-	pandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
+	--pandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
 	pandemicOverlay:Hide();
 	button:AddPandemicRegion(pandemicOverlay);
 
@@ -302,14 +366,15 @@ local function InitializeAuraButton(button)
 	cooldown:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 0, 0);
 	cooldown:SetReverse(true);
 	cooldown:SetDrawEdge(false);
-	cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers);
-	cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
+	--cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers);
+	--cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
 	button.AuraIconTexture = icon;
 	button.PandemicOverlay = pandemicOverlay;
 	button.Cooldown = cooldown;
 
-	AuraDataAddon.ApplyTextureToButton(button);
+	ApplyFullAppearance(button);
 
+	--[[
 	local cdText = cooldown:GetCountdownFontString();
 	if cdText then
 		local fontPath, _, fontFlags = cdText:GetFont();
@@ -318,6 +383,7 @@ local function InitializeAuraButton(button)
 		cdText:ClearAllPoints();
 		cdText:SetPoint("CENTER", cooldown, "CENTER", AuraDataAddon.countdownX, AuraDataAddon.countdownY);
 	end
+	]]
 
 	button:SetDurationCooldown(cooldown);
 
@@ -328,13 +394,25 @@ local function InitializeAuraButton(button)
 	table.insert(activeAuraButtons, button);
 end
 
+local function ApplyContainerAppearance(container)
+	for _, button in ipairs(activeAuraButtons) do
+		if not button.aaContainer then
+			button.aaContainer = FindOwningContainer(button);
+		end
+		if button.aaContainer == container then
+			ApplyFullAppearance(button);
+		end
+	end
+end
+
 function AuraDataAddon.RefreshActiveAuraColors()
 	if activeAuraButtons then
 		for _, button in ipairs(activeAuraButtons) do
 			if button and button.AuraIconTexture and button.PandemicOverlay and button.Cooldown then
-				button.AuraIconTexture:SetVertexColor(AuraDataAddon.NormalColor:GetRGBA());
-				button.PandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
-				button.Cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
+				local AA = AuraDataAddon.GetButtonAppearance(button);
+				button.AuraIconTexture:SetVertexColor(AA.NormalColor:GetRGBA());
+				button.PandemicOverlay:SetVertexColor(AA.PandemicColor:GetRGBA());
+				button.Cooldown:SetSwipeColor(AA.BackgroundColor:GetRGBA());
 			end
 		end
 	end
@@ -346,7 +424,7 @@ function AuraDataAddon.RefreshCountdownColor()
 			if button and button.Cooldown then
 				local cdText = button.Cooldown:GetCountdownFontString();
 				if cdText then
-					cdText:SetTextColor(AuraDataAddon.countdownColor:GetRGBA());
+					cdText:SetTextColor(AuraDataAddon.GetButtonAppearance(button).countdownColor:GetRGBA());
 				end
 			end
 		end
@@ -360,7 +438,7 @@ function AuraDataAddon.RefreshCountdownSize()
 				local cdText = button.Cooldown:GetCountdownFontString();
 				if cdText then
 					local fontPath, _, fontFlags = cdText:GetFont();
-					cdText:SetFont(fontPath, AuraDataAddon.countdownSize, fontFlags);
+					cdText:SetFont(fontPath, AuraDataAddon.GetButtonAppearance(button).countdownSize, fontFlags);
 				end
 			end
 		end
@@ -373,8 +451,9 @@ function AuraDataAddon.RefreshCountdownOffset()
 			if button and button.Cooldown then
 				local cdText = button.Cooldown:GetCountdownFontString();
 				if cdText then
+					local AA = AuraDataAddon.GetButtonAppearance(button);
 					cdText:ClearAllPoints();
-					cdText:SetPoint("CENTER", button.Cooldown, "CENTER", AuraDataAddon.countdownX, AuraDataAddon.countdownY);
+					cdText:SetPoint("CENTER", button.Cooldown, "CENTER", AA.countdownX, AA.countdownY);
 				end
 			end
 		end
@@ -382,10 +461,11 @@ function AuraDataAddon.RefreshCountdownOffset()
 end
 
 function AuraDataAddon.RefreshAuraSize()
-	local size = AuraDataAddon.iconSize;
+	--local size = AuraDataAddon.iconSize;
 	if activeAuraButtons then
 		for _, button in ipairs(activeAuraButtons) do
 			if button then
+				local size = AuraDataAddon.GetButtonAppearance(button).iconSize;
 				button:SetSize(size, size);
 			end
 		end
@@ -393,6 +473,7 @@ function AuraDataAddon.RefreshAuraSize()
 	if trackedRecords then
 		for _, record in ipairs(trackedRecords) do
 			if record.container then
+				local size = AuraDataAddon.ResolveAppearance(GetEntryProfileName(record.auraEntry)).iconSize;
 				record.container:SetSize(size, size);
 			end
 		end
@@ -400,18 +481,17 @@ function AuraDataAddon.RefreshAuraSize()
 	if containerPool then
 		for _, container in ipairs(containerPool) do
 			if container then
-				container:SetSize(size, size);
+				container:SetSize(AuraDataAddon.iconSize, AuraDataAddon.iconSize);
 			end
 		end
 	end
 end
 
 function AuraDataAddon.RefreshCooldownNumbers()
-	local hideCD = AuraDataAddon.hideCountdownNumbers;
 	if activeAuraButtons then
 		for _, button in ipairs(activeAuraButtons) do
 			if button and button.Cooldown then
-				button.Cooldown:SetHideCountdownNumbers(hideCD);
+				button.Cooldown:SetHideCountdownNumbers(AuraDataAddon.GetButtonAppearance(button).hideCountdownNumbers);
 			end
 		end
 	end
@@ -458,9 +538,13 @@ end
 
 local function AcquireAuraContainer(auraEntry)
 	local unit, filterString, candidateFilters, signature = BuildContainerConfig(auraEntry);
+	local profileName = GetEntryProfileName(auraEntry);
+	local A = AuraDataAddon.ResolveAppearance(profileName);
 	local container = table.remove(containerPool);
 
 	if container then
+		container.profileOverride = profileName;
+		container:SetSize(A.iconSize, A.iconSize);
 		container:Show();
 		container:SetAuraGroupMaxFrameCount(GROUP_KEY, 1);
 		if container.trackedUnit ~= unit then
@@ -477,7 +561,9 @@ local function AcquireAuraContainer(auraEntry)
 		containerCount = containerCount + 1;
 		if debugAA then print("ActionAuras: Creating new container #" .. containerCount); end
 		container = CreateFrame("AuraContainer", "ActionAuraContainer"..containerCount, UIParent, "CustomAuraContainerTemplate");
-		container:SetSize(AuraDataAddon.iconSize, AuraDataAddon.iconSize);
+		container.isActionAurasContainer = true;
+		container.profileOverride = profileName;
+		container:SetSize(A.iconSize, A.iconSize);
 		container:SetFrameStrata("HIGH");
 		container:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal);
 		container:SetFlowLayoutAnchorPoint("CENTER");
@@ -501,6 +587,8 @@ local function AcquireAuraContainer(auraEntry)
 
 	container.trackedUnit = unit;
 	container.configSignature = signature;
+
+	ApplyContainerAppearance(container);
 	return container;
 end
 
@@ -508,6 +596,7 @@ local function ReleaseAuraContainer(container)
 	container:SetAuraGroupMaxFrameCount(GROUP_KEY, 0);
 	container:Hide();
 	container:ClearAllPoints();
+	container.profileOverride = nil;
 	table.insert(containerPool, container);
 end
 
@@ -536,7 +625,7 @@ local function NormalizeItemEntry(entry)
 	return normalized;
 end
 
-local IGNORED_SIGNATURE_KEYS = { disabled = true, isCustom = true };
+local IGNORED_SIGNATURE_KEYS = { disabled = true, isCustom = true, profile = true };
 
 local function SerializeValue(value)
 	if type(value) ~= "table" then
@@ -559,6 +648,7 @@ end
 local function GetEntrySignature(kind, id, entry)
 	return kind .. ":" .. tostring(id) .. ":" .. SerializeValue(entry);
 end
+AuraDataAddon.GetEntrySignature = GetEntrySignature;
 
 local function ForEachEntry(list, callback)
 	for _, wrapper in ipairs(list or {}) do
@@ -971,7 +1061,8 @@ local function ApplyAnchors()
 				record.container = container;
 			end
 			container:ClearAllPoints();
-			container:SetPoint("CENTER", button, "CENTER", AuraDataAddon.auraX, AuraDataAddon.auraY);
+			local A = AuraDataAddon.ResolveAppearance(GetEntryProfileName(record.auraEntry));
+			container:SetPoint("CENTER", button, "CENTER", A.auraX, A.auraY);
 			record.anchoredTo = button;
 
 			if record.isTarget then
