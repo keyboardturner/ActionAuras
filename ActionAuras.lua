@@ -247,7 +247,7 @@ local flushScheduled = false;
 local FlushPendingStyles;
 
 local function AreRestrictionsActive()
-	if InCombatLockdown() then -- probably the same as combat restrictions but whatever
+	if InCombatLockdown() or UnitAffectingCombat("player") then -- probably the same as combat restrictions but whatever
 		return true;
 	end
 	if C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Combat)
