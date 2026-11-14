@@ -298,9 +298,22 @@ local function RefreshAppearancePreview()
 	end
 	pb.NormalBorder:SetSize(size, size);
 	pb.PandemicOverlay:SetSize(size, size);
-	AuraDataAddon.ApplyBorderTexture(pb.NormalBorder, config);
-	AuraDataAddon.ApplyBorderTexture(pb.PandemicOverlay, config);
-	AuraDataAddon.ApplySwipeTexture(pb.Cooldown, config);
+	if AuraDataAddon.useTrackedTexture then
+		pb.NormalBorder:SetTexture(136081);
+		pb.NormalBorder:SetTexCoord(0, 1, 0, 1);
+		pb.NormalBorder:SetDesaturated(AuraDataAddon.desaturateTexture);
+
+		pb.PandemicOverlay:SetTexture(136081);
+		pb.PandemicOverlay:SetTexCoord(0, 1, 0, 1);
+		pb.PandemicOverlay:SetDesaturated(AuraDataAddon.desaturateTexture);
+
+		pb.Cooldown:SetSwipeTexture(136081, 1, 1, 1, 1);
+		pb.Cooldown:SetTexCoordRange(CreateVector2D(0, 0), CreateVector2D(1, 1));
+	else
+		AuraDataAddon.ApplyBorderTexture(pb.NormalBorder, config);
+		AuraDataAddon.ApplyBorderTexture(pb.PandemicOverlay, config);
+		AuraDataAddon.ApplySwipeTexture(pb.Cooldown, config);
+	end
 	pb.NormalBorder:SetVertexColor(AuraDataAddon.NormalColor:GetRGBA());
 	pb.PandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
 	pb.Cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
@@ -390,6 +403,17 @@ local function InitializeAppearanceDropdown(button, data)
 			end
 		end
 	end
+
+	local function UpdateEnabledState()
+		local disabled = data.isDisabled and data.isDisabled() or false;
+		button.dropdown:SetEnabled(not disabled);
+		if disabled then
+			button.dropdownLabel:SetTextColor(0.5, 0.5, 0.5);
+		else
+			button.dropdownLabel:SetTextColor(1, 1, 1);
+		end
+	end
+	UpdateEnabledState();
 
 	button.dropdown:SetupMenu(function(dropdown, rootDescription)
 		rootDescription:SetScrollMode(300);
@@ -656,6 +680,7 @@ local function CreateAppearanceOptionsContainer(parent)
 			type = "dropdown",
 			label = "[PH] Aura Texture",
 			defaultValue = "ActionAurasDefault",
+			isDisabled = function() return AuraDataAddon.useTrackedTexture; end,
 			options = (function()
 				local opts = {};
 				for _, t in ipairs(AuraDataAddon.Cooldown_Textures) do
@@ -702,6 +727,22 @@ local function CreateAppearanceOptionsContainer(parent)
 					AuraDataAddon.RefreshTexture();
 				end
 				RefreshAppearancePreview();
+			end,
+		},
+		{
+			type = "checkbox",
+			label = "[PH] Use Tracked Aura Texture",
+			getValue = function() return AuraDataAddon.useTrackedTexture; end,
+			setValue = function(val)
+				AuraDataAddon.useTrackedTexture = val;
+				ActionAuras_DB.useTrackedTexture = val;
+				if AuraDataAddon.RefreshTexture then
+					AuraDataAddon.RefreshTexture();
+				end
+				RefreshAppearancePreview();
+				if AuraDataAddon.RefreshAppearanceUI then
+					AuraDataAddon.RefreshAppearanceUI();
+				end
 			end,
 		},
 		{

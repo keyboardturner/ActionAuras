@@ -10,6 +10,7 @@ local Defaults = {
 	textureKey = "ActionAurasDefault",
 	texturePath = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_White.png",
 	desaturateTexture = true,
+	useTrackedTexture = false,
 	hideCountdownNumbers = true,
 	NormalColor = { r = 1.0, g = 1.0, b = 1.0, a = 1.0 },
 	PandemicColor = { r = 1.0, g = 0.0, b = 0.0, a = 1.0 },
@@ -194,6 +195,7 @@ local recordsBySpellID = {};
 local recordsByItemID = {};
 local targetContainers = {};
 local containerPool = {};
+local allContainers = {};
 local containerCount = 0;
 
 function AuraDataAddon.ResolveAppearance(profileName)
@@ -210,6 +212,25 @@ local function GetEntryProfileName(auraEntry)
 	return type(auraEntry) == "table" and auraEntry.profile or nil;
 end
 
+local function GetEntryFirstAuraID(entry)
+	if entry == nil then return nil; end
+	local auraID;
+	if type(entry) == "table" then
+		local auras = entry.auras or entry;
+		auraID = auras[1];
+	else
+		auraID = entry;
+	end
+	if type(auraID) == "number" and auraID > 0 then
+		return auraID;
+	end
+	return nil;
+end
+
+local function GetStyleKey(auraEntry)
+	return tostring(GetEntryProfileName(auraEntry)) .. "|" .. tostring(GetEntryFirstAuraID(auraEntry));
+end
+
 local function FindOwningContainer(frame)
 	local parent = frame:GetParent();
 	while parent do
@@ -219,6 +240,48 @@ local function FindOwningContainer(frame)
 		parent = parent.GetParent and parent:GetParent() or nil;
 	end
 	return nil;
+end
+
+local pendingButtonRefresh = false;
+local flushScheduled = false;
+local FlushPendingStyles;
+
+local function CanAccessButton(button)
+	if InCombatLockdown() then
+		return false;
+	end
+	if C_RestrictedActions and C_RestrictedActions.IsAddOnRestrictionActive then
+		if C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Combat)
+		or C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Encounter)
+		or C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.ChallengeMode)
+		or C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.PvPMatch)
+		or C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Map) then
+			return false;
+		end
+	end
+	return true;
+end
+
+local function SchedulePendingFlush()
+	if flushScheduled then return; end
+	flushScheduled = true;
+	C_Timer.After(1, function()
+		flushScheduled = false;
+		FlushPendingStyles();
+	end);
+end
+
+local function ForEachAccessibleButton(callback)
+	for _, button in ipairs(activeAuraButtons) do
+		if CanAccessButton(button) then
+			callback(button);
+		else
+			pendingButtonRefresh = true;
+		end
+	end
+	if pendingButtonRefresh then
+		SchedulePendingFlush();
+	end
 end
 
 function AuraDataAddon.GetButtonAppearance(button)
@@ -234,6 +297,15 @@ function AuraDataAddon.GetCurrentTextureConfig(appearance)
 		end
 	end
 	return AuraDataAddon.Cooldown_Textures[1];
+end
+
+local function GetTrackedAuraTexture(button)
+	local container = button and button.aaContainer;
+	local auraID = container and GetEntryFirstAuraID(container.auraEntry);
+	if auraID then
+		return C_Spell.GetSpellTexture(auraID);
+	end
+	return nil;
 end
 
 function AuraDataAddon.ApplyBorderTexture(texture, config, appearance)
@@ -271,17 +343,38 @@ end
 
 function AuraDataAddon.ApplyTextureToButton(button, appearance)
 	if not button then return; end
+	if not button.aaContainer then
+		button.aaContainer = FindOwningContainer(button);
+	end
 	appearance = appearance or AuraDataAddon.GetButtonAppearance(button);
-	local config = AuraDataAddon.GetCurrentTextureConfig(appearance);
-
-	if button.AuraIconTexture then
-		AuraDataAddon.ApplyBorderTexture(button.AuraIconTexture, config, appearance);
-	end
-	if button.PandemicOverlay then
-		AuraDataAddon.ApplyBorderTexture(button.PandemicOverlay, config, appearance);
-	end
-	if button.Cooldown then
-		AuraDataAddon.ApplySwipeTexture(button.Cooldown, config, appearance);
+	if appearance.useTrackedTexture then
+		local tex = GetTrackedAuraTexture(button) or 136081;
+		if button.AuraIconTexture then
+			button.AuraIconTexture:SetTexture(tex);
+			button.AuraIconTexture:SetTexCoord(0, 1, 0, 1);
+			button.AuraIconTexture:SetDesaturated(appearance.desaturateTexture);
+		end
+		if button.PandemicOverlay then
+			button.PandemicOverlay:SetTexture(tex);
+			button.PandemicOverlay:SetTexCoord(0, 1, 0, 1);
+			button.PandemicOverlay:SetDesaturated(appearance.desaturateTexture);
+		end
+		if button.Cooldown then
+			button.Cooldown:SetSwipeTexture(tex, 1, 1, 1, 1);
+			button.Cooldown:SetTexCoordRange(CreateVector2D(0, 0), CreateVector2D(1, 1));
+			button.Cooldown:SetSwipeColor((appearance or AuraDataAddon).BackgroundColor:GetRGBA());
+		end
+	else
+		local config = AuraDataAddon.GetCurrentTextureConfig(appearance);
+		if button.AuraIconTexture then
+			AuraDataAddon.ApplyBorderTexture(button.AuraIconTexture, config, appearance);
+		end
+		if button.PandemicOverlay then
+			AuraDataAddon.ApplyBorderTexture(button.PandemicOverlay, config, appearance);
+		end
+		if button.Cooldown then
+			AuraDataAddon.ApplySwipeTexture(button.Cooldown, config, appearance);
+		end
 	end
 end
 
@@ -298,11 +391,9 @@ function AuraDataAddon.RefreshAuraOffset()
 end
 
 function AuraDataAddon.RefreshTexture()
-	if activeAuraButtons then
-		for _, button in ipairs(activeAuraButtons) do
-			AuraDataAddon.ApplyTextureToButton(button);
-		end
-	end
+	ForEachAccessibleButton(function(button)
+		AuraDataAddon.ApplyTextureToButton(button);
+	end);
 end
 
 local function IsEntryForThisClient(auraEntry)
@@ -387,7 +478,7 @@ local function InitializeAuraButton(button)
 
 	button:SetDurationCooldown(cooldown);
 
-	if not InCombatLockdown() then
+	if CanAccessButton(button) then
 		button:EnableMouse(false);
 	end
 	
@@ -395,81 +486,107 @@ local function InitializeAuraButton(button)
 end
 
 local function ApplyContainerAppearance(container)
+	local complete = true;
 	for _, button in ipairs(activeAuraButtons) do
-		if not button.aaContainer then
-			button.aaContainer = FindOwningContainer(button);
+		local owner = button.aaContainer;
+		if owner == nil and CanAccessButton(button) then
+			owner = FindOwningContainer(button);
+			button.aaContainer = owner;
 		end
-		if button.aaContainer == container then
-			ApplyFullAppearance(button);
+		if owner == container then
+			if CanAccessButton(button) then
+				ApplyFullAppearance(button);
+			else
+				complete = false;
+			end
 		end
+	end
+	if complete then
+		container.appliedStyleKey = container.styleKey;
+	end
+	return complete;
+end
+
+FlushPendingStyles = function()
+	local stillPending = false;
+
+	for _, container in ipairs(allContainers) do
+		if container.appliedStyleKey ~= container.styleKey then
+			if not ApplyContainerAppearance(container) then
+				stillPending = true;
+			end
+		end
+	end
+
+	if pendingButtonRefresh then
+		pendingButtonRefresh = false;
+		for _, button in ipairs(activeAuraButtons) do
+			if CanAccessButton(button) then
+				ApplyFullAppearance(button);
+			else
+				pendingButtonRefresh = true;
+				stillPending = true;
+			end
+		end
+	end
+
+	if stillPending then
+		SchedulePendingFlush();
 	end
 end
 
 function AuraDataAddon.RefreshActiveAuraColors()
-	if activeAuraButtons then
-		for _, button in ipairs(activeAuraButtons) do
-			if button and button.AuraIconTexture and button.PandemicOverlay and button.Cooldown then
-				local AA = AuraDataAddon.GetButtonAppearance(button);
-				button.AuraIconTexture:SetVertexColor(AA.NormalColor:GetRGBA());
-				button.PandemicOverlay:SetVertexColor(AA.PandemicColor:GetRGBA());
-				button.Cooldown:SetSwipeColor(AA.BackgroundColor:GetRGBA());
-			end
+	ForEachAccessibleButton(function(button)
+		if button.AuraIconTexture and button.PandemicOverlay and button.Cooldown then
+			local AA = AuraDataAddon.GetButtonAppearance(button);
+			button.AuraIconTexture:SetVertexColor(AA.NormalColor:GetRGBA());
+			button.PandemicOverlay:SetVertexColor(AA.PandemicColor:GetRGBA());
+			button.Cooldown:SetSwipeColor(AA.BackgroundColor:GetRGBA());
 		end
-	end
+	end);
 end
 
 function AuraDataAddon.RefreshCountdownColor()
-	if activeAuraButtons then
-		for _, button in ipairs(activeAuraButtons) do
-			if button and button.Cooldown then
-				local cdText = button.Cooldown:GetCountdownFontString();
-				if cdText then
-					cdText:SetTextColor(AuraDataAddon.GetButtonAppearance(button).countdownColor:GetRGBA());
-				end
+	ForEachAccessibleButton(function(button)
+		if button.Cooldown then
+			local cdText = button.Cooldown:GetCountdownFontString();
+			if cdText then
+				cdText:SetTextColor(AuraDataAddon.GetButtonAppearance(button).countdownColor:GetRGBA());
 			end
 		end
-	end
+	end);
 end
 
 function AuraDataAddon.RefreshCountdownSize()
-	if activeAuraButtons then
-		for _, button in ipairs(activeAuraButtons) do
-			if button and button.Cooldown then
-				local cdText = button.Cooldown:GetCountdownFontString();
-				if cdText then
-					local fontPath, _, fontFlags = cdText:GetFont();
-					cdText:SetFont(fontPath, AuraDataAddon.GetButtonAppearance(button).countdownSize, fontFlags);
-				end
+	ForEachAccessibleButton(function(button)
+		if button.Cooldown then
+			local cdText = button.Cooldown:GetCountdownFontString();
+			if cdText then
+				local fontPath, _, fontFlags = cdText:GetFont();
+				cdText:SetFont(fontPath, AuraDataAddon.GetButtonAppearance(button).countdownSize, fontFlags);
 			end
 		end
-	end
+	end);
 end
 
 function AuraDataAddon.RefreshCountdownOffset()
-	if activeAuraButtons then
-		for _, button in ipairs(activeAuraButtons) do
-			if button and button.Cooldown then
-				local cdText = button.Cooldown:GetCountdownFontString();
-				if cdText then
-					local AA = AuraDataAddon.GetButtonAppearance(button);
-					cdText:ClearAllPoints();
-					cdText:SetPoint("CENTER", button.Cooldown, "CENTER", AA.countdownX, AA.countdownY);
-				end
+	ForEachAccessibleButton(function(button)
+		if button.Cooldown then
+			local cdText = button.Cooldown:GetCountdownFontString();
+			if cdText then
+				local AA = AuraDataAddon.GetButtonAppearance(button);
+				cdText:ClearAllPoints();
+				cdText:SetPoint("CENTER", button.Cooldown, "CENTER", AA.countdownX, AA.countdownY);
 			end
 		end
-	end
+	end);
 end
 
 function AuraDataAddon.RefreshAuraSize()
-	--local size = AuraDataAddon.iconSize;
-	if activeAuraButtons then
-		for _, button in ipairs(activeAuraButtons) do
-			if button then
-				local size = AuraDataAddon.GetButtonAppearance(button).iconSize;
-				button:SetSize(size, size);
-			end
-		end
-	end
+	ForEachAccessibleButton(function(button)
+		local size = AuraDataAddon.GetButtonAppearance(button).iconSize;
+		button:SetSize(size, size);
+	end);
 	if trackedRecords then
 		for _, record in ipairs(trackedRecords) do
 			if record.container then
@@ -488,13 +605,11 @@ function AuraDataAddon.RefreshAuraSize()
 end
 
 function AuraDataAddon.RefreshCooldownNumbers()
-	if activeAuraButtons then
-		for _, button in ipairs(activeAuraButtons) do
-			if button and button.Cooldown then
-				button.Cooldown:SetHideCountdownNumbers(AuraDataAddon.GetButtonAppearance(button).hideCountdownNumbers);
-			end
+	ForEachAccessibleButton(function(button)
+		if button.Cooldown then
+			button.Cooldown:SetHideCountdownNumbers(AuraDataAddon.GetButtonAppearance(button).hideCountdownNumbers);
 		end
-	end
+	end);
 end
 
 local GROUP_KEY = "TrackedAura";
@@ -540,10 +655,13 @@ local function AcquireAuraContainer(auraEntry)
 	local unit, filterString, candidateFilters, signature = BuildContainerConfig(auraEntry);
 	local profileName = GetEntryProfileName(auraEntry);
 	local A = AuraDataAddon.ResolveAppearance(profileName);
+	local styleKey = GetStyleKey(auraEntry);
 	local container = table.remove(containerPool);
 
 	if container then
 		container.profileOverride = profileName;
+		container.auraEntry = auraEntry;
+		container.styleKey = styleKey;
 		container:SetSize(A.iconSize, A.iconSize);
 		container:Show();
 		container:SetAuraGroupMaxFrameCount(GROUP_KEY, 1);
@@ -563,6 +681,9 @@ local function AcquireAuraContainer(auraEntry)
 		container = CreateFrame("AuraContainer", "ActionAuraContainer"..containerCount, UIParent, "CustomAuraContainerTemplate");
 		container.isActionAurasContainer = true;
 		container.profileOverride = profileName;
+		container.auraEntry = auraEntry;
+		container.styleKey = styleKey;
+		table.insert(allContainers, container);
 		container:SetSize(A.iconSize, A.iconSize);
 		container:SetFrameStrata("HIGH");
 		container:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal);
@@ -588,7 +709,11 @@ local function AcquireAuraContainer(auraEntry)
 	container.trackedUnit = unit;
 	container.configSignature = signature;
 
-	ApplyContainerAppearance(container);
+	if container.appliedStyleKey ~= container.styleKey then
+		if not ApplyContainerAppearance(container) then
+			SchedulePendingFlush();
+		end
+	end
 	return container;
 end
 
@@ -597,8 +722,17 @@ local function ReleaseAuraContainer(container)
 	container:Hide();
 	container:ClearAllPoints();
 	container.profileOverride = nil;
+	container.auraEntry = nil;
 	table.insert(containerPool, container);
 end
+
+local styleFlushFrame = CreateFrame("Frame");
+styleFlushFrame:RegisterEvent("PLAYER_REGEN_ENABLED");
+styleFlushFrame:RegisterEvent("PLAYER_REGEN_DISABLED");
+styleFlushFrame:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED");
+styleFlushFrame:SetScript("OnEvent", function()
+	RunNextFrame(FlushPendingStyles);
+end);
 
 local function ShouldTrackEntry(auraEntry)
 	if type(auraEntry) == "table" and auraEntry.disabled then
@@ -774,6 +908,11 @@ initFrame:SetScript("OnEvent", function(self, event, addonName)
 			ActionAuras_DB.textureKey = Defaults.textureKey;
 		end
 		AuraDataAddon.textureKey = ActionAuras_DB.textureKey;
+
+		if ActionAuras_DB.useTrackedTexture == nil then
+			ActionAuras_DB.useTrackedTexture = Defaults.useTrackedTexture;
+		end
+		AuraDataAddon.useTrackedTexture = ActionAuras_DB.useTrackedTexture;
 
 		if ActionAuras_DB.auraX == nil then
 			ActionAuras_DB.auraX = Defaults.auraX;

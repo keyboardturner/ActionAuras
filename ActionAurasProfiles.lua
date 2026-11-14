@@ -7,6 +7,7 @@ local APPEARANCE_KEYS = {
 	"textureKey",
 	"iconSize",
 	"desaturateTexture",
+	"useTrackedTexture",
 	"NormalColor",
 	"PandemicColor",
 	"BackgroundColor",
