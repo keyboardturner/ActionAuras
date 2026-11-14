@@ -13,6 +13,7 @@ local CUSTOMIZATION_FRAME_GAP = 3;
 local CUSTOMIZATION_ICON_SIZE = 32;
 local USE_ACTIVE_PROFILE_TEXT = "[PH] Use Active Profile";
 local AuraSettingsFrame
+local AreRestrictionsActive = AuraDataAddon.AreRestrictionsActive;
 
 StaticPopupDialogs["ACTIONAURAS_RESTORE_CLASS_DEFAULTS"] = {
 	text = "[PH] Restore default auras for your current class? Custom auras and other classes will be preserved.",
@@ -1374,7 +1375,7 @@ local reopenAfterCombat = false;
 
 local originalShow = AuraSettingsFrame.Show;
 function AuraSettingsFrame:Show()
-	if InCombatLockdown() then
+	if AreRestrictionsActive() then
 		reopenAfterCombat = true;
 		return;
 	end
@@ -1405,8 +1406,9 @@ end);
 local combatLockdownWatcher = CreateFrame("Frame");
 combatLockdownWatcher:RegisterEvent("PLAYER_REGEN_DISABLED");
 combatLockdownWatcher:RegisterEvent("PLAYER_REGEN_ENABLED");
+combatLockdownWatcher:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED");
 combatLockdownWatcher:SetScript("OnEvent", function(self, event)
-	if event == "PLAYER_REGEN_DISABLED" then
+	if AreRestrictionsActive() then
 		if AuraSettingsFrame and AuraSettingsFrame:IsShown() then
 			reopenAfterCombat = true;
 			AuraSettingsFrame:Hide();
@@ -1415,7 +1417,7 @@ combatLockdownWatcher:SetScript("OnEvent", function(self, event)
 		if ColorPickerFrame and ColorPickerFrame:IsShown() then
 			ColorPickerFrame:Hide();
 		end
-	elseif event == "PLAYER_REGEN_ENABLED" then
+	else
 		if reopenAfterCombat then
 			reopenAfterCombat = false;
 			if AuraSettingsFrame then

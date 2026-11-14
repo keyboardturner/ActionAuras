@@ -246,21 +246,21 @@ local pendingButtonRefresh = false;
 local flushScheduled = false;
 local FlushPendingStyles;
 
-local function CanAccessButton(button)
-	if InCombatLockdown() then
-		return false;
+local function AreRestrictionsActive()
+	if InCombatLockdown() then -- probably the same as combat restrictions but whatever
+		return true;
 	end
-	if C_RestrictedActions and C_RestrictedActions.IsAddOnRestrictionActive then
-		if C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Combat)
+	if C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Combat)
 		or C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Encounter)
 		or C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.ChallengeMode)
 		or C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.PvPMatch)
-		or C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Map) then
-			return false;
-		end
+		or C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Map) -- technically not necessary
+		then
+		return true;
 	end
-	return true;
+	return false;
 end
+AuraDataAddon.AreRestrictionsActive = AreRestrictionsActive;
 
 local function SchedulePendingFlush()
 	if flushScheduled then return; end
@@ -273,7 +273,7 @@ end
 
 local function ForEachAccessibleButton(callback)
 	for _, button in ipairs(activeAuraButtons) do
-		if CanAccessButton(button) then
+		if not AreRestrictionsActive() then
 			callback(button);
 		else
 			pendingButtonRefresh = true;
@@ -478,7 +478,7 @@ local function InitializeAuraButton(button)
 
 	button:SetDurationCooldown(cooldown);
 
-	if CanAccessButton(button) then
+	if not AreRestrictionsActive() then
 		button:EnableMouse(false);
 	end
 	
@@ -489,12 +489,12 @@ local function ApplyContainerAppearance(container)
 	local complete = true;
 	for _, button in ipairs(activeAuraButtons) do
 		local owner = button.aaContainer;
-		if owner == nil and CanAccessButton(button) then
+		if owner == nil and not AreRestrictionsActive() then
 			owner = FindOwningContainer(button);
 			button.aaContainer = owner;
 		end
 		if owner == container then
-			if CanAccessButton(button) then
+			if not AreRestrictionsActive() then
 				ApplyFullAppearance(button);
 			else
 				complete = false;
@@ -521,7 +521,7 @@ FlushPendingStyles = function()
 	if pendingButtonRefresh then
 		pendingButtonRefresh = false;
 		for _, button in ipairs(activeAuraButtons) do
-			if CanAccessButton(button) then
+			if not AreRestrictionsActive() then
 				ApplyFullAppearance(button);
 			else
 				pendingButtonRefresh = true;
