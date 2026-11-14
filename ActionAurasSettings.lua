@@ -206,6 +206,63 @@ local function CreateIconButton(parent, owner)
 	return button;
 end
 
+function AuraDataAddon:SaveFramePosition(frame, key)
+	if not ActionAuras_DB then return; end
+	if not ActionAuras_DB.FramePositions then
+		ActionAuras_DB.FramePositions = {};
+	end
+	
+	local point, relativeTo, relativePoint, xOfs, yOfs = frame:GetPoint();
+	ActionAuras_DB.FramePositions[key] = {
+		point = point,
+		relativePoint = relativePoint,
+		x = xOfs,
+		y = yOfs
+	};
+end
+
+function AuraDataAddon:RestoreFramePosition(frame, key)
+	frame:ClearAllPoints()
+	if ActionAuras_DB and ActionAuras_DB.FramePositions and ActionAuras_DB.FramePositions[key] then
+		local pos = ActionAuras_DB.FramePositions[key];
+		frame:SetPoint(pos.point, UIParent, pos.relativePoint, pos.x, pos.y);
+	else
+		frame:SetPoint("CENTER");
+	end
+end
+
+function AuraDataAddon:SaveFrameSetting(key, setting, value)
+	if not ActionAuras_DB then return; end
+	if not ActionAuras_DB.FrameSettings then
+		ActionAuras_DB.FrameSettings = {};
+	end
+	if not ActionAuras_DB.FrameSettings[key] then
+		ActionAuras_DB.FrameSettings[key] = {};
+	end
+	
+	ActionAuras_DB.FrameSettings[key][setting] = value;
+end
+
+function AuraDataAddon:RestoreFrameSettings(frame, key)
+	AuraDataAddon:RestoreFramePosition(frame, key);
+	
+	if ActionAuras_DB and ActionAuras_DB.FrameSettings and ActionAuras_DB.FrameSettings[key] then
+		local settings = ActionAuras_DB.FrameSettings[key];
+		
+		if settings.scale then
+			frame:SetScale(settings.scale);
+		end
+		
+		if settings.locked ~= nil then
+			local isLocked = settings.locked;
+			frame:SetMovable(not isLocked);
+			if frame.TitleContainer then
+				frame.TitleContainer:SetMovable(not isLocked);
+			end
+		end
+	end
+end
+
 AuraSettingsCategoryMixin = {};
 
 function AuraSettingsCategoryMixin:Init(owner, titleBase)
@@ -1297,11 +1354,13 @@ end
 
 AuraSettingsFrame = CreateFrame("Frame", "ActionAurasSettingsFrame", UIParent, "PortraitFrameTemplate");
 AuraSettingsFrame:SetSize(410, 500);
-AuraSettingsFrame:SetPoint("CENTER");
+--AuraSettingsFrame:SetPoint("CENTER");
 AuraSettingsFrame:SetFrameStrata("HIGH");
 AuraSettingsFrame:SetToplevel(true);
 AuraSettingsFrame:SetClampedToScreen(true);
 AuraSettingsFrame:Hide();
+AuraDataAddon:RestoreFrameSettings(AuraSettingsFrame, "SettingsFrame");
+tinsert(UISpecialFrames, "ActionAurasSettingsFrame");
 
 Mixin(AuraSettingsFrame, AuraSettingsFrameMixin);
 
@@ -1361,8 +1420,67 @@ AuraSettingsFrame.FilterDropdown = filterDropdown;
 AuraSettingsFrame:SetMovable(true);
 AuraSettingsFrame:EnableMouse(true);
 AuraSettingsFrame:RegisterForDrag("LeftButton");
-AuraSettingsFrame:SetScript("OnDragStart", ClickToDragMixin.OnDragStart);
-AuraSettingsFrame:SetScript("OnDragStop", ClickToDragMixin.OnDragStop);
+AuraSettingsFrame:SetScript("OnDragStart", function(self)
+	self:StopMovingOrSizing();
+	if self:IsMovable() then
+		self:StartMoving();
+	end
+end);
+AuraSettingsFrame:SetScript("OnDragStop", function(self)
+	self:StopMovingOrSizing();
+	AuraDataAddon:SaveFramePosition(self, "SettingsFrame");
+end);
+
+if AuraSettingsFrame.TitleContainer then
+	AuraSettingsFrame.TitleContainer:EnableMouse(true);
+	AuraSettingsFrame.TitleContainer:RegisterForDrag("LeftButton");
+	AuraSettingsFrame.TitleContainer:SetScript("OnDragStart", function(self)
+		AuraSettingsFrame:StopMovingOrSizing();
+		if AuraSettingsFrame:IsMovable() then
+			AuraSettingsFrame:StartMoving();
+		end
+	end);
+	AuraSettingsFrame.TitleContainer:SetScript("OnDragStop", function(self)
+		AuraSettingsFrame:StopMovingOrSizing();
+		AuraDataAddon:SaveFramePosition(AuraSettingsFrame, "SettingsFrame");
+	end);
+
+	AuraSettingsFrame.TitleContainer:SetScript("OnMouseUp", function(self, button)
+		if button == "RightButton" then
+			MenuUtil.CreateContextMenu(self, function(owner, rootDescription)
+				rootDescription:CreateTitle("[PH] ActionAuras");
+
+				local function IsLocked() return not AuraSettingsFrame:IsMovable() end
+				local function ToggleLock()
+					local locked = not AuraSettingsFrame:IsMovable();
+					AuraSettingsFrame:SetMovable(locked);
+					if AuraSettingsFrame.TitleContainer then 
+						AuraSettingsFrame.TitleContainer:SetMovable(locked);
+					end
+					AuraDataAddon:SaveFrameSetting("SettingsFrame", "locked", not locked);
+				end
+
+				rootDescription:CreateCheckbox("[PH] Lock Frame", IsLocked, ToggleLock);
+				rootDescription:CreateButton("[PH] Reset Position", function()
+					AuraSettingsFrame:ClearAllPoints();
+					AuraSettingsFrame:SetPoint("CENTER");
+					AuraDataAddon:SaveFramePosition(AuraSettingsFrame, "SettingsFrame");
+				end);
+
+				local submenu = rootDescription:CreateButton("[PH] UI Scale");
+				local presets = {1.4, 1.2, 1.0, 0.8, 0.6};
+				
+				for _, scale in ipairs(presets) do
+					local text = string.format("%d%%", scale * 100);
+					submenu:CreateRadio(text, function() return math.abs(AuraSettingsFrame:GetScale() - scale) < 0.01 end, function()
+						AuraSettingsFile = AuraSettingsFrame:SetScale(scale);
+						AuraDataAddon:SaveFrameSetting("SettingsFrame", "scale", scale);
+					end);
+				end
+			end);
+		end
+	end);
+end
 
 AuraSettingsFrame:SetScript("OnShow", AuraSettingsFrame.OnShow);
 AuraSettingsFrame:SetScript("OnHide", function(self)
