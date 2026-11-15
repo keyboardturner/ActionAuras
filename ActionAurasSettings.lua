@@ -12,7 +12,11 @@ local CUSTOMIZATION_FRAME_WIDTH = 300;
 local CUSTOMIZATION_FRAME_GAP = 3;
 local CUSTOMIZATION_ICON_SIZE = 32;
 local USE_ACTIVE_PROFILE_TEXT = "[PH] Use Active Profile";
-local AuraSettingsFrame
+local DEFAULT_DURATION_TEXT = "[PH] Aura Duration";
+local CUSTOM_DURATION_TEXT = "[PH] Custom Duration";
+local FALLBACK_CUSTOM_DURATION = 10;
+local MAX_CUSTOM_DURATION = 86400;
+local AuraSettingsFrame;
 local AreRestrictionsActive = AuraDataAddon.AreRestrictionsActive;
 
 StaticPopupDialogs["ACTIONAURAS_RESTORE_CLASS_DEFAULTS"] = {
@@ -449,6 +453,7 @@ function AuraCustomizationFrameMixin:SetEntry(entry)
 		self.DisableCheckbox:SetChecked(entry.disabled or false);
 	end
 	self:RefreshProfileDropdown();
+	self:RefreshDurationUI();
 
 	local actionID = entry.spellID or entry.itemID or 0;
 	self.ActionLabel:SetText(string.format("[PH] Targeted Action: %s", entry.name));
@@ -674,6 +679,159 @@ function AuraCustomizationFrameMixin:SetEntryProfile(profileName)
 	end
 end
 
+local function HasTrackableAura(auraEntry)
+	if not auraEntry then return false; end
+	local auras = auraEntry.auras or auraEntry;
+	if type(auras) == "table" then
+		for _, auraID in ipairs(auras) do
+			if type(auraID) == "number" and auraID > 0 then
+				return true;
+			end
+		end
+	elseif type(auras) == "number" and auras > 0 then
+		return true;
+	end
+	return false;
+end
+
+function AuraCustomizationFrameMixin:IsCustomDurationSelected()
+	local dbEntry = self.entry and self.entry.dbEntry;
+	if not dbEntry then return false; end
+	if dbEntry.customDuration ~= nil then
+		return tonumber(dbEntry.customDuration) ~= nil and tonumber(dbEntry.customDuration) > 0;
+	end
+	if dbEntry.duration ~= nil and not HasTrackableAura(dbEntry) then
+		return true;
+	end
+	return false;
+end
+
+function AuraCustomizationFrameMixin:GetCustomDuration()
+	local dbEntry = self.entry and self.entry.dbEntry;
+	if not dbEntry then return nil; end
+	local custom = tonumber(dbEntry.customDuration);
+	if custom and custom > 0 then
+		return custom;
+	end
+	if dbEntry.duration ~= nil and not HasTrackableAura(dbEntry) then
+		local premade = tonumber(dbEntry.duration);
+		if premade and premade > 0 then
+			return premade;
+		end
+	end
+	return nil;
+end
+
+function AuraCustomizationFrameMixin:GetPremadeDuration()
+	local dbEntry = self.entry and self.entry.dbEntry;
+	local value = dbEntry and tonumber(dbEntry.duration);
+	return (value and value > 0) and value or nil;
+end
+
+function AuraCustomizationFrameMixin:RefreshDurationUI()
+	if not self.DurationDropdown then return; end
+
+	local available = self.entry ~= nil and self.entry.itemID == nil;
+	self.DurationLabel:SetShown(available);
+	self.DurationDropdown:SetShown(available);
+	self.DurationHint:SetShown(available);
+	if not available then
+		if self.DurationEditBox then self.DurationEditBox:Hide(); end
+		if self.DurationUnit then self.DurationUnit:Hide(); end
+		if self.AuraListBtn then self.AuraListBtn:Show(); end
+		if self.AuraLabel then self.AuraLabel:Show(); end
+		if self.AuraEditBox then self.AuraEditBox:Show(); end
+		if self.DisableCheckbox then
+			self.DisableCheckbox:ClearAllPoints();
+			self.DisableCheckbox:SetPoint("TOPLEFT", self.AuraEditBox, "BOTTOMLEFT", -6, -8);
+		end
+		self.ProfileLabel:ClearAllPoints();
+		self.ProfileLabel:SetPoint("TOPLEFT", self.DisableCheckbox, "BOTTOMLEFT", 6, -12);
+		return;
+	end
+
+	local custom = self:GetCustomDuration();
+	self.DurationDropdown:SetDefaultText(custom and CUSTOM_DURATION_TEXT or DEFAULT_DURATION_TEXT);
+	self.DurationDropdown:GenerateMenu();
+
+	local isCustomSelected = self:IsCustomDurationSelected();
+
+	if self.AuraListBtn then
+		self.AuraListBtn:SetShown(not isCustomSelected);
+	end
+	if self.AuraLabel then
+		self.AuraLabel:SetShown(not isCustomSelected);
+	end
+	if self.AuraEditBox then
+		self.AuraEditBox:SetShown(not isCustomSelected);
+	end
+	if isCustomSelected and self.AuraListFrame and self.AuraListFrame:IsShown() then
+		self.AuraListFrame:Hide();
+	end
+
+	if self.DurationEditBox then
+		self.DurationEditBox:SetShown(isCustomSelected);
+		if custom then
+			self.DurationEditBox:SetText(string.format("%g", custom));
+		end
+	end
+	if self.DurationUnit then
+		self.DurationUnit:SetShown(isCustomSelected);
+	end
+
+	if self.DisableCheckbox then
+		self.DisableCheckbox:ClearAllPoints();
+		if isCustomSelected then
+			self.DisableCheckbox:SetPoint("TOPLEFT", self.DurationEditBox, "BOTTOMLEFT", -6, -8);
+		else
+			self.DisableCheckbox:SetPoint("TOPLEFT", self.AuraEditBox, "BOTTOMLEFT", -6, -8);
+		end
+	end
+
+	self.DurationHint:ClearAllPoints();
+	self.DurationHint:SetPoint("TOPLEFT", self.DurationDropdown, "BOTTOMLEFT", 0, -4);
+	self.DurationHint:SetPoint("RIGHT", self, "RIGHT", -16, 0);
+	self.ProfileLabel:ClearAllPoints();
+	self.ProfileLabel:SetPoint("TOPLEFT", self.DurationHint, "BOTTOMLEFT", 0, -14);
+
+	local premade = self:GetPremadeDuration();
+	if custom or premade then
+		self.DurationHint:SetText("[PH] Shows a timer each time you successfully cast this spell instead of tracking an aura.");
+	else
+		self.DurationHint:SetText("[PH] Track the aura duration.");
+	end
+end
+
+function AuraCustomizationFrameMixin:SetCustomDuration(seconds)
+	if self.suppressEvents or not self.entry then return; end
+
+	local dbEntry = self:EnsureDBEntry();
+	if not dbEntry then return; end
+
+	dbEntry.customDuration = seconds;
+	self:RefreshDurationUI();
+
+	if self.owner then
+		self.owner:Refresh();
+	end
+end
+
+function AuraCustomizationFrameMixin:OnDurationEditBoxChanged()
+	if self.suppressEvents or not self.entry then return; end
+
+	local value = tonumber(self.DurationEditBox:GetText());
+	if value and value > 0 then
+		value = math.min(value, MAX_CUSTOM_DURATION);
+		if value ~= self:GetCustomDuration() then
+			self:SetCustomDuration(value);
+		else
+			self:RefreshDurationUI();
+		end
+	else
+		self:RefreshDurationUI();
+	end
+end
+
 local function CreateCustomizationFrame(parent)
 	local customizationFrame = CreateFrame("Frame", "ActionAuraCustomizationFrame", parent, "DialogBorderTemplate");
 	customizationFrame:SetPoint("TOPLEFT", parent, "TOPRIGHT", CUSTOMIZATION_FRAME_GAP, 0);
@@ -781,7 +939,7 @@ local function CreateCustomizationFrame(parent)
 	end);
 	listEditBox:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Type an Aura Spell ID and press Enter to add it to the list.", 1, 1, 1, 1, true);
+		GameTooltip:SetText("[PH] Type an Aura Spell ID to add it to the list.", 1, 1, 1, 1, true);
 		GameTooltip:Show();
 	end);
 	listEditBox:SetScript("OnLeave", function(self)
@@ -866,6 +1024,8 @@ local function CreateCustomizationFrame(parent)
 				if entry.dbEntry then
 					entry.dbEntry.auras = entry.auras;
 				end
+
+				PlaySound(13828);
 				
 				self:UpdateList(entry);
 				customizationFrame:SetEntry(entry);
@@ -892,7 +1052,7 @@ local function CreateCustomizationFrame(parent)
 	end);
 	auraEditBox:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Type an Aura Spell ID separate by commas and press Enter to add it to the list.", 1, 1, 1, 1, true);
+		GameTooltip:SetText("[PH] Type an Aura Spell ID separated by commas to add it to the list.", 1, 1, 1, 1, true);
 		GameTooltip:Show();
 	end);
 	auraEditBox:SetScript("OnLeave", function(self)
@@ -924,8 +1084,84 @@ local function CreateCustomizationFrame(parent)
 	end);
 	customizationFrame.DisableCheckbox = disableCheckbox;
 
+	local durationLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	durationLabel:SetPoint("TOPLEFT", disableCheckbox, "BOTTOMLEFT", 6, -12);
+	durationLabel:SetText("[PH] Timer Duration");
+	customizationFrame.DurationLabel = durationLabel;
+
+	local durationDropdown = CreateFrame("DropdownButton", nil, customizationFrame, "WowStyle1DropdownTemplate");
+	durationDropdown:SetPoint("TOPLEFT", durationLabel, "BOTTOMLEFT", 0, -4);
+	durationDropdown:SetWidth(CUSTOMIZATION_FRAME_WIDTH - 50);
+	durationDropdown:SetDefaultText(DEFAULT_DURATION_TEXT);
+	customizationFrame.DurationDropdown = durationDropdown;
+
+	durationDropdown:SetupMenu(function(dropdown, rootDescription)
+		rootDescription:CreateRadio(DEFAULT_DURATION_TEXT,
+			function() return not customizationFrame:IsCustomDurationSelected(); end,
+			function()
+				local dbEntry = customizationFrame:EnsureDBEntry();
+				if dbEntry then
+					dbEntry.customDuration = false;
+				end
+				customizationFrame:RefreshDurationUI();
+				if customizationFrame.owner then
+					customizationFrame.owner:Refresh();
+				end
+			end
+		);
+		rootDescription:CreateRadio(CUSTOM_DURATION_TEXT,
+			function() return customizationFrame:IsCustomDurationSelected(); end,
+			function()
+				local dbEntry = customizationFrame:EnsureDBEntry();
+				if dbEntry then
+					if dbEntry.customDuration == nil or dbEntry.customDuration == false then
+						dbEntry.customDuration = customizationFrame:GetPremadeDuration() or FALLBACK_CUSTOM_DURATION;
+					end
+				end
+				customizationFrame:RefreshDurationUI();
+				if customizationFrame.owner then customizationFrame.owner:Refresh(); end
+			end
+		);
+	end);
+
+	local durationEditBox = CreateFrame("EditBox", nil, customizationFrame, "InputBoxTemplate");
+	durationEditBox:SetSize(80, 20);
+	durationEditBox:SetPoint("TOPLEFT", actionEditBox, "BOTTOMLEFT", 0, -14);
+	durationEditBox:SetAutoFocus(false);
+	durationEditBox:SetMaxLetters(7);
+	durationEditBox:SetScript("OnEnterPressed", function(eb)
+		customizationFrame:OnDurationEditBoxChanged();
+		eb:ClearFocus();
+	end);
+	durationEditBox:SetScript("OnEditFocusLost", function()
+		customizationFrame:OnDurationEditBoxChanged();
+	end);
+	durationEditBox:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText("[PH] Timer length in seconds.", 1, 1, 1, 1, true);
+		GameTooltip:Show();
+	end);
+	durationEditBox:SetScript("OnLeave", function()
+		GameTooltip:Hide();
+	end);
+	durationEditBox:Hide();
+	customizationFrame.DurationEditBox = durationEditBox;
+
+	local durationUnit = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	durationUnit:SetPoint("LEFT", durationEditBox, "RIGHT", 6, 0);
+	durationUnit:SetText("[PH] seconds");
+	durationUnit:Hide();
+	customizationFrame.DurationUnit = durationUnit;
+
+	local durationHint = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall");
+	durationHint:SetPoint("TOPLEFT", durationDropdown, "BOTTOMLEFT", 0, -4);
+	durationHint:SetPoint("RIGHT", customizationFrame, "RIGHT", -16, 0);
+	durationHint:SetJustifyH("LEFT");
+	durationHint:SetWordWrap(true);
+	customizationFrame.DurationHint = durationHint;
+
 	local profileLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
-	profileLabel:SetPoint("TOPLEFT", disableCheckbox, "BOTTOMLEFT", 6, -12);
+	profileLabel:SetPoint("TOPLEFT", durationHint, "BOTTOMLEFT", 0, -14);
 	profileLabel:SetText("[PH] Appearance Profile");
 	customizationFrame.ProfileLabel = profileLabel;
 
@@ -1212,6 +1448,8 @@ function AuraSettingsFrameMixin:AddNewEntry(categoryKey)
 		table.insert(AuraDataAddon.spellData, { [newID] = newEntry });
 	end
 
+	PlaySoundFile(567487); -- soundkit not in forever 
+
 	self:Refresh();
 
 	for _, category in ipairs(self.categories) do
@@ -1257,6 +1495,8 @@ function AuraSettingsFrameMixin:DeleteEntry(entry)
 			end
 		end
 	end
+
+	PlaySoundFile(567410); -- soundkit not in forever
 
 	if self.selectedButton and self.selectedButton.entry then
 		local selEntry = self.selectedButton.entry;
@@ -1312,6 +1552,8 @@ function AuraSettingsFrameMixin:SelectButton(button)
 	self.selectedButton = button;
 	button:SetSelected(true);
 
+	PlaySound(54130);
+
 	self.CustomizationFrame:SetEntry(button.entry);
 	self.CustomizationFrame:Show();
 end
@@ -1320,6 +1562,7 @@ function AuraSettingsFrameMixin:ClearSelection()
 	if self.selectedButton then
 		self.selectedButton:SetSelected(false);
 		self.selectedButton = nil;
+		PlaySound(54131);
 	end
 
 	self.CustomizationFrame:Hide();

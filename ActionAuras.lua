@@ -300,6 +300,9 @@ function AuraDataAddon.GetCurrentTextureConfig(appearance)
 end
 
 local function GetTrackedAuraTexture(button)
+	if button and button.castSpellID then
+		return C_Spell.GetSpellTexture(button.castSpellID);
+	end
 	local container = button and button.aaContainer;
 	local auraID = container and GetEntryFirstAuraID(container.auraEntry);
 	if auraID then
@@ -726,6 +729,102 @@ local function ReleaseAuraContainer(container)
 	table.insert(containerPool, container);
 end
 
+local castTimerPool = {};
+
+local function HasTrackableAura(auraEntry)
+	local auras = auraEntry.auras or auraEntry;
+	for _, auraID in ipairs(auras) do
+		if type(auraID) == "number" and auraID > 0 then
+			return true;
+		end
+	end
+	return false;
+end
+
+local function GetEntryCastDuration(auraEntry)
+	if type(auraEntry) ~= "table" then
+		return nil;
+	end
+	local custom = tonumber(auraEntry.customDuration);
+	if custom and custom > 0 then
+		return custom;
+	end
+	local premade = tonumber(auraEntry.duration);
+	if premade and premade > 0 and not HasTrackableAura(auraEntry) then
+		return premade;
+	end
+	return nil;
+end
+AuraDataAddon.GetEntryCastDuration = GetEntryCastDuration;
+
+local function CreateCastTimer()
+	local timer = CreateFrame("Frame", nil, UIParent);
+	timer:SetFrameStrata("HIGH");
+	timer:EnableMouse(false);
+	timer:Hide();
+	timer.aaContainer = timer;
+
+	local icon = timer:CreateTexture(nil, "ARTWORK");
+	icon:SetAllPoints(timer);
+
+	local pandemicOverlay = timer:CreateTexture(nil, "OVERLAY");
+	pandemicOverlay:SetAllPoints(timer);
+	pandemicOverlay:Hide();
+
+	local cooldown = CreateFrame("Cooldown", nil, timer, "CooldownFrameTemplate");
+	cooldown:ClearAllPoints();
+	cooldown:SetPoint("TOPLEFT", icon, "TOPLEFT", 0, 0);
+	cooldown:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 0, 0);
+	cooldown:SetReverse(true);
+	cooldown:SetDrawEdge(false);
+	cooldown:SetScript("OnCooldownDone", function()
+		timer:Hide();
+	end);
+
+	timer.AuraIconTexture = icon;
+	timer.PandemicOverlay = pandemicOverlay;
+	timer.Cooldown = cooldown;
+
+	table.insert(activeAuraButtons, timer);
+	return timer;
+end
+
+local function AcquireCastTimer(record)
+	local timer = table.remove(castTimerPool) or CreateCastTimer();
+	timer.profileOverride = GetEntryProfileName(record.auraEntry);
+	timer.castSpellID = record.actionID;
+	ApplyFullAppearance(timer, AuraDataAddon.ResolveAppearance(timer.profileOverride));
+	return timer;
+end
+
+local function ReleaseCastTimer(timer)
+	timer.Cooldown:Clear();
+	timer:Hide();
+	timer:ClearAllPoints();
+	timer.profileOverride = nil;
+	timer.castSpellID = nil;
+	table.insert(castTimerPool, timer);
+end
+
+local function ReleaseRecordFrame(record)
+	local frame = record.container;
+	if not frame then return; end
+	if record.isCastTimer then
+		ReleaseCastTimer(frame);
+	else
+		ReleaseAuraContainer(frame);
+	end
+end
+
+local function StartCastTimer(record)
+	local timer = record.container;
+	if not (record.isCastTimer and timer) then return; end
+	local duration = GetEntryCastDuration(record.auraEntry);
+	if not duration then return; end
+	timer:Show();
+	timer.Cooldown:SetCooldown(GetTime(), duration);
+end
+
 local styleFlushFrame = CreateFrame("Frame");
 styleFlushFrame:RegisterEvent("PLAYER_REGEN_ENABLED");
 styleFlushFrame:RegisterEvent("PLAYER_REGEN_DISABLED");
@@ -759,7 +858,7 @@ local function NormalizeItemEntry(entry)
 	return normalized;
 end
 
-local IGNORED_SIGNATURE_KEYS = { disabled = true, isCustom = true, profile = true };
+local IGNORED_SIGNATURE_KEYS = { disabled = true, isCustom = true, profile = true, customDuration = true };
 
 local function SerializeValue(value)
 	if type(value) ~= "table" then
@@ -1073,9 +1172,7 @@ end
 
 local function ReleaseAllRecords()
 	for _, record in ipairs(trackedRecords) do
-		if record.container then
-			ReleaseAuraContainer(record.container);
-		end
+		ReleaseRecordFrame(record);
 	end
 	wipe(trackedRecords);
 	wipe(recordsBySpellID);
@@ -1085,7 +1182,12 @@ end
 
 local function AddRecord(recordsByID, actionID, auraEntry)
 	local unit = (type(auraEntry) == "table" and auraEntry.unit) or DEFAULT_UNIT;
-	local record = { auraEntry = auraEntry, isTarget = (unit ~= DEFAULT_UNIT) };
+	local record = {
+		auraEntry = auraEntry,
+		actionID = actionID,
+		isTarget = (unit ~= DEFAULT_UNIT),
+		isCastTimer = (recordsByID == recordsBySpellID) and GetEntryCastDuration(auraEntry) ~= nil,
+	};
 	table.insert(trackedRecords, record);
 	recordsByID[actionID] = recordsByID[actionID] or {};
 	table.insert(recordsByID[actionID], record);
@@ -1196,7 +1298,11 @@ local function ApplyAnchors()
 		if button then
 			local container = record.container;
 			if not container then
-				container = AcquireAuraContainer(record.auraEntry);
+				if record.isCastTimer then
+					container = AcquireCastTimer(record);
+				else
+					container = AcquireAuraContainer(record.auraEntry);
+				end
 				record.container = container;
 			end
 			container:ClearAllPoints();
@@ -1204,11 +1310,11 @@ local function ApplyAnchors()
 			container:SetPoint("CENTER", button, "CENTER", A.auraX, A.auraY);
 			record.anchoredTo = button;
 
-			if record.isTarget then
+			if record.isTarget and not record.isCastTimer then
 				table.insert(targetContainers, container);
 			end
 		elseif record.container then
-			ReleaseAuraContainer(record.container);
+			ReleaseRecordFrame(record);
 			record.container = nil;
 			record.anchoredTo = nil;
 		end
@@ -1256,6 +1362,21 @@ targetRefreshFrame:RegisterEvent("PLAYER_TARGET_CHANGED");
 targetRefreshFrame:SetScript("OnEvent", function()
 	for _, container in ipairs(targetContainers) do
 		container:UpdateAllAuras();
+	end
+end);
+
+local castTimerFrame = CreateFrame("Frame");
+castTimerFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player");
+castTimerFrame:SetScript("OnEvent", function(_, _, _, _, spellID)
+	if issecretvalue and issecretvalue(spellID) then
+		return;
+	end
+	local records = recordsBySpellID[spellID];
+	if not records then
+		return;
+	end
+	for _, record in ipairs(records) do
+		StartCastTimer(record);
 	end
 end);
 
