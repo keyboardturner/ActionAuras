@@ -825,6 +825,76 @@ local function StartCastTimer(record)
 	timer.Cooldown:SetCooldown(GetTime(), duration);
 end
 
+--[[
+	Totem slot tracking essentially involves tracking the PLAYER_TOTEM_UPDATE and pairing it with when spellcast succeeded and inputting a custom timer
+	this is probably much more difficult to accomplish in retail for reasons, but i can probably change it to just dynamically track a totem slot per cast
+]]
+local slotPendingCreate = {};
+local defaultTotemSlots;
+
+local function GetDefaultTotemSlots()
+	if not defaultTotemSlots then
+		defaultTotemSlots = {};
+		for _, wrapper in ipairs(AuraDataAddon.DefaultSpellData or {}) do
+			if type(wrapper) == "table" then
+				for id, entry in pairs(wrapper) do
+					if type(entry) == "table" and type(entry.slot) == "number" then
+						defaultTotemSlots[id] = entry.slot;
+					end
+				end
+			end
+		end
+	end
+	return defaultTotemSlots;
+end
+
+local function GetRecordTotemSlot(record)
+	if record.totemSlot == nil then
+		local slot;
+		if record.isCastTimer then
+			local entry = record.auraEntry;
+			slot = type(entry) == "table" and tonumber(entry.slot) or nil;
+			slot = slot or GetDefaultTotemSlots()[record.actionID];
+		end
+		record.totemSlot = slot or false;
+	end
+	return record.totemSlot or nil;
+end
+
+local function ClearTotemSlot(slot, exceptSpellID)
+	for _, record in ipairs(trackedRecords) do
+		if record.isCastTimer and record.container and record.actionID ~= exceptSpellID
+			and GetRecordTotemSlot(record) == slot then
+			record.container.Cooldown:Clear();
+			record.container:Hide();
+		end
+	end
+end
+
+local function OnTotemCast(slot, spellID)
+	slotPendingCreate[slot] = true;
+	ClearTotemSlot(slot, spellID);
+end
+
+local totemFrame = CreateFrame("Frame");
+totemFrame:RegisterEvent("PLAYER_TOTEM_UPDATE");
+totemFrame:SetScript("OnEvent", function(_, _, slot)
+	if not slot or (issecretvalue and issecretvalue(slot)) then
+		return;
+	end
+	if slotPendingCreate[slot] then
+		slotPendingCreate[slot] = nil;
+		if debugAA then
+			print("ActionAuras: totem slot " .. slot .. " created");
+		end
+		return;
+	end
+	if debugAA then
+		print("ActionAuras: totem slot " .. slot .. " destroyed, clearing timers");
+	end
+	ClearTotemSlot(slot);
+end);
+
 local styleFlushFrame = CreateFrame("Frame");
 styleFlushFrame:RegisterEvent("PLAYER_REGEN_ENABLED");
 styleFlushFrame:RegisterEvent("PLAYER_REGEN_DISABLED");
@@ -1178,6 +1248,7 @@ local function ReleaseAllRecords()
 	wipe(recordsBySpellID);
 	wipe(recordsByItemID);
 	wipe(targetContainers);
+	wipe(slotPendingCreate);
 end
 
 local function AddRecord(recordsByID, actionID, auraEntry)
@@ -1369,6 +1440,9 @@ local castTimerFrame = CreateFrame("Frame");
 castTimerFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player");
 castTimerFrame:SetScript("OnEvent", function(_, _, _, _, spellID)
 	if issecretvalue and issecretvalue(spellID) then
+		if debugAA then
+			print("ActionAuras: UNIT_SPELLCAST_SUCCEEDED spellID is secret; cast timer skipped");
+		end
 		return;
 	end
 	local records = recordsBySpellID[spellID];
@@ -1376,6 +1450,10 @@ castTimerFrame:SetScript("OnEvent", function(_, _, _, _, spellID)
 		return;
 	end
 	for _, record in ipairs(records) do
+		local slot = GetRecordTotemSlot(record);
+		if slot then
+			OnTotemCast(slot, spellID);
+		end
 		StartCastTimer(record);
 	end
 end);
