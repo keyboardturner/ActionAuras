@@ -6,6 +6,8 @@
 ## IconTexture: Interface/Addons/Artificer/Textures/ArtificerIcon_Small.blp
 ## SavedVariables: ActionAuras_DB, ActionAuraProfiles_DB
 
+Data/SpellEnchantData_Forever.lua
+
 AuraData.lua
 ActionAuras.lua
 ActionAurasSettings.lua

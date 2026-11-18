@@ -7936,6 +7936,15 @@ local DefaultSpellData = {
 		},
 	},
 	{
+		[8024] = {					-- Flametongue Weapon (Rank 1)
+			classes = { 7 },
+			forever = true,
+			rank = 1,
+			basespell = 8024,
+			enchant = true,
+		},
+	},
+	{
 		[8227] = {					-- Flametongue Totem (Rank 1)
 			duration = 60*5,
 			classes = { 7 },

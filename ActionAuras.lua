@@ -308,6 +308,9 @@ local function GetTrackedAuraTexture(button)
 	if auraID then
 		return C_Spell.GetSpellTexture(auraID);
 	end
+	if container and container.actionSpellID then
+		return C_Spell.GetSpellTexture(container.actionSpellID);
+	end
 	return nil;
 end
 
@@ -386,8 +389,10 @@ function AuraDataAddon.RefreshAuraOffset()
 		for _, record in ipairs(trackedRecords) do
 			if record.container and record.anchoredTo then
 				local AA = AuraDataAddon.ResolveAppearance(GetEntryProfileName(record.auraEntry));
-				record.container:ClearAllPoints();
-				record.container:SetPoint("CENTER", record.anchoredTo, "CENTER", AA.auraX, AA.auraY);
+				for _, frame in ipairs(record.enchantContainers or { record.container }) do
+					frame:ClearAllPoints();
+					frame:SetPoint("CENTER", record.anchoredTo, "CENTER", AA.auraX, AA.auraY);
+				end
 			end
 		end
 	end
@@ -594,7 +599,9 @@ function AuraDataAddon.RefreshAuraSize()
 		for _, record in ipairs(trackedRecords) do
 			if record.container then
 				local size = AuraDataAddon.ResolveAppearance(GetEntryProfileName(record.auraEntry)).iconSize;
-				record.container:SetSize(size, size);
+				for _, frame in ipairs(record.enchantContainers or { record.container }) do
+					frame:SetSize(size, size);
+				end
 			end
 		end
 	end
@@ -806,11 +813,171 @@ local function ReleaseCastTimer(timer)
 	table.insert(castTimerPool, timer);
 end
 
+--[[
+	Weapon enchants can only really be done for Forever, finding and filtering the spells for mainline is a nightmare.
+	It's very possible that the support for Forever's "aura" temp enchant buffs are also a very limited lifespan.
+]]
+local enchantContainerPools = {};
+local enchantSlots;
+
+local function GetWeaponInfoIndexForSlotName(slotName)
+	local lower = tostring(slotName):lower();
+	if lower:find("main", 1, true) then return 1; end
+	if lower:find("off", 1, true) then return 2; end
+	if lower:find("thrown", 1, true) or lower:find("ranged", 1, true) then return 3; end -- "thrown" is probably not required, but just in case
+	return nil;
+end
+
+local function GetEnchantSlots()
+	if enchantSlots then return enchantSlots; end
+	enchantSlots = {};
+	if type(AuraContainerItemEnchantmentSlot) == "table" then
+		for name, value in pairs(AuraContainerItemEnchantmentSlot) do
+			if type(value) == "number" then
+				local infoIndex = GetWeaponInfoIndexForSlotName(name);
+				if infoIndex then
+					table.insert(enchantSlots, { name = name, enum = value, infoIndex = infoIndex });
+				elseif debugAA then
+					print("ActionAuras: enchant slot '" .. tostring(name) .. "' (" .. value .. ") can't be mapped to GetWeaponEnchantInfo; skipped");
+				end
+			end
+		end
+		table.sort(enchantSlots, function(a, b) return a.enum < b.enum; end);
+	end
+	return enchantSlots;
+end
+
+local function ResolveEnchantConfig(actionID, auraEntry)
+	if type(auraEntry) ~= "table" or not auraEntry.enchant then
+		return nil;
+	end
+	local data = AuraDataAddon.enchantIDs and AuraDataAddon.enchantIDs[actionID];
+	local ids = {};
+	if data and data.enchantID then
+		ids[1] = data.enchantID;
+	elseif debugAA then
+		print("ActionAuras: no enchantID found in enchantIDs for spell " .. tostring(actionID));
+	end
+	return { ids = ids };
+end
+
+local function IsEnchantActiveOnSlot(config, slot)
+	local info = { GetWeaponEnchantInfo() };
+	local base = (slot.infoIndex - 1) * 4;
+	local has, enchantID = info[base + 1], info[base + 4];
+	if issecretvalue and (issecretvalue(has) or issecretvalue(enchantID)) then
+		return nil; -- can't tell right now, leave the current state alone
+	end
+	if not has then
+		return false;
+	end
+	for _, wanted in ipairs(config.ids) do
+		if wanted == enchantID then
+			return true;
+		end
+	end
+	return false;
+end
+
+local function UpdateEnchantRecord(record)
+	if not (record.enchantContainers and record.enchantConfig) then return; end
+	for _, container in ipairs(record.enchantContainers) do
+		local active = IsEnchantActiveOnSlot(record.enchantConfig, container.enchantSlot);
+		if active ~= nil then
+			container:SetShown(active);
+		end
+	end
+end
+
+local function RefreshWeaponEnchantRecords()
+	for _, record in ipairs(trackedRecords) do
+		if record.isWeaponEnchant then
+			UpdateEnchantRecord(record);
+		end
+	end
+end
+
+local function AcquireEnchantContainer(record, slot)
+	local auraEntry = record.auraEntry;
+	local profileName = GetEntryProfileName(auraEntry);
+	local A = AuraDataAddon.ResolveAppearance(profileName);
+	local pool = enchantContainerPools[slot.name];
+	if not pool then
+		pool = {};
+		enchantContainerPools[slot.name] = pool;
+	end
+
+	local container = table.remove(pool);
+	if container then
+		container.profileOverride = profileName;
+		container.auraEntry = auraEntry;
+		container.actionSpellID = record.actionID;
+		container.styleKey = GetStyleKey(auraEntry);
+		container:SetSize(A.iconSize, A.iconSize);
+		container:Show();
+	else
+		containerCount = containerCount + 1;
+		container = CreateFrame("AuraContainer", "ActionAuraContainer"..containerCount, UIParent, "CustomAuraContainerTemplate");
+		container.isActionAurasContainer = true;
+		container.enchantSlotName = slot.name;
+		container.enchantSlot = slot;
+		container.profileOverride = profileName;
+		container.auraEntry = auraEntry;
+		container.actionSpellID = record.actionID;
+		container.styleKey = GetStyleKey(auraEntry);
+		table.insert(allContainers, container);
+		container:SetSize(A.iconSize, A.iconSize);
+		container:SetFrameStrata("HIGH");
+		container:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal);
+		container:SetFlowLayoutAnchorPoint("CENTER");
+		container:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Down);
+		container:SetFlowLayoutPadding(0, 0, 0, 0);
+		container:SetUnit(DEFAULT_UNIT);
+		container:AddItemEnchantment(slot.enum, {
+			initializeFrame = InitializeAuraButton,
+			hidePermanent = true,
+		});
+	end
+
+	if container.appliedStyleKey ~= container.styleKey then
+		if not ApplyContainerAppearance(container) then
+			SchedulePendingFlush();
+		end
+	end
+	return container;
+end
+
+local function AcquireEnchantContainers(record)
+	local list = {};
+	for _, slot in ipairs(GetEnchantSlots()) do
+		table.insert(list, AcquireEnchantContainer(record, slot));
+	end
+	record.enchantContainers = list;
+	return list[1];
+end
+
+local function ReleaseEnchantContainers(record)
+	for _, container in ipairs(record.enchantContainers or {}) do
+		container:Hide();
+		container:ClearAllPoints();
+		container.profileOverride = nil;
+		container.auraEntry = nil;
+		container.actionSpellID = nil;
+		local pool = enchantContainerPools[container.enchantSlotName];
+		if pool then
+			table.insert(pool, container);
+		end
+	end
+	record.enchantContainers = nil;
+end
+
 local function ReleaseRecordFrame(record)
 	local frame = record.container;
 	if not frame then return; end
 	if record.isCastTimer then
 		ReleaseCastTimer(frame);
+	elseif record.isWeaponEnchant then
+		ReleaseEnchantContainers(record);
 	else
 		ReleaseAuraContainer(frame);
 	end
@@ -1250,11 +1417,15 @@ end
 
 local function AddRecord(recordsByID, actionID, auraEntry)
 	local unit = (type(auraEntry) == "table" and auraEntry.unit) or DEFAULT_UNIT;
+	local enchantConfig = (recordsByID == recordsBySpellID) and ResolveEnchantConfig(actionID, auraEntry) or nil;
+	local isWeaponEnchant = enchantConfig ~= nil;
 	local record = {
+		enchantConfig = enchantConfig,
 		auraEntry = auraEntry,
 		actionID = actionID,
 		isTarget = (unit ~= DEFAULT_UNIT),
-		isCastTimer = (recordsByID == recordsBySpellID) and GetEntryCastDuration(auraEntry) ~= nil,
+		isWeaponEnchant = isWeaponEnchant,
+		isCastTimer = not isWeaponEnchant and (recordsByID == recordsBySpellID) and GetEntryCastDuration(auraEntry) ~= nil,
 	};
 	record.isTotem = record.isCastTimer and type(auraEntry) == "table" and (auraEntry.totem == true or auraEntry.slot ~= nil) or false;
 	table.insert(trackedRecords, record);
@@ -1369,18 +1540,31 @@ local function ApplyAnchors()
 			if not container then
 				if record.isCastTimer then
 					container = AcquireCastTimer(record);
+				elseif record.isWeaponEnchant then
+					container = AcquireEnchantContainers(record);
 				else
 					container = AcquireAuraContainer(record.auraEntry);
 				end
 				record.container = container;
 			end
-			container:ClearAllPoints();
-			local A = AuraDataAddon.ResolveAppearance(GetEntryProfileName(record.auraEntry));
-			container:SetPoint("CENTER", button, "CENTER", A.auraX, A.auraY);
-			record.anchoredTo = button;
+			if container then
+				local AA = AuraDataAddon.ResolveAppearance(GetEntryProfileName(record.auraEntry));
+				for _, frame in ipairs(record.enchantContainers or { container }) do
+					frame:ClearAllPoints();
+					frame:SetPoint("CENTER", button, "CENTER", AA.auraX, AA.auraY);
+				end
+				record.anchoredTo = button;
 
-			if record.isTarget and not record.isCastTimer then
-				table.insert(targetContainers, container);
+				if record.isWeaponEnchant then
+					UpdateEnchantRecord(record);
+				end
+
+				if record.isTarget and not record.isCastTimer and not record.isWeaponEnchant then
+					table.insert(targetContainers, container);
+				end
+			else
+				record.container = nil;
+				record.anchoredTo = nil;
 			end
 		elseif record.container then
 			ReleaseRecordFrame(record);
@@ -1454,6 +1638,37 @@ castTimerFrame:SetScript("OnEvent", function(_, _, _, _, spellID)
 			OnTotemCast(spellID);
 		end
 		StartCastTimer(record);
+	end
+end);
+
+local function ForceRefreshEnchantContainers()
+	for _, record in ipairs(trackedRecords) do
+		if record.isWeaponEnchant and record.enchantContainers then
+			for _, container in ipairs(record.enchantContainers) do
+				container:UpdateAllAuras();
+			end
+		end
+	end
+	RefreshWeaponEnchantRecords();
+end
+
+local pendingInstanceInfoRefresh = false;
+
+local weaponEnchantFrame = CreateFrame("Frame");
+for _, eventName in ipairs({ "WEAPON_ENCHANT_CHANGED", "WEAPON_SLOT_CHANGED", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_ENTERING_WORLD", "UPDATE_INSTANCE_INFO", }) do
+	weaponEnchantFrame:RegisterEvent(eventName);
+end
+weaponEnchantFrame:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player");
+weaponEnchantFrame:SetScript("OnEvent", function(_, event)
+	if event == "PLAYER_ENTERING_WORLD" then
+		pendingInstanceInfoRefresh = true;
+	elseif event == "UPDATE_INSTANCE_INFO" then
+		if pendingInstanceInfoRefresh then
+			pendingInstanceInfoRefresh = false;
+			ForceRefreshEnchantContainers();
+		end
+	else
+		RunNextFrame(RefreshWeaponEnchantRecords);
 	end
 end);
 
