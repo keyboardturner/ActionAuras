@@ -18,6 +18,20 @@ local FALLBACK_CUSTOM_DURATION = 10;
 local MAX_CUSTOM_DURATION = 86400;
 local AuraSettingsFrame;
 local AreRestrictionsActive = AuraDataAddon.AreRestrictionsActive;
+local TOTEM_CATEGORY_KEY = "totems";
+
+local function CreateCustomSpellEntry(categoryKey, auraID)
+	local dbEntry = {
+		auras = { auraID or 0 },
+		unit = (categoryKey == "targetDebuffs") and "target" or "player",
+		isCustom = true,
+	};
+	if categoryKey == TOTEM_CATEGORY_KEY then
+		dbEntry.totem = true;
+		dbEntry.customDuration = FALLBACK_CUSTOM_DURATION;
+	end
+	return dbEntry;
+end
 
 StaticPopupDialogs["ACTIONAURAS_RESTORE_CLASS_DEFAULTS"] = {
 	text = "[PH] Restore default auras for your current class? Custom auras and other classes will be preserved.",
@@ -529,22 +543,12 @@ function AuraCustomizationFrameMixin:OnActionEditBoxChanged()
 				if dbEntry then
 					self.entry.wrapper[newActionID] = dbEntry;
 				else
-					local isTarget = (self.entry.categoryKey == "targetDebuffs");
-					self.entry.dbEntry = {
-						auras = { self.entry.auraID or 0 },
-						unit = isTarget and "target" or "player",
-						isCustom = true,
-					};
+					self.entry.dbEntry = CreateCustomSpellEntry(self.entry.categoryKey, self.entry.auraID);
 					self.entry.wrapper[newActionID] = self.entry.dbEntry;
 				end
 			end
 		else
-			local isTarget = (self.entry.categoryKey == "targetDebuffs");
-			local dbEntry = {
-				auras = { self.entry.auraID or 0 },
-				unit = isTarget and "target" or "player",
-				isCustom = true,
-			};
+			local dbEntry = CreateCustomSpellEntry(self.entry.categoryKey, self.entry.auraID);
 			local wrapper = { [newActionID] = dbEntry };
 			table.insert(AuraDataAddon.spellData, wrapper);
 			self.entry.wrapper = wrapper;
@@ -1096,19 +1100,22 @@ local function CreateCustomizationFrame(parent)
 	customizationFrame.DurationDropdown = durationDropdown;
 
 	durationDropdown:SetupMenu(function(dropdown, rootDescription)
-		rootDescription:CreateRadio(DEFAULT_DURATION_TEXT,
-			function() return not customizationFrame:IsCustomDurationSelected(); end,
-			function()
-				local dbEntry = customizationFrame:EnsureDBEntry();
-				if dbEntry then
-					dbEntry.customDuration = false;
+		local currentEntry = customizationFrame.entry;
+		if not (currentEntry and currentEntry.categoryKey == TOTEM_CATEGORY_KEY) then
+			rootDescription:CreateRadio(DEFAULT_DURATION_TEXT,
+				function() return not customizationFrame:IsCustomDurationSelected(); end,
+				function()
+					local dbEntry = customizationFrame:EnsureDBEntry();
+					if dbEntry then
+						dbEntry.customDuration = false;
+					end
+					customizationFrame:RefreshDurationUI();
+					if customizationFrame.owner then
+						customizationFrame.owner:Refresh();
+					end
 				end
-				customizationFrame:RefreshDurationUI();
-				if customizationFrame.owner then
-					customizationFrame.owner:Refresh();
-				end
-			end
-		);
+			);
+		end
 		rootDescription:CreateRadio(CUSTOM_DURATION_TEXT,
 			function() return customizationFrame:IsCustomDurationSelected(); end,
 			function()
@@ -1275,7 +1282,7 @@ local function IsSpellKnownSafe(spellID)
 end
 
 function AuraSettingsFrameMixin:BuildCategoryData()
-	local selfBuffs, targetDebuffs, items = {}, {}, {};
+	local selfBuffs, targetDebuffs, totems, items = {}, {}, {}, {};
 	local spellData = AuraDataAddon.spellData or {};
 
 	local highestRanks = {};
@@ -1323,7 +1330,8 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 						local name, icon = GetSpellDisplayInfo(actionSpellID);
 						local auraName = GetSpellDisplayInfo(primaryAuraID);
 
-						local categoryKey = isTargetUnit and "targetDebuffs" or "selfBuffs";
+						local isTotem = (type(auraEntry) == "table") and (auraEntry.totem == true);
+						local categoryKey = isTotem and TOTEM_CATEGORY_KEY or (isTargetUnit and "targetDebuffs" or "selfBuffs");
 						local disabled = (type(auraEntry) == "table" and auraEntry.disabled) or false;
 						local entry = {
 							spellID = actionSpellID,
@@ -1339,8 +1347,11 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 							dbEntry = type(auraEntry) == "table" and auraEntry or nil,
 							wrapper = wrapper,
 						};
-
-						table.insert(isTargetUnit and targetDebuffs or selfBuffs, entry);
+						if isTotem then
+							table.insert(totems, entry);
+						else
+							table.insert(isTargetUnit and targetDebuffs or selfBuffs, entry);
+						end
 					end
 				end
 			end
@@ -1408,11 +1419,13 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 
 	table.sort(selfBuffs, SortEntries);
 	table.sort(targetDebuffs, SortEntries);
+	table.sort(totems, SortEntries);
 	table.sort(items, SortEntries);
 
 	return {
 		{ key = "selfBuffs", title = "[PH] Self Buffs", entries = selfBuffs },
 		{ key = "targetDebuffs", title = "[PH] Target Debuffs", entries = targetDebuffs },
+		{ key = TOTEM_CATEGORY_KEY, title = "[PH] Totems", entries = totems },
 		{ key = "items", title = "[PH] Items", entries = items },
 	};
 end
@@ -1439,13 +1452,7 @@ function AuraSettingsFrameMixin:AddNewEntry(categoryKey)
 	if categoryKey == "items" then
 		table.insert(AuraDataAddon.itemData, { [newID] = { auras = { 0 }, isCustom = true } });
 	else
-		local isTarget = (categoryKey == "targetDebuffs");
-		local newEntry = {
-			auras = { 0 },
-			unit = isTarget and "target" or "player",
-			isCustom = true,
-		};
-		table.insert(AuraDataAddon.spellData, { [newID] = newEntry });
+		table.insert(AuraDataAddon.spellData, { [newID] = CreateCustomSpellEntry(categoryKey, 0) });
 	end
 
 	PlaySoundFile(567487); -- soundkit not in forever 
