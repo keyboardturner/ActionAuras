@@ -39,13 +39,24 @@ local function GetDefaultValue(key)
 end
 
 local function GetPlayerKey()
-	local realmKey = GetRealmName()
-	local name, realm = UnitName("player") -- 2nd return can be realm or 2nd name
-	if not realm then
-		realm = realmKey;
+	local firstName, secondArg = UnitName("player");
+	if not firstName or firstName == "" then
+		return DEFAULT_PROFILE;
 	end
-	local charKey = name .. " - " .. realm
-	return charKey;
+
+	if IsForever then
+		local fullName = GetUnitName("player") or firstName;
+		if (not GetUnitName or fullName == firstName) and secondArg and secondArg ~= "" then
+			fullName = firstName .. " " .. secondArg;
+		end
+		return fullName;
+	end
+
+	local realm = (secondArg and secondArg ~= "" and secondArg) or GetRealmName() or "";
+	if realm ~= "" then
+		return firstName .. " - " .. realm;
+	end
+	return firstName;
 end
 
 local function GetSpecIndex()

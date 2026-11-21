@@ -12,7 +12,8 @@ local ACTION_BUTTON_SIZE = 45;
 
 local AppearancePreviewFrame;
 local AppearanceOptionsContainer;
-local TabButtonAuras, TabButtonAppearance;
+local TabButtonAuras, TabButtonAppearance, TabButtonAssets;
+local AssetsContainer;
 
 local function CreateAppearancePreviewFrame(parent)
 	local frame = CreateFrame("Frame", "ActionAuraAppearancePreviewFrame", parent, "DialogBorderTemplate");
@@ -390,13 +391,20 @@ local function InitializeAppearanceDropdown(button, data)
 	button.dropdownLabel:Show();
 	button.dropdownLabel:SetText(data.label);
 
+	local function GetOptions()
+		if type(data.options) == "function" then
+			return data.options();
+		end
+		return data.options;
+	end
+
 	local function GetCurrentValue()
 		return data.getValue and data.getValue() or data.defaultValue;
 	end
 
 	local function UpdateDropdownText()
 		local currentVal = GetCurrentValue();
-		for _, opt in ipairs(data.options) do
+		for _, opt in ipairs(GetOptions()) do
 			if opt.value == currentVal then
 				button.dropdown.Text:SetText(opt.text);
 				break;
@@ -417,7 +425,7 @@ local function InitializeAppearanceDropdown(button, data)
 
 	button.dropdown:SetupMenu(function(dropdown, rootDescription)
 		rootDescription:SetScrollMode(300);
-		for _, option in ipairs(data.options) do
+		for _, option in ipairs(GetOptions()) do
 			rootDescription:CreateRadio(option.text, function() return GetCurrentValue() == option.value; end, function()
 				if data.setValue then data.setValue(option.value); end
 				UpdateDropdownText();
@@ -681,13 +689,13 @@ local function CreateAppearanceOptionsContainer(parent)
 			label = "[PH] Aura Texture",
 			defaultValue = "ActionAurasDefault",
 			isDisabled = function() return AuraDataAddon.useTrackedTexture; end,
-			options = (function()
+			options = function()
 				local opts = {};
 				for _, t in ipairs(AuraDataAddon.Cooldown_Textures) do
 					table.insert(opts, { text = t.name, value = t.key });
 				end
 				return opts;
-			end)(),
+			end,
 			getValue = function() return AuraDataAddon.textureKey; end,
 			setValue = function(val)
 				AuraDataAddon.textureKey = val;
@@ -928,32 +936,24 @@ local function InitializeAppearanceTab(settingsFrame)
 	AppearancePreviewFrame = CreateAppearancePreviewFrame(settingsFrame);
 	AppearanceOptionsContainer = CreateAppearanceOptionsContainer(settingsFrame);
 
+	AssetsContainer = AuraDataAddon.CreateAssetsContainer and AuraDataAddon.CreateAssetsContainer(settingsFrame) or nil;
+
 	local function SwitchTab(tabID)
 		PanelTemplates_SetTab(settingsFrame, tabID);
-		if tabID == 1 then
-			if AppearanceOptionsContainer then
-				AppearanceOptionsContainer:Hide();
-			end
-			if AppearancePreviewFrame then
-				AppearancePreviewFrame:Hide();
-			end
-			if aurasContentContainer then
-				aurasContentContainer:Show();
-			end
-		elseif tabID == 2 then
-			if aurasContentContainer then
-				aurasContentContainer:Hide();
-			end
-			if settingsFrame.CustomizationFrame then
-				settingsFrame:ClearSelection();
-				settingsFrame.CustomizationFrame:Hide();
-			end
-			if AppearanceOptionsContainer then
-				AppearanceOptionsContainer:Show();
-			end
-			if AppearancePreviewFrame then
-				AppearancePreviewFrame:Show();
-			end
+		if tabID ~= 1 and settingsFrame.CustomizationFrame then
+			settingsFrame:ClearSelection();
+			settingsFrame.CustomizationFrame:Hide();
+		end
+
+		aurasContentContainer:SetShown(tabID == 1);
+		if AppearanceOptionsContainer then
+			AppearanceOptionsContainer:SetShown(tabID == 2);
+		end
+		if AppearancePreviewFrame then
+			AppearancePreviewFrame:SetShown(tabID == 2);
+		end
+		if AssetsContainer then
+			AssetsContainer:SetShown(tabID == 3);
 		end
 		PlaySound(681);
 	end
@@ -976,8 +976,21 @@ local function InitializeAppearanceTab(settingsFrame)
 		SwitchTab(2);
 	end);
 
-	settingsFrame.numTabs = 2;
-	PanelTemplates_SetNumTabs(settingsFrame, 2);
+	local numTabs = 2;
+	if AssetsContainer then
+		TabButtonAssets = CreateFrame("Button", nil, settingsFrame, "PanelTabButtonTemplate");
+		TabButtonAssets:SetID(3);
+		TabButtonAssets:SetText("[PH] Assets");
+		TabButtonAssets:SetPoint("LEFT", TabButtonAppearance, "RIGHT", 0, 0);
+		PanelTemplates_TabResize(TabButtonAssets, 0);
+		TabButtonAssets:SetScript("OnClick", function()
+			SwitchTab(3);
+		end);
+		numTabs = 3;
+	end
+
+	settingsFrame.numTabs = numTabs;
+	PanelTemplates_SetNumTabs(settingsFrame, numTabs);
 	SwitchTab(1);
 
 	AuraDataAddon.AppearancePreviewFrame = AppearancePreviewFrame;
