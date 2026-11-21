@@ -12,6 +12,7 @@ local Defaults = {
 	desaturateTexture = true,
 	useTrackedTexture = false,
 	hideCountdownNumbers = true,
+	showStacksInsteadOfDuration = false,
 	NormalColor = { r = 1.0, g = 1.0, b = 1.0, a = 1.0 },
 	PandemicColor = { r = 1.0, g = 0.0, b = 0.0, a = 1.0 },
 	BackgroundColor = { r = 0.0, g = 0.0, b = 0.0, a = 0.75 },
@@ -38,6 +39,7 @@ AuraDataAddon.hideCountdownNumbers = true;
 AuraDataAddon.countdownSize = 16;
 AuraDataAddon.countdownX = 0;
 AuraDataAddon.countdownY = 0;
+AuraDataAddon.showStacksInsteadOfDuration = false;
 AuraDataAddon.auraX = 0;
 AuraDataAddon.auraY = 0;
 
@@ -410,6 +412,48 @@ local function IsEntryForThisClient(auraEntry)
 	return true;
 end
 
+function AuraDataAddon.StyleStackText(button)
+	local fs = button and button.StackText;
+	if not fs or not button.Cooldown then return; end
+	local AA = AuraDataAddon.GetButtonAppearance(button);
+	local cdText = button.Cooldown:GetCountdownFontString();
+	if cdText then
+		local fontPath, _, fontFlags = cdText:GetFont();
+		if fontPath then
+			fs:SetFont(fontPath, AA.countdownSize, fontFlags);
+		end
+	end
+	fs:SetTextColor(AA.countdownColor:GetRGBA());
+	fs:ClearAllPoints();
+	fs:SetPoint("CENTER", button.Cooldown, "CENTER", AA.countdownX, AA.countdownY);
+end
+
+function AuraDataAddon.ApplyStackText(button, AA)
+	if not button or not button.Cooldown or not button.SetApplicationCount then return; end
+	AA = AA or AuraDataAddon.GetButtonAppearance(button);
+
+	if AA.showStacksInsteadOfDuration then
+		if not button.StackText then
+			local fs = button.Cooldown:CreateFontString(nil, "OVERLAY");
+			fs:SetFontObject("NumberFontNormal");
+			button.StackText = fs;
+		end
+		AuraDataAddon.StyleStackText(button);
+		if not button.aaStacksBound then
+			button:SetApplicationCount(button.StackText, {});
+			button.aaStacksBound = true;
+		end
+		button.StackText:Show();
+	elseif button.aaStacksBound then
+		button:ClearApplicationCount();
+		button.aaStacksBound = nil;
+		if button.StackText then
+			button.StackText:SetText("");
+			button.StackText:Hide();
+		end
+	end
+end
+
 local function ApplyFullAppearance(button, AA)
 	AA = AA or AuraDataAddon.GetButtonAppearance(button);
 
@@ -425,7 +469,7 @@ local function ApplyFullAppearance(button, AA)
 
 	local cooldown = button.Cooldown;
 	if cooldown then
-		cooldown:SetHideCountdownNumbers(AA.hideCountdownNumbers);
+		cooldown:SetHideCountdownNumbers(AA.hideCountdownNumbers or AA.showStacksInsteadOfDuration);
 
 		local cdText = cooldown:GetCountdownFontString();
 		if cdText then
@@ -436,6 +480,8 @@ local function ApplyFullAppearance(button, AA)
 			cdText:SetPoint("CENTER", cooldown, "CENTER", AA.countdownX, AA.countdownY);
 		end
 	end
+
+	AuraDataAddon.ApplyStackText(button, AA);
 end
 
 local function InitializeAuraButton(button)
@@ -551,6 +597,7 @@ end
 
 function AuraDataAddon.RefreshCountdownColor()
 	ForEachAccessibleButton(function(button)
+		AuraDataAddon.StyleStackText(button);
 		if button.Cooldown then
 			local cdText = button.Cooldown:GetCountdownFontString();
 			if cdText then
@@ -562,6 +609,7 @@ end
 
 function AuraDataAddon.RefreshCountdownSize()
 	ForEachAccessibleButton(function(button)
+		AuraDataAddon.StyleStackText(button);
 		if button.Cooldown then
 			local cdText = button.Cooldown:GetCountdownFontString();
 			if cdText then
@@ -574,6 +622,7 @@ end
 
 function AuraDataAddon.RefreshCountdownOffset()
 	ForEachAccessibleButton(function(button)
+		AuraDataAddon.StyleStackText(button);
 		if button.Cooldown then
 			local cdText = button.Cooldown:GetCountdownFontString();
 			if cdText then
@@ -610,7 +659,9 @@ end
 function AuraDataAddon.RefreshCooldownNumbers()
 	ForEachAccessibleButton(function(button)
 		if button.Cooldown then
-			button.Cooldown:SetHideCountdownNumbers(AuraDataAddon.GetButtonAppearance(button).hideCountdownNumbers);
+			local AA = AuraDataAddon.GetButtonAppearance(button);
+			button.Cooldown:SetHideCountdownNumbers(AA.hideCountdownNumbers or AA.showStacksInsteadOfDuration);
+			AuraDataAddon.ApplyStackText(button, AA);
 		end
 	end);
 end
@@ -1129,6 +1180,11 @@ initFrame:SetScript("OnEvent", function(self, event, addonName)
 			ActionAuras_DB.hideCountdownNumbers = true;
 		end
 		AuraDataAddon.hideCountdownNumbers = ActionAuras_DB.hideCountdownNumbers;
+
+		if ActionAuras_DB.showStacksInsteadOfDuration == nil then
+			ActionAuras_DB.showStacksInsteadOfDuration = Defaults.showStacksInsteadOfDuration;
+		end
+		AuraDataAddon.showStacksInsteadOfDuration = ActionAuras_DB.showStacksInsteadOfDuration;
 
 		ActionAuras_DB.auraAnchor = nil;
 

@@ -15,6 +15,23 @@ local AppearanceOptionsContainer;
 local TabButtonAuras, TabButtonAppearance, TabButtonAssets;
 local AssetsContainer;
 
+local function ApplyPreviewStackText(pb)
+	local fs = pb and pb.StackText;
+	if not fs then return; end
+	local cdText = pb.Cooldown:GetCountdownFontString();
+	if cdText then
+		local fontPath, _, fontFlags = cdText:GetFont();
+		if fontPath then
+			fs:SetFont(fontPath, AuraDataAddon.countdownSize or 16, fontFlags);
+		end
+	end
+	fs:SetTextColor(AuraDataAddon.countdownColor:GetRGBA());
+	fs:ClearAllPoints();
+	fs:SetPoint("CENTER", pb.Cooldown, "CENTER", AuraDataAddon.countdownX or 0, AuraDataAddon.countdownY or 0);
+	fs:SetText("3");
+	fs:SetShown(AuraDataAddon.showStacksInsteadOfDuration and true or false);
+end
+
 local function CreateAppearancePreviewFrame(parent)
 	local frame = CreateFrame("Frame", "ActionAuraAppearancePreviewFrame", parent, "DialogBorderTemplate");
 	frame:SetPoint("TOPLEFT", parent, "TOPRIGHT", APPEARANCE_FRAME_GAP, 0);
@@ -109,7 +126,7 @@ local function CreateAppearancePreviewFrame(parent)
 	cooldown:SetReverse(true);
 	cooldown:SetDrawEdge(false);
 	cooldown:SetDrawSwipe(true);
-	cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers);
+	cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers or AuraDataAddon.showStacksInsteadOfDuration);
 	AuraDataAddon.ApplySwipeTexture(cooldown, config);
 
 	local cdText = cooldown:GetCountdownFontString();
@@ -122,6 +139,12 @@ local function CreateAppearancePreviewFrame(parent)
 	end
 
 	previewButton.Cooldown = cooldown;
+
+	local previewStackText = cooldown:CreateFontString(nil, "OVERLAY");
+	previewStackText:SetFontObject("NumberFontNormal");
+	previewButton.StackText = previewStackText;
+	ApplyPreviewStackText(previewButton);
+
 	frame.PreviewButton = previewButton;
 	frame.UpdateDummyPlate = UpdateDummyPlate;
 
@@ -318,7 +341,7 @@ local function RefreshAppearancePreview()
 	pb.NormalBorder:SetVertexColor(AuraDataAddon.NormalColor:GetRGBA());
 	pb.PandemicOverlay:SetVertexColor(AuraDataAddon.PandemicColor:GetRGBA());
 	pb.Cooldown:SetSwipeColor(AuraDataAddon.BackgroundColor:GetRGBA());
-	pb.Cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers);
+	pb.Cooldown:SetHideCountdownNumbers(AuraDataAddon.hideCountdownNumbers or AuraDataAddon.showStacksInsteadOfDuration);
 
 	pb.elapsedSinceStart = 0;
 	if pb.Cooldown then
@@ -336,6 +359,8 @@ local function RefreshAppearancePreview()
 		cdText:ClearAllPoints();
 		cdText:SetPoint("CENTER", pb.Cooldown, "CENTER", AuraDataAddon.countdownX or 0, AuraDataAddon.countdownY or 0);
 	end
+
+	ApplyPreviewStackText(pb);
 end
 
 local function InitializeAppearanceCheckbox(button, data)
@@ -788,11 +813,27 @@ local function CreateAppearanceOptionsContainer(parent)
 			label = "[PH] Countdown Numbers",
 		},
 		{
-			type = "checkbox",
-			label = "[PH] Show Countdown Numbers",
-			getValue = function() return not AuraDataAddon.hideCountdownNumbers; end,
+			type = "dropdown",
+			label = "[PH] Duration / Stacks Text",
+			defaultValue = "None",
+			options = {
+				{ text = "[PH] None", value = "None" },
+				{ text = "[PH] Duration", value = "Duration" },
+				{ text = "[PH] Stacks", value = "Stacks" },
+			},
+			getValue = function()
+				if AuraDataAddon.showStacksInsteadOfDuration then
+					return "Stacks";
+				elseif AuraDataAddon.hideCountdownNumbers then
+					return "None";
+				end
+				return "Duration";
+			end,
 			setValue = function(val)
-				local hide = not val;
+				local stacks = (val == "Stacks");
+				local hide = (val ~= "Duration");
+				AuraDataAddon.showStacksInsteadOfDuration = stacks;
+				ActionAuras_DB.showStacksInsteadOfDuration = stacks;
 				AuraDataAddon.hideCountdownNumbers = hide;
 				ActionAuras_DB.hideCountdownNumbers = hide;
 				if AuraDataAddon.RefreshCooldownNumbers then

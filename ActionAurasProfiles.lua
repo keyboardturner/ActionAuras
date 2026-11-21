@@ -12,6 +12,7 @@ local APPEARANCE_KEYS = {
 	"PandemicColor",
 	"BackgroundColor",
 	"hideCountdownNumbers",
+	"showStacksInsteadOfDuration",
 	"countdownSize",
 	"countdownX",
 	"countdownY",
