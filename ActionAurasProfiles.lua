@@ -469,6 +469,409 @@ StaticPopupDialogs["ACTIONAURAS_DELETE_PROFILE"] = {
 	hideOnEscape = true,
 };
 
+local EXPORT_ADDON_ID = "ActionAuras";
+local EXPORT_VERSION = 1;
+
+local APPEARANCE_KEY_SET = {};
+for _, key in ipairs(APPEARANCE_KEYS) do
+	APPEARANCE_KEY_SET[key] = true;
+end
+
+local function IsFiniteNumber(value)
+	return type(value) == "number" and value == value and value ~= math.huge and value ~= -math.huge;
+end
+
+local function SanitizeColor(value)
+	if type(value) ~= "table" then return nil; end
+	if not (IsFiniteNumber(value.r) and IsFiniteNumber(value.g) and IsFiniteNumber(value.b)) then
+		return nil;
+	end
+
+	local alpha = value.a;
+	if alpha == nil then
+		alpha = 1;
+	elseif not IsFiniteNumber(alpha) then
+		return nil;
+	end
+
+	return {
+		r = math.min(1, math.max(0, value.r)),
+		g = math.min(1, math.max(0, value.g)),
+		b = math.min(1, math.max(0, value.b)),
+		a = math.min(1, math.max(0, alpha)),
+	};
+end
+
+local function SanitizeValue(key, value)
+	if COLOR_KEYS[key] then
+		return SanitizeColor(value);
+	end
+
+	local expected = type(AuraDataAddon.Defaults and AuraDataAddon.Defaults[key]);
+	if type(value) ~= expected then return nil; end
+
+	if expected == "number" then
+		return IsFiniteNumber(value) and value or nil;
+	elseif expected == "string" then
+		return #value <= 100 and value or nil;
+	end
+	return value;
+end
+
+local function HasJSONSupport()
+	return C_EncodingUtil and C_EncodingUtil.SerializeJSON and C_EncodingUtil.DeserializeJSON;
+end
+
+function AuraDataAddon.GenerateExportString(profileName)
+	if not HasJSONSupport() then
+		print("[PH] Profile export is not supported by this game version.");
+		return nil;
+	end
+
+	AuraDataAddon.SaveActiveProfile();
+
+	local data = profileName and EnsureDB().Profiles[profileName];
+	if not data then return nil; end
+
+	local settings = {};
+	for _, key in ipairs(APPEARANCE_KEYS) do
+		local value = data[key];
+		if value == nil then
+			value = GetDefaultValue(key);
+		elseif type(value) == "table" then
+			value = CopyTable(value);
+		end
+		settings[key] = value;
+	end
+
+	local exportData = {
+		addon = EXPORT_ADDON_ID,
+		version = EXPORT_VERSION,
+		settings = settings,
+	};
+	return C_EncodingUtil.SerializeJSON(exportData, { ignoreSerializationErrors = true });
+end
+
+local function ParseImportString(importString)
+	if type(importString) ~= "string" then return nil, "invalid"; end
+	importString = TrimName(importString);
+	if importString == "" then return nil, "invalid"; end
+	if not HasJSONSupport() then return nil, "unsupported"; end
+
+	local success, data = pcall(C_EncodingUtil.DeserializeJSON, importString);
+	if not success or type(data) ~= "table" then return nil, "invalid"; end
+	if data.addon ~= EXPORT_ADDON_ID then
+		return nil, (type(data.addon) == "string") and "addon" or "invalid";
+	end
+	if type(data.settings) ~= "table" then return nil, "invalid"; end
+
+	local cleaned, skipped = {}, {};
+	for key, value in pairs(data.settings) do
+		local clean;
+		if APPEARANCE_KEY_SET[key] then
+			clean = SanitizeValue(key, value);
+		end
+		if clean ~= nil then
+			cleaned[key] = clean;
+		else
+			table.insert(skipped, tostring(key));
+		end
+	end
+	return cleaned, skipped;
+end
+
+local function IsImportStringValid(importString)
+	local cleaned = ParseImportString(importString);
+	return cleaned ~= nil;
+end
+
+function AuraDataAddon.ImportProfile(importString, rawName, overwriteCurrent)
+	local cleaned, extra = ParseImportString(importString);
+	if not cleaned then
+		if extra == "addon" then
+			print("[PH] That import string belongs to a different addon.");
+		elseif extra == "unsupported" then
+			print("[PH] Profile import is not supported by this game version.");
+		else
+			print("[PH] That import string is not valid.");
+		end
+		return false;
+	end
+
+	local db = EnsureDB();
+	AuraDataAddon.SaveActiveProfile();
+
+	local name;
+	if overwriteCurrent then
+		name = loadedProfileName;
+		if not (name and db.Profiles[name]) then
+			name = GetCharData().profile;
+		end
+		if not (name and db.Profiles[name]) then
+			name = DEFAULT_PROFILE;
+		end
+	else
+		name = TrimName(rawName);
+		if name == "" then return false; end
+		if db.Profiles[name] then
+			print(string.format("[PH] A profile named '%s' already exists.", name));
+			return false;
+		end
+	end
+
+	if #extra > 0 then
+		print(string.format("[PH] Ignored unrecognized or invalid options: %s", table.concat(extra, ", ")));
+	end
+
+	db.Profiles[name] = cleaned;
+
+	if overwriteCurrent then
+		loadedProfileName = nil;
+		AuraDataAddon.LoadProfile(name, true);
+		print(string.format("[PH] Profile '%s' overwritten with imported settings.", name));
+	else
+		local char = GetCharData();
+		local specIndex = GetSpecIndex();
+		if char.specs[specIndex] then
+			char.specs[specIndex] = name;
+		else
+			char.profile = name;
+		end
+		AuraDataAddon.CheckForLinkedProfile(true);
+		print(string.format("[PH] Profile imported as '%s'.", name));
+	end
+
+	if UpdateProfileUI then UpdateProfileUI(); end
+	NotifyEntryOverridesChanged();
+	return true;
+end
+
+local function CreateDialog(frameName, width, height)
+	local dialog = CreateFrame("Frame", frameName, UIParent);
+	dialog:SetToplevel(true);
+	table.insert(UISpecialFrames, frameName);
+	dialog:SetPoint("CENTER", 0, 0);
+	dialog:EnableMouse(true);
+	dialog:SetFrameStrata("FULLSCREEN_DIALOG");
+	dialog:SetSize(width, height);
+	dialog:Hide();
+
+	dialog.NineSlice = CreateFrame("Frame", nil, dialog, "NineSlicePanelTemplate");
+	NineSliceUtil.ApplyLayoutByName(dialog.NineSlice, "Dialog", dialog.NineSlice:GetFrameLayoutTextureKit());
+
+	local bg = dialog:CreateTexture(nil, "BACKGROUND", nil, -1);
+	bg:SetColorTexture(0, 0, 0, 0.8);
+	bg:SetPoint("TOPLEFT", 11, -11);
+	bg:SetPoint("BOTTOMRIGHT", -11, 11);
+
+	dialog.text = dialog:CreateFontString(nil, nil, "GameFontHighlight");
+	dialog.text:SetPoint("TOP", 0, -20);
+
+	return dialog;
+end
+
+function AuraDataAddon.ShowExportDialog(exportString, profileName)
+	if not AuraDataAddon.ExportFrame then
+		local frame = CreateDialog("ActionAurasExportDialog", 400, 130);
+		AuraDataAddon.ExportFrame = frame;
+
+		local editBox = CreateFrame("EditBox", nil, frame, "InputBoxTemplate");
+		editBox:SetAutoFocus(true);
+		editBox:SetSize(300, 30);
+		editBox:SetPoint("CENTER", 0, -10);
+		frame.editBox = editBox;
+
+		editBox:SetScript("OnEditFocusGained", function(self)
+			self:HighlightText();
+		end);
+		editBox:SetScript("OnMouseUp", function(self)
+			self:HighlightText();
+		end);
+		editBox:SetScript("OnEscapePressed", function()
+			frame:Hide();
+		end);
+		editBox:SetScript("OnKeyDown", function(self, key)
+			if IsControlKeyDown() and (key == "C" or key == "X") then
+				PlaySound(SOUNDKIT.TUTORIAL_POPUP);
+				RunNextFrame(function()
+					self:ClearFocus();
+				end);
+			end
+		end);
+
+		editBox:SetScript("OnTextChanged", function(self, userInput)
+			if userInput then
+				self:SetText(self.contentString or "");
+				self:HighlightText();
+			else
+				self.contentString = self:GetText();
+			end
+		end);
+
+		local closeBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate");
+		closeBtn:SetSize(100, 25);
+		closeBtn:SetText(DONE);
+		closeBtn:SetPoint("BOTTOM", 0, 15);
+		closeBtn:SetScript("OnClick", function() frame:Hide(); end);
+	end
+
+	local frame = AuraDataAddon.ExportFrame;
+	if profileName then
+		frame.text:SetText(string.format("[PH] Copy the code for '%s' (Ctrl+C):", profileName));
+	else
+		frame.text:SetText("[PH] Copy the profile code (Ctrl+C):");
+	end
+	frame:Show();
+
+	frame.editBox.contentString = exportString;
+	frame.editBox:SetText(exportString);
+	frame.editBox:HighlightText();
+	frame.editBox:SetFocus();
+end
+
+function AuraDataAddon.ShowImportDialog()
+	if not AuraDataAddon.ImportFrame then
+		local frame = CreateDialog("ActionAurasImportDialog", 400, 310);
+		AuraDataAddon.ImportFrame = frame;
+		frame.text:SetText("[PH] Paste a profile code (Ctrl+V):");
+
+		local scrollFrame = CreateFrame("ScrollFrame", "ActionAurasImportScrollFrame", frame, BackdropTemplateMixin and "BackdropTemplate" or nil);
+		scrollFrame:SetSize(340, 90);
+		scrollFrame:SetPoint("TOP", 0, -40);
+		scrollFrame:SetBackdrop({
+			bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
+			edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+			tile = true, tileSize = 16, edgeSize = 16,
+			insets = { left = 3, right = 3, top = 3, bottom = 3 },
+		});
+		scrollFrame:SetBackdropColor(0, 0, 0, 0.8);
+			scrollFrame:SetBackdropBorderColor(0.3, 0.3, 0.3, 1);
+
+		local scrollBar = CreateFrame("EventFrame", nil, scrollFrame, "MinimalScrollBar");
+		scrollBar:SetPoint("TOPLEFT", scrollFrame, "TOPRIGHT", 8, -2);
+		scrollBar:SetPoint("BOTTOMLEFT", scrollFrame, "BOTTOMRIGHT", 8, 2);
+		ScrollUtil.InitScrollFrameWithScrollBar(scrollFrame, scrollBar);
+
+		local editBox = CreateFrame("EditBox", nil, scrollFrame);
+		editBox:SetMultiLine(true);
+		editBox:SetAutoFocus(true);
+		editBox:SetFontObject("ChatFontNormal");
+		editBox:SetWidth(330);
+		scrollFrame:SetScrollChild(editBox);
+		frame.editBox = editBox;
+
+		editBox:SetScript("OnCursorChanged", ScrollingEdit_OnCursorChanged);
+		editBox:SetScript("OnUpdate", function(self, elapsed)
+			ScrollingEdit_OnUpdate(self, elapsed, scrollFrame);
+		end);
+		editBox:SetScript("OnEscapePressed", function(self)
+			self:ClearFocus();
+		end);
+
+		local errorSubtext = frame:CreateFontString(nil, "OVERLAY", "GameFontRedSmall");
+		errorSubtext:SetPoint("TOPLEFT", scrollFrame, "BOTTOMLEFT", 5, -5);
+		errorSubtext:SetText("[PH] This is not a valid ActionAuras profile code.");
+		errorSubtext:Hide();
+
+		local nameBox = CreateFrame("EditBox", nil, frame, "InputBoxTemplate");
+		nameBox:SetAutoFocus(false);
+		nameBox:SetSize(200, 30);
+		nameBox:SetPoint("TOPLEFT", scrollFrame, "BOTTOMLEFT", 5, -45);
+		nameBox:SetScript("OnEscapePressed", function(self)
+			self:ClearFocus();
+		end);
+		local nameLabel = frame:CreateFontString(nil, nil, "GameFontNormal");
+		nameLabel:SetPoint("BOTTOMLEFT", nameBox, "TOPLEFT", 0, 2);
+		nameLabel:SetText("[PH] New profile name");
+
+		local currentProfileText = frame:CreateFontString(nil, nil, "GameFontHighlight");
+		currentProfileText:SetPoint("LEFT", nameBox, "LEFT", 0, 0);
+		currentProfileText:Hide();
+
+		local overwriteCB = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate");
+		overwriteCB:SetPoint("TOPLEFT", nameBox, "BOTTOMLEFT", -5, -5);
+		overwriteCB.Text:SetText("[PH] Overwrite current profile");
+
+		local importBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate");
+		importBtn:SetSize(100, 25);
+		importBtn:SetText("[PH] Import");
+		importBtn:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", -5, 15);
+
+		local function GetCurrentProfileName()
+			return loadedProfileName or GetCharData().profile or DEFAULT_PROFILE;
+		end
+
+		local function ValidateImportState()
+			local importStr = editBox:GetText();
+			local isCodeValid = IsImportStringValid(importStr);
+			local isEmpty = TrimName(importStr) == "";
+
+			if isEmpty then
+				editBox:SetTextColor(1, 1, 1);
+				errorSubtext:Hide();
+			elseif isCodeValid then
+				editBox:SetTextColor(0.1, 1, 0.1);
+				errorSubtext:Hide();
+			else
+				editBox:SetTextColor(1, 0.1, 0.1);
+				errorSubtext:Show();
+			end
+
+			local hasValidName;
+			if overwriteCB:GetChecked() then
+				nameBox:Hide();
+				nameLabel:SetText("[PH] Profile to overwrite");
+				currentProfileText:Show();
+				currentProfileText:SetText(GetCurrentProfileName());
+				hasValidName = true;
+			else
+				nameBox:Show();
+				nameLabel:SetText("[PH] New profile name");
+				currentProfileText:Hide();
+				hasValidName = TrimName(nameBox:GetText()) ~= "";
+			end
+
+			importBtn:SetEnabled(isCodeValid and hasValidName);
+		end
+
+		editBox:SetScript("OnTextChanged", function(self)
+			ScrollingEdit_OnTextChanged(self, scrollFrame);
+			ValidateImportState();
+		end);
+		nameBox:SetScript("OnTextChanged", ValidateImportState);
+		overwriteCB:SetScript("OnClick", ValidateImportState);
+
+		importBtn:SetScript("OnClick", function()
+			local ok = AuraDataAddon.ImportProfile(editBox:GetText(), nameBox:GetText(), overwriteCB:GetChecked());
+			if ok then
+				frame:Hide();
+			end
+		end);
+
+		local cancelBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate");
+		cancelBtn:SetSize(100, 25);
+		cancelBtn:SetText(CANCEL);
+		cancelBtn:SetPoint("BOTTOMLEFT", frame, "BOTTOM", 5, 15);
+		cancelBtn:SetScript("OnClick", function()
+			frame:Hide();
+		end);
+
+		frame.nameBox = nameBox;
+		frame.overwriteCB = overwriteCB;
+		frame.ValidateImportState = ValidateImportState;
+
+		frame:SetScript("OnShow", function(self)
+			self.editBox:SetText("");
+			self.nameBox:SetText("");
+			self.overwriteCB:SetChecked(false);
+			self.ValidateImportState();
+			self.editBox:SetFocus();
+		end);
+	end
+
+	AuraDataAddon.ImportFrame:Show();
+end
+
 local PROFILE_UI_TOP_OFFSET = -232;
 local NONE_TEXT = NONE or "None";
 
@@ -525,6 +928,40 @@ function AuraDataAddon.InitializeProfileUI(parent)
 	hint:SetJustifyH("LEFT");
 	hint:SetWordWrap(true);
 	ui.hint = hint;
+
+	local exportButton = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate");
+	exportButton:SetSize(90, 24);
+	exportButton:SetText("[PH] Export");
+	exportButton:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, -12);
+	exportButton:SetScript("OnClick", function()
+		local name = loadedProfileName or GetCharData().profile or DEFAULT_PROFILE;
+		local str = AuraDataAddon.GenerateExportString(name);
+		if str then
+			AuraDataAddon.ShowExportDialog(str, name);
+		end
+	end);
+	exportButton:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText("[PH] Export the currently loaded profile as a shareable code", 1, 1, 1, 1, true);
+		GameTooltip:Show();
+	end);
+	exportButton:SetScript("OnLeave", GameTooltip_Hide);
+	ui.exportButton = exportButton;
+
+	local importButton = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate");
+	importButton:SetSize(90, 24);
+	importButton:SetText("[PH] Import");
+	importButton:SetPoint("LEFT", exportButton, "RIGHT", 6, 0);
+	importButton:SetScript("OnClick", function()
+		AuraDataAddon.ShowImportDialog();
+	end);
+	importButton:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText("[PH] Import a profile code as a new profile or over the current one", 1, 1, 1, 1, true);
+		GameTooltip:Show();
+	end);
+	importButton:SetScript("OnLeave", GameTooltip_Hide);
+	ui.importButton = importButton;
 
 	profileDropdown:SetupMenu(function(dropdown, rootDescription)
 		rootDescription:CreateTitle("[PH] Character Profile");

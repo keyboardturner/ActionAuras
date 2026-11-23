@@ -4853,40 +4853,6 @@ local DefaultSpellData = {
 		},
 	},
 	{
-		[19977] = {					-- Blessing of Light (Rank 1)
-			auras = { 19977, 19978, 19979, 25890 },
-			classes = { 2 },
-			forever = true,
-			rank = 1,
-			basespell = 19977,
-		},
-	},
-	{
-		[19978] = {					-- Blessing of Light (Rank 2)
-			auras = { 19978, 19979, 25890 },
-			classes = { 2 },
-			forever = true,
-			rank = 2,
-			basespell = 19977,
-		},
-	},
-	{
-		[19979] = {					-- Blessing of Light (Rank 3)
-			auras = { 19979, 25890 },
-			classes = { 2 },
-			forever = true,
-			rank = 3,
-			basespell = 19977,
-		},
-	},
-	{
-		[25890] = {					-- Greater Blessing of Light
-			auras = { 19979, 25890 },
-			classes = { 2 },
-			forever = true,
-		},
-	},
-	{
 		[19740] = {					-- Blessing of Might (Rank 1)
 			auras = { 19740, 19834, 19835, 19836, 19837, 19838, 25291, 25782, 25916 },
 			classes = { 2 },
@@ -5176,6 +5142,8 @@ local DefaultSpellData = {
 			basespell = 1310911,
 		},
 	},
+	--[[
+	--seemingly gone in forever
 	{
 		[1038] = {					-- Blessing of Salvation
 			auras = { 1038 },
@@ -5190,6 +5158,41 @@ local DefaultSpellData = {
 			forever = true,
 		},
 	},
+	{
+		[19977] = {					-- Blessing of Light (Rank 1)
+			auras = { 19977, 19978, 19979, 25890 },
+			classes = { 2 },
+			forever = true,
+			rank = 1,
+			basespell = 19977,
+		},
+	},
+	{
+		[19978] = {					-- Blessing of Light (Rank 2)
+			auras = { 19978, 19979, 25890 },
+			classes = { 2 },
+			forever = true,
+			rank = 2,
+			basespell = 19977,
+		},
+	},
+	{
+		[19979] = {					-- Blessing of Light (Rank 3)
+			auras = { 19979, 25890 },
+			classes = { 2 },
+			forever = true,
+			rank = 3,
+			basespell = 19977,
+		},
+	},
+	{
+		[25890] = {					-- Greater Blessing of Light
+			auras = { 19979, 25890 },
+			classes = { 2 },
+			forever = true,
+		},
+	},
+	]]
 	{
 		[20166] = {					-- Seal of Wisdom (Rank 1)
 			auras = { 20166, 20356, 20357 },

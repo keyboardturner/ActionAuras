@@ -50,6 +50,11 @@ local Cooldown_Textures = {
 		texture = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_White.png",
 	},
 	{
+		key = "ActionAurasRounded",
+		name = "[PH] Action Auras Rounded",
+		texture = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_Rounded.png",
+	},
+	{
 		key = "ActionAurasSquare",
 		name = "[PH] Action Auras Square",
 		texture = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_Square.png",

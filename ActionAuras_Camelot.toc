@@ -3,8 +3,13 @@
 ## Version: 0.0.1
 ## Title: ActionAuras
 ## Notes: ActionAuras Test
-## IconTexture: Interface/Addons/Artificer/Textures/ArtificerIcon_Small.blp
+## IconTexture: Interface/AddOns/ActionAuras/Texture/ActionAurasIcon_Small.png
 ## SavedVariables: ActionAuras_DB, ActionAuraProfiles_DB
+
+Libs\LibDBIcon-1.0\LibStub\LibStub.lua
+Libs\LibDBIcon-1.0\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDBIcon-1.0\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0\LibDBIcon-1.0.lua
 
 AuraData.lua
 ActionAuras.lua

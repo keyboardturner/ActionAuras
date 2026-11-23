@@ -19,6 +19,7 @@ local MAX_CUSTOM_DURATION = 86400;
 local AuraSettingsFrame;
 local AreRestrictionsActive = AuraDataAddon.AreRestrictionsActive;
 local TOTEM_CATEGORY_KEY = "totems";
+local OTHER_CATEGORY_KEY = "other";
 
 local function CreateCustomSpellEntry(categoryKey, auraID)
 	local dbEntry = {
@@ -335,15 +336,17 @@ end
 
 AuraSettingsCategoryMixin = {};
 
-function AuraSettingsCategoryMixin:Init(owner, titleBase)
+function AuraSettingsCategoryMixin:Init(owner, titleBase, startCollapsed, hideNewButton)
 	self.owner = owner;
 	self.titleBase = titleBase;
-	self.collapsed = false;
+	self.collapsed = startCollapsed or false;
+	self.hideNewButton = hideNewButton or false;
 	self.buttons = {};
 	
 	self.Header:SetTitleColor(false, NORMAL_FONT_COLOR);
 	self.Header:SetHeaderText(self.titleBase);
 	self.Header:UpdateCollapsedState(self.collapsed);
+	self.Content:SetShown(not self.collapsed);
 	self.Header:SetClickHandler(function()
 		self:SetCollapsed(not self.collapsed);
 	end);
@@ -360,19 +363,21 @@ function AuraSettingsCategoryMixin:SetEntries(entries)
 	end
 	wipe(self.buttons);
 
-	local newButton = CreateIconButton(self.Content, self.owner);
-	newButton:SetEntry({
-		isNewButton = true,
-		categoryKey = self.key,
-		atlas = "cdm-empty",
-		name = "[PH] Add New Entry",
-	});
-	newButton:ClearAllPoints();
-	newButton:SetPoint("TOPLEFT", self.Content, "TOPLEFT", 0, 0);
-	newButton:Show();
-	table.insert(self.buttons, newButton);
-
-	local index = 1;
+	local index = 0;
+	if not self.hideNewButton then
+		local newButton = CreateIconButton(self.Content, self.owner);
+		newButton:SetEntry({
+			isNewButton = true,
+			categoryKey = self.key,
+			atlas = "cdm-empty",
+			name = "[PH] Add New Entry",
+		});
+		newButton:ClearAllPoints();
+		newButton:SetPoint("TOPLEFT", self.Content, "TOPLEFT", 0, 0);
+		newButton:Show();
+		table.insert(self.buttons, newButton);
+		index = 1;
+	end
 	for _, entry in ipairs(entries) do
 		local button = CreateIconButton(self.Content, self.owner);
 		button:SetEntry(entry);
@@ -390,7 +395,7 @@ function AuraSettingsCategoryMixin:SetEntries(entries)
 		index = index + 1;
 	end
 
-	local totalButtons = #entries + 1;
+	local totalButtons = #entries + (self.hideNewButton and 0 or 1);
 	local numRows = math.ceil(totalButtons / ICONS_PER_ROW);
 	local contentHeight = (numRows > 0) and (numRows * (ICON_SIZE + ICON_PADDING) - ICON_PADDING) or 0;
 	self.Content:SetHeight(math.max(contentHeight, 1));
@@ -1101,7 +1106,9 @@ local function CreateCustomizationFrame(parent)
 
 	durationDropdown:SetupMenu(function(dropdown, rootDescription)
 		local currentEntry = customizationFrame.entry;
-		if not (currentEntry and currentEntry.categoryKey == TOTEM_CATEGORY_KEY) then
+		local isTotemEntry = currentEntry and (currentEntry.categoryKey == TOTEM_CATEGORY_KEY
+			or (currentEntry.dbEntry and currentEntry.dbEntry.totem == true));
+		if not isTotemEntry then
 			rootDescription:CreateRadio(DEFAULT_DURATION_TEXT,
 				function() return not customizationFrame:IsCustomDurationSelected(); end,
 				function()
@@ -1220,17 +1227,18 @@ end
 
 AuraSettingsFrameMixin = {};
 
-local function IsEntryAllowedForPlayer(auraEntry)
+local function IsEntryForThisClient(auraEntry)
 	local isForeverEntry = type(auraEntry) == "table" and auraEntry.forever;
 
 	if AuraDataAddon.IsForever then
-		if not isForeverEntry then
-			return false;
-		end
-	else
-		if isForeverEntry then
-			return false;
-		end
+		return isForeverEntry and true or false;
+	end
+	return not isForeverEntry;
+end
+
+local function IsEntryAllowedForPlayer(auraEntry)
+	if not IsEntryForThisClient(auraEntry) then
+		return false;
 	end
 
 	if type(auraEntry) ~= "table" then
@@ -1282,7 +1290,7 @@ local function IsSpellKnownSafe(spellID)
 end
 
 function AuraSettingsFrameMixin:BuildCategoryData()
-	local selfBuffs, targetDebuffs, totems, items = {}, {}, {}, {};
+	local selfBuffs, targetDebuffs, totems, items, other = {}, {}, {}, {}, {};
 	local spellData = AuraDataAddon.spellData or {};
 
 	local highestRanks = {};
@@ -1303,14 +1311,36 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 		end
 	end
 
+	local otherHighestRanks = {};
+	if self.filterHighestRank then
+		for _, wrapper in ipairs(spellData) do
+			if type(wrapper) == "table" then
+				for _, auraEntry in pairs(wrapper) do
+					if type(auraEntry) == "table" and not auraEntry.isCustom and IsEntryForThisClient(auraEntry) and not IsEntryAllowedForPlayer(auraEntry) and auraEntry.basespell and auraEntry.rank then
+						otherHighestRanks[auraEntry.basespell] = math.max(otherHighestRanks[auraEntry.basespell] or 0, auraEntry.rank);
+					end
+				end
+			end
+		end
+	end
+
 	for _, wrapper in ipairs(spellData) do
 		if type(wrapper) == "table" then
 			for actionSpellID, auraEntry in pairs(wrapper) do
 				local isCustom = type(auraEntry) == "table" and auraEntry.isCustom;
-				if isCustom or IsEntryAllowedForPlayer(auraEntry) then
+				local isOther = not isCustom and not IsEntryAllowedForPlayer(auraEntry) and IsEntryForThisClient(auraEntry);
+				if isCustom or isOther or IsEntryAllowedForPlayer(auraEntry) then
 					local passesFilter = true;
 
-					if not isCustom and type(auraEntry) == "table" then
+					if isOther then
+						if self.filterHighestRank and type(auraEntry) == "table" and auraEntry.basespell and auraEntry.rank then
+							if auraEntry.rank < (otherHighestRanks[auraEntry.basespell] or 0) then
+								passesFilter = false;
+							end
+						end
+					end
+
+					if not isCustom and not isOther and type(auraEntry) == "table" then
 						if self.filterLearned and not IsSpellKnownSafe(actionSpellID) then
 							passesFilter = false;
 						end
@@ -1332,6 +1362,9 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 
 						local isTotem = (type(auraEntry) == "table") and (auraEntry.totem == true);
 						local categoryKey = isTotem and TOTEM_CATEGORY_KEY or (isTargetUnit and "targetDebuffs" or "selfBuffs");
+						if isOther then
+							categoryKey = OTHER_CATEGORY_KEY;
+						end
 						local disabled = (type(auraEntry) == "table" and auraEntry.disabled) or false;
 						local entry = {
 							spellID = actionSpellID,
@@ -1347,7 +1380,9 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 							dbEntry = type(auraEntry) == "table" and auraEntry or nil,
 							wrapper = wrapper,
 						};
-						if isTotem then
+						if isOther then
+							table.insert(other, entry);
+						elseif isTotem then
 							table.insert(totems, entry);
 						else
 							table.insert(isTargetUnit and targetDebuffs or selfBuffs, entry);
@@ -1365,7 +1400,8 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 		if type(wrapper) == "table" then
 			for itemID, auraEntry in pairs(wrapper) do
 				local isCustom = type(auraEntry) == "table" and auraEntry.isCustom;
-				if isCustom or IsEntryAllowedForPlayer(auraEntry) then
+				local isOther = not isCustom and not IsEntryAllowedForPlayer(auraEntry) and IsEntryForThisClient(auraEntry);
+				if isCustom or isOther or IsEntryAllowedForPlayer(auraEntry) then
 					local auraList = GetItemAuraList(auraEntry);
 					local primaryAuraID = auraList[1] or 0;
 					local auraName = GetSpellDisplayInfo(primaryAuraID);
@@ -1377,7 +1413,7 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 					end
 
 					local disabled = (type(auraEntry) == "table" and auraEntry.disabled) or false;
-					table.insert(items, {
+					table.insert(isOther and other or items, {
 						itemID = itemID,
 						name = itemName or (type(itemID) == "number" and string.format("[PH] Item #%d", itemID) or "[PH] New Item"),
 						icon = itemIcon or 134400,
@@ -1385,7 +1421,7 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 						auraID = primaryAuraID,
 						auraName = auraName or (primaryAuraID > 0 and string.format("[PH] Aura #%d", primaryAuraID) or "[PH] New Aura"),
 						isCustom = isCustom,
-						categoryKey = "items",
+						categoryKey = isOther and OTHER_CATEGORY_KEY or "items",
 						disabled = disabled,
 						dbEntry = type(auraEntry) == "table" and auraEntry or nil,
 						wrapper = wrapper,
@@ -1421,12 +1457,14 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 	table.sort(targetDebuffs, SortEntries);
 	table.sort(totems, SortEntries);
 	table.sort(items, SortEntries);
+	table.sort(other, SortEntries);
 
 	return {
 		{ key = "selfBuffs", title = "[PH] Self Buffs", entries = selfBuffs },
 		{ key = "targetDebuffs", title = "[PH] Target Debuffs", entries = targetDebuffs },
 		{ key = TOTEM_CATEGORY_KEY, title = "[PH] Totems", entries = totems },
 		{ key = "items", title = "[PH] Items", entries = items },
+		{ key = OTHER_CATEGORY_KEY, title = "[PH] Other", entries = other },
 	};
 end
 
@@ -1525,7 +1563,7 @@ end
 
 function AuraSettingsFrameMixin:OnLoad()
 	self.TitleContainer.TitleText:SetText("[PH] ActionAuras Settings");
-	self.PortraitContainer.portrait:SetTexture(237542);
+	self.PortraitContainer.portrait:SetTexture("Interface\\AddOns\\ActionAuras\\Texture\\ActionAurasIcon_Small.png");
 
 	self.ScrollFrame:SetScript("OnSizeChanged", function(scrollFrame, width)
 		scrollFrame.ScrollChild:SetWidth(width);
@@ -1535,7 +1573,8 @@ function AuraSettingsFrameMixin:OnLoad()
 	for _, categoryDef in ipairs(self:BuildCategoryData()) do
 		local category = CreateCategoryFrame(self.ScrollFrame.ScrollChild);
 		category.key = categoryDef.key;
-		category:Init(self, categoryDef.title);
+		local isOther = categoryDef.key == OTHER_CATEGORY_KEY;
+		category:Init(self, categoryDef.title, isOther, isOther);
 		table.insert(self.categories, category);
 	end
 
@@ -1822,9 +1861,62 @@ function AuraSettingsFrame_Toggle()
 	end
 end
 
+local LDB = LibStub and LibStub("LibDataBroker-1.1", true);
+local LDBIcon = LibStub and LibStub("LibDBIcon-1.0", true);
+
+local function SetupMinimapButton()
+	if not LDB or not LDBIcon then
+		return;
+	end
+
+	ActionAurasAccount_DB = ActionAurasAccount_DB or {};
+	ActionAurasAccount_DB.minimap = ActionAurasAccount_DB.minimap or { hide = false };
+
+	local launcher = LDB:NewDataObject("ActionAuras", {
+		type = "launcher",
+		text = "[PH] ActionAuras",
+		icon = "Interface\\AddOns\\ActionAuras\\Texture\\ActionAurasIcon_Small.png",
+		OnClick = function(_, button)
+			if button == "LeftButton" then
+				AuraSettingsFrame_Toggle();
+			end
+		end,
+		OnTooltipShow = function(tooltip)
+			tooltip:AddLine("[PH] ActionAuras");
+			tooltip:AddLine("[PH] |cffffffffLeft-click|r to toggle settings", 0.8, 0.8, 0.8);
+			tooltip:AddLine("[PH] |cffffffffDrag|r to move this button", 0.8, 0.8, 0.8);
+		end,
+	});
+
+	LDBIcon:Register("ActionAuras", launcher, ActionAurasAccount_DB.minimap);
+end
+
+local minimapLoader = CreateFrame("Frame");
+minimapLoader:RegisterEvent("ADDON_LOADED");
+minimapLoader:SetScript("OnEvent", function(self, _, addonName)
+	if addonName == AddonName then
+		self:UnregisterEvent("ADDON_LOADED");
+		SetupMinimapButton();
+	end
+end);
+
 SLASH_ACTIONAURASSETTINGS1 = "/actionauras";
 SLASH_ACTIONAURASSETTINGS2 = "/aa";
-SlashCmdList["ACTIONAURASSETTINGS"] = AuraSettingsFrame_Toggle;
+SlashCmdList["ACTIONAURASSETTINGS"] = function(msg)
+	if msg and msg:lower():match("^%s*minimap%s*$") and LDBIcon and ActionAurasAccount_DB then
+		local db = ActionAurasAccount_DB.minimap;
+		db.hide = not db.hide;
+		if db.hide then
+			LDBIcon:Hide("ActionAuras");
+			print("[PH] ActionAuras: Minimap button hidden. Type /aa minimap to show it again.");
+		else
+			LDBIcon:Show("ActionAuras");
+			print("[PH] ActionAuras: Minimap button shown.");
+		end
+		return;
+	end
+	AuraSettingsFrame_Toggle();
+end;
 
 local itemLoadWatcher = CreateFrame("Frame");
 itemLoadWatcher:RegisterEvent("ITEM_DATA_LOAD_RESULT");
