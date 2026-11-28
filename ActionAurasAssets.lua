@@ -13,6 +13,18 @@ local ERROR_INVALID = "[PH] Invalid file path or file ID.";
 local ERROR_DUPLICATE = "[PH] That asset is already in the list.";
 local ERROR_UNKNOWN = "[PH] File not found. Files added while the game is running require a /reload.";
 
+local API_VERSION = 1;
+local EXTERNAL_KEY_PREFIX = "ext:";
+local MAX_PATH_LENGTH = 260;
+
+local API = {};
+_G.ActionAurasAPI = API;
+API.version = API_VERSION;
+
+-- [key] = config
+local externalConfigs = {};
+local refreshQueued = false;
+
 local function GetAssetList()
 	ActionAuras_DB = ActionAuras_DB or {};
 	if type(ActionAuras_DB.customAssets) ~= "table" then
@@ -378,3 +390,120 @@ loader:SetScript("OnEvent", function(self, event, addonName)
 		LoadCustomTextures();
 	end
 end);
+
+
+
+--global API stuff
+
+
+local function BuildKey(source, id)
+	return EXTERNAL_KEY_PREFIX .. source:lower() .. ":" .. id:lower();
+end
+
+local function IsValidTexture(texture)
+	if type(texture) == "number" then
+		return texture > 0 and texture == math.floor(texture);
+	end
+	if type(texture) == "string" then
+		return texture ~= "" and #texture <= MAX_PATH_LENGTH and not texture:find("|", 1, true);
+	end
+	return false;
+end
+
+-- an addon registering many textures only triggers one UI rebuild
+local function QueueRefresh()
+	if refreshQueued then
+		return;
+	end
+	refreshQueued = true;
+	RunNextFrame(function()
+		refreshQueued = false;
+		if AuraDataAddon.RefreshTexture then
+			AuraDataAddon.RefreshTexture();
+		end
+		if AuraDataAddon.RefreshAppearanceUI then
+			AuraDataAddon.RefreshAppearanceUI();
+		end
+	end);
+end
+
+function API.RegisterTexture(source, id, name, texture)
+	if type(source) ~= "string" or source == "" or source:find(":", 1, true) then
+		return false, "source must be a non-empty string without ':'";
+	end
+	if type(id) ~= "string" or id == "" or id:find(":", 1, true) then
+		return false, "id must be a non-empty string without ':'";
+	end
+	if not IsValidTexture(texture) then
+		return false, "texture must be a file path or file ID";
+	end
+	if type(name) ~= "string" or name == "" then
+		name = id;
+	end
+	if type(texture) == "string" then
+		texture = texture:gsub("/", "\\");
+	end
+
+	local textures = AuraDataAddon.Cooldown_Textures;
+	if not textures then
+		return false, "ActionAuras is not initialized yet";
+	end
+
+	local key = BuildKey(source, id);
+	local config = externalConfigs[key];
+
+	if config then
+		config.name = name;
+		config.texture = texture;
+	else
+		config = {
+			key = key,
+			name = name,
+			texture = texture,
+			isExternal = true,
+			source = source,
+		};
+		externalConfigs[key] = config;
+		table.insert(textures, config);
+	end
+
+	QueueRefresh();
+	return true, key;
+end
+
+--- remove a texture previously registered
+function API.UnregisterTexture(source, id)
+	if type(source) ~= "string" or type(id) ~= "string" then
+		return false;
+	end
+	local key = BuildKey(source, id);
+	if not externalConfigs[key] then
+		return false;
+	end
+	externalConfigs[key] = nil;
+
+	local textures = AuraDataAddon.Cooldown_Textures;
+	for i = #textures, 1, -1 do
+		if textures[i].key == key then
+			table.remove(textures, i);
+		end
+	end
+
+	QueueRefresh();
+	return true;
+end
+
+--- returns true if a texture is currently registered
+function API.IsTextureRegistered(source, id)
+	return type(source) == "string" and type(id) == "string" and externalConfigs[BuildKey(source, id)] ~= nil;
+end
+
+--- returns the key ActionAuras stores for a texture
+function API.GetTextureKey(source, id)
+	return BuildKey(source, id);
+end
+
+--- is the given saved textureKey provided by an external addon that is currently loaded?
+function AuraDataAddon.IsExternalKeyAvailable(key)
+	return externalConfigs[key] ~= nil;
+end
