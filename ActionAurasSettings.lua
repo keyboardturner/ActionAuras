@@ -20,6 +20,13 @@ local AuraSettingsFrame;
 local AreRestrictionsActive = AuraDataAddon.AreRestrictionsActive;
 local TOTEM_CATEGORY_KEY = "totems";
 local OTHER_CATEGORY_KEY = "other";
+local AUTO_TOTEM_SLOT_TEXT = "[PH] Automatic";
+local TOTEM_SLOT_NAMES = {
+	[1] = "[PH] Fire",
+	[2] = "[PH] Earth",
+	[3] = "[PH] Water",
+	[4] = "[PH] Air",
+};
 
 local function CreateCustomSpellEntry(categoryKey, auraID)
 	local dbEntry = {
@@ -473,6 +480,7 @@ function AuraCustomizationFrameMixin:SetEntry(entry)
 	end
 	self:RefreshProfileDropdown();
 	self:RefreshDurationUI();
+	self:RefreshTotemSlotUI();
 
 	local actionID = entry.spellID or entry.itemID or 0;
 	self.ActionLabel:SetText(string.format("[PH] Targeted Action: %s", entry.name));
@@ -756,6 +764,7 @@ function AuraCustomizationFrameMixin:RefreshDurationUI()
 		end
 		self.ProfileLabel:ClearAllPoints();
 		self.ProfileLabel:SetPoint("TOPLEFT", self.DisableCheckbox, "BOTTOMLEFT", 6, -12);
+		self:RefreshTotemSlotUI();
 		return;
 	end
 
@@ -808,6 +817,58 @@ function AuraCustomizationFrameMixin:RefreshDurationUI()
 		self.DurationHint:SetText("[PH] Shows a timer each time you successfully cast this spell instead of tracking an aura.");
 	else
 		self.DurationHint:SetText("[PH] Track the aura duration.");
+	end
+
+	self:RefreshTotemSlotUI();
+end
+
+function AuraCustomizationFrameMixin:IsTotemEntry()
+	local entry = self.entry;
+	if not entry or entry.itemID then return false; end
+	return entry.categoryKey == TOTEM_CATEGORY_KEY or (entry.dbEntry ~= nil and entry.dbEntry.totem == true);
+end
+
+function AuraCustomizationFrameMixin:GetTotemSlot()
+	local dbEntry = self.entry and self.entry.dbEntry;
+	local slot = dbEntry and tonumber(dbEntry.totemslot);
+	if slot and TOTEM_SLOT_NAMES[slot] then
+		return slot;
+	end
+	return nil;
+end
+
+function AuraCustomizationFrameMixin:SetTotemSlot(slot)
+	if self.suppressEvents or not self.entry then return; end
+	local dbEntry = self:EnsureDBEntry();
+	if not dbEntry then return; end
+	dbEntry.totemslot = slot; -- nil = automatic
+	self:RefreshTotemSlotUI();
+	if AuraDataAddon.RefreshContainers then
+		AuraDataAddon.RefreshContainers();
+	end
+	if self.owner then
+		self.owner:Refresh();
+	end
+end
+
+function AuraCustomizationFrameMixin:RefreshTotemSlotUI()
+	if not self.TotemSlotDropdown then return; end
+
+	local available = self:IsTotemEntry();
+	self.TotemSlotLabel:SetShown(available);
+	self.TotemSlotDropdown:SetShown(available);
+	self.TotemSlotHint:SetShown(available);
+
+	self.ProfileLabel:ClearAllPoints();
+	if available then
+		local slot = self:GetTotemSlot();
+		self.TotemSlotDropdown:SetDefaultText(slot and TOTEM_SLOT_NAMES[slot] or AUTO_TOTEM_SLOT_TEXT);
+		self.TotemSlotDropdown:GenerateMenu();
+		self.ProfileLabel:SetPoint("TOPLEFT", self.TotemSlotHint, "BOTTOMLEFT", 0, -14);
+	elseif self.DurationHint:IsShown() then
+		self.ProfileLabel:SetPoint("TOPLEFT", self.DurationHint, "BOTTOMLEFT", 0, -14);
+	else
+		self.ProfileLabel:SetPoint("TOPLEFT", self.DisableCheckbox, "BOTTOMLEFT", 6, -12);
 	end
 end
 
@@ -1173,6 +1234,50 @@ local function CreateCustomizationFrame(parent)
 	durationHint:SetJustifyH("LEFT");
 	durationHint:SetWordWrap(true);
 	customizationFrame.DurationHint = durationHint;
+
+	local totemSlotLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	totemSlotLabel:SetPoint("TOPLEFT", durationHint, "BOTTOMLEFT", 0, -14);
+	totemSlotLabel:SetText("[PH] Totem Slot");
+	totemSlotLabel:Hide();
+	customizationFrame.TotemSlotLabel = totemSlotLabel;
+
+	local totemSlotDropdown = CreateFrame("DropdownButton", nil, customizationFrame, "WowStyle1DropdownTemplate");
+	totemSlotDropdown:SetPoint("TOPLEFT", totemSlotLabel, "BOTTOMLEFT", 0, -4);
+	totemSlotDropdown:SetWidth(CUSTOMIZATION_FRAME_WIDTH - 50);
+	totemSlotDropdown:SetDefaultText(AUTO_TOTEM_SLOT_TEXT);
+	totemSlotDropdown:Hide();
+	customizationFrame.TotemSlotDropdown = totemSlotDropdown;
+
+	totemSlotDropdown:SetupMenu(function(dropdown, rootDescription)
+		rootDescription:CreateRadio(AUTO_TOTEM_SLOT_TEXT,
+			function()
+				return customizationFrame:GetTotemSlot() == nil;
+			end,
+			function()
+				customizationFrame:SetTotemSlot(nil);
+			end
+		);
+		rootDescription:CreateDivider();
+		for slot = 1, 4 do
+			rootDescription:CreateRadio(TOTEM_SLOT_NAMES[slot],
+				function()
+					return customizationFrame:GetTotemSlot() == slot;
+				end,
+				function()
+					customizationFrame:SetTotemSlot(slot);
+				end
+			);
+		end
+	end);
+
+	local totemSlotHint = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall");
+	totemSlotHint:SetPoint("TOPLEFT", totemSlotDropdown, "BOTTOMLEFT", 0, -4);
+	totemSlotHint:SetPoint("RIGHT", customizationFrame, "RIGHT", -16, 0);
+	totemSlotHint:SetJustifyH("LEFT");
+	totemSlotHint:SetWordWrap(true);
+	totemSlotHint:SetText("[PH] Pins this totem to its element slot so multiple totems placed together are matched correctly.");
+	totemSlotHint:Hide();
+	customizationFrame.TotemSlotHint = totemSlotHint;
 
 	local profileLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
 	profileLabel:SetPoint("TOPLEFT", durationHint, "BOTTOMLEFT", 0, -14);

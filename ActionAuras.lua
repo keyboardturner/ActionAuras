@@ -261,7 +261,7 @@ local function AreRestrictionsActive()
 		or C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Encounter)
 		or C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.ChallengeMode)
 		or C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.PvPMatch)
-		or C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Map) -- technically not necessary
+		--or C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Map) -- technically not necessary
 		then
 		return true;
 	end
@@ -709,6 +709,7 @@ local function BuildContainerConfig(auraEntry)
 
 	return unit, filterString, candidateFilters, signature;
 end
+AuraDataAddon.BuildContainerConfig = BuildContainerConfig;
 
 local function AcquireAuraContainer(auraEntry)
 	local unit, filterString, candidateFilters, signature = BuildContainerConfig(auraEntry);
@@ -865,6 +866,9 @@ end
 local function ReleaseRecordFrame(record)
 	local frame = record.container;
 	if not frame then return; end
+	if AuraDataAddon.Reminders_OnRecordReleased then
+		AuraDataAddon.Reminders_OnRecordReleased(record);
+	end
 	if record.isCastTimer then
 		ReleaseCastTimer(frame);
 	else
@@ -888,6 +892,37 @@ end
 local TOTEM_PENDING_WINDOW = 1;
 local pendingTotemCasts = {};
 local totemSlotOwners = {};
+
+-- 1 = Fire, 2 = Earth, 3 = Water, 4 = Air
+local MAX_TOTEM_SLOT = 4;
+local defaultTotemSlots;
+
+local function GetDefaultTotemSlot(spellID)
+	if not defaultTotemSlots then
+		defaultTotemSlots = {};
+		for _, wrapper in ipairs(AuraDataAddon.DefaultSpellData or {}) do
+			if type(wrapper) == "table" then
+				for id, entry in pairs(wrapper) do
+					if type(entry) == "table" and entry.totemslot then
+						defaultTotemSlots[id] = entry.totemslot;
+					end
+				end
+			end
+		end
+	end
+	return defaultTotemSlots[spellID];
+end
+
+local function ResolveTotemSlot(spellID, auraEntry)
+	local slot = type(auraEntry) == "table" and tonumber(auraEntry.totemslot) or nil;
+	if not slot then
+		slot = tonumber(GetDefaultTotemSlot(spellID));
+	end
+	if slot and slot >= 1 and slot <= MAX_TOTEM_SLOT then
+		return slot;
+	end
+	return nil;
+end
 
 local function ClearSpellTimers(spellID)
 	local records = recordsBySpellID[spellID];
@@ -915,9 +950,23 @@ local function PrunePendingTotems()
 	end
 end
 
-local function OnTotemCast(spellID)
+local function OnTotemCast(spellID, totemSlot)
 	PrunePendingTotems();
-	table.insert(pendingTotemCasts, { spellID = spellID, time = GetTime() });
+	table.insert(pendingTotemCasts, { spellID = spellID, slot = totemSlot, time = GetTime() });
+end
+
+local function TakePendingTotem(slot)
+	for i, pending in ipairs(pendingTotemCasts) do
+		if pending.slot == slot then
+			return table.remove(pendingTotemCasts, i);
+		end
+	end
+	for i, pending in ipairs(pendingTotemCasts) do
+		if not pending.slot then
+			return table.remove(pendingTotemCasts, i);
+		end
+	end
+	return nil;
 end
 
 local totemFrame = CreateFrame("Frame");
@@ -928,7 +977,7 @@ totemFrame:SetScript("OnEvent", function(_, _, slot)
 	end
 
 	PrunePendingTotems();
-	local pending = table.remove(pendingTotemCasts, 1);
+	local pending = TakePendingTotem(slot);
 	if pending then
 		local previous = totemSlotOwners[slot];
 		if previous and previous ~= pending.spellID then
@@ -980,7 +1029,7 @@ local function NormalizeItemEntry(entry)
 	return normalized;
 end
 
-local IGNORED_SIGNATURE_KEYS = { disabled = true, isCustom = true, profile = true, customDuration = true };
+local IGNORED_SIGNATURE_KEYS = { disabled = true, isCustom = true, profile = true, customDuration = true, totemslot = true };
 
 local function SerializeValue(value)
 	if type(value) ~= "table" then
@@ -1316,8 +1365,10 @@ local function AddRecord(recordsByID, actionID, auraEntry)
 		actionID = actionID,
 		isTarget = (unit ~= DEFAULT_UNIT),
 		isCastTimer = (recordsByID == recordsBySpellID) and GetEntryCastDuration(auraEntry) ~= nil,
+		isItem = (recordsByID == recordsByItemID),
 	};
 	record.isTotem = record.isCastTimer and type(auraEntry) == "table" and (auraEntry.totem == true or auraEntry.slot ~= nil) or false;
+	record.totemSlot = record.isTotem and ResolveTotemSlot(actionID, auraEntry) or nil;
 	table.insert(trackedRecords, record);
 	recordsByID[actionID] = recordsByID[actionID] or {};
 	table.insert(recordsByID[actionID], record);
@@ -1440,6 +1491,10 @@ local function ApplyAnchors()
 			container:SetPoint("CENTER", button, "CENTER", A.auraX, A.auraY);
 			record.anchoredTo = button;
 
+			if AuraDataAddon.Reminders_OnRecordAnchored then
+				AuraDataAddon.Reminders_OnRecordAnchored(record);
+			end
+
 			if record.isTarget and not record.isCastTimer then
 				table.insert(targetContainers, container);
 			end
@@ -1512,7 +1567,7 @@ castTimerFrame:SetScript("OnEvent", function(_, _, _, _, spellID)
 	for _, record in ipairs(records) do
 		if record.isTotem and not totemQueued then
 			totemQueued = true;
-			OnTotemCast(spellID);
+			OnTotemCast(spellID, record.totemSlot);
 		end
 		StartCastTimer(record);
 	end
