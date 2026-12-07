@@ -7880,6 +7880,7 @@ local DefaultSpellData = {
 			classes = { 7 },
 			forever = true,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -7888,6 +7889,7 @@ local DefaultSpellData = {
 			classes = { 7 },
 			forever = true,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -7903,6 +7905,7 @@ local DefaultSpellData = {
 			classes = { 7 },
 			forever = true,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -7920,6 +7923,7 @@ local DefaultSpellData = {
 			rank = 1,
 			basespell = 8184,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -7930,6 +7934,7 @@ local DefaultSpellData = {
 			rank = 2,
 			basespell = 8184,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -7940,6 +7945,7 @@ local DefaultSpellData = {
 			rank = 3,
 			basespell = 8184,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -7950,6 +7956,7 @@ local DefaultSpellData = {
 			rank = 1,
 			basespell = 8227,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -7960,6 +7967,7 @@ local DefaultSpellData = {
 			rank = 2,
 			basespell = 8227,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -7970,6 +7978,7 @@ local DefaultSpellData = {
 			rank = 3,
 			basespell = 8227,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -7980,6 +7989,7 @@ local DefaultSpellData = {
 			rank = 4,
 			basespell = 8227,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -7990,6 +8000,7 @@ local DefaultSpellData = {
 			rank = 1,
 			basespell = 8181,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -8000,6 +8011,7 @@ local DefaultSpellData = {
 			rank = 2,
 			basespell = 8181,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -8010,6 +8022,7 @@ local DefaultSpellData = {
 			rank = 3,
 			basespell = 8181,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -8060,6 +8073,7 @@ local DefaultSpellData = {
 			rank = 1,
 			basespell = 8835,
 			totem = true,
+			totemslot = 4,
 		},
 	},
 	{
@@ -8070,6 +8084,7 @@ local DefaultSpellData = {
 			rank = 2,
 			basespell = 8835,
 			totem = true,
+			totemslot = 4,
 		},
 	},
 	{
@@ -8080,6 +8095,7 @@ local DefaultSpellData = {
 			rank = 3,
 			basespell = 8835,
 			totem = true,
+			totemslot = 4,
 		},
 	},
 	{
@@ -8088,6 +8104,7 @@ local DefaultSpellData = {
 			classes = { 7 },
 			forever = true,
 			totem = true,
+			totemslot = 4,
 		},
 	},
 	{
@@ -8098,6 +8115,7 @@ local DefaultSpellData = {
 			rank = 1,
 			basespell = 5394,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -8108,6 +8126,7 @@ local DefaultSpellData = {
 			rank = 2,
 			basespell = 5394,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -8118,6 +8137,7 @@ local DefaultSpellData = {
 			rank = 3,
 			basespell = 5394,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -8128,6 +8148,7 @@ local DefaultSpellData = {
 			rank = 4,
 			basespell = 5394,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -8138,6 +8159,7 @@ local DefaultSpellData = {
 			rank = 5,
 			basespell = 5394,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -8211,6 +8233,7 @@ local DefaultSpellData = {
 			rank = 1,
 			basespell = 8190,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -8221,6 +8244,7 @@ local DefaultSpellData = {
 			rank = 2,
 			basespell = 8190,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -8231,6 +8255,7 @@ local DefaultSpellData = {
 			rank = 3,
 			basespell = 8190,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -8241,6 +8266,7 @@ local DefaultSpellData = {
 			rank = 4,
 			basespell = 8190,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -8251,6 +8277,7 @@ local DefaultSpellData = {
 			rank = 1,
 			basespell = 5675,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -8261,6 +8288,7 @@ local DefaultSpellData = {
 			rank = 2,
 			basespell = 5675,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -8271,6 +8299,7 @@ local DefaultSpellData = {
 			rank = 3,
 			basespell = 5675,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -8281,6 +8310,7 @@ local DefaultSpellData = {
 			rank = 4,
 			basespell = 5675,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -8291,6 +8321,7 @@ local DefaultSpellData = {
 			rank = 1,
 			basespell = 16190,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -8301,6 +8332,7 @@ local DefaultSpellData = {
 			rank = 2,
 			basespell = 16190,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -8311,6 +8343,7 @@ local DefaultSpellData = {
 			rank = 3,
 			basespell = 16190,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -8321,6 +8354,7 @@ local DefaultSpellData = {
 			rank = 1,
 			basespell = 10595,
 			totem = true,
+			totemslot = 4,
 		},
 	},
 	{
@@ -8331,6 +8365,7 @@ local DefaultSpellData = {
 			rank = 2,
 			basespell = 10595,
 			totem = true,
+			totemslot = 4,
 		},
 	},
 	{
@@ -8341,6 +8376,7 @@ local DefaultSpellData = {
 			rank = 3,
 			basespell = 10595,
 			totem = true,
+			totemslot = 4,
 		},
 	},
 	{
@@ -8349,6 +8385,7 @@ local DefaultSpellData = {
 			classes = { 7 },
 			forever = true,
 			totem = true,
+			totemslot = 3,
 		},
 	},
 	{
@@ -8359,6 +8396,7 @@ local DefaultSpellData = {
 			rank = 1,
 			basespell = 3599,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -8369,6 +8407,7 @@ local DefaultSpellData = {
 			rank = 2,
 			basespell = 3599,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -8379,6 +8418,7 @@ local DefaultSpellData = {
 			rank = 3,
 			basespell = 3599,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -8389,6 +8429,7 @@ local DefaultSpellData = {
 			rank = 4,
 			basespell = 3599,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -8399,6 +8440,7 @@ local DefaultSpellData = {
 			rank = 5,
 			basespell = 3599,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -8409,6 +8451,7 @@ local DefaultSpellData = {
 			rank = 6,
 			basespell = 3599,
 			totem = true,
+			totemslot = 1,
 		},
 	},
 	{
@@ -8417,6 +8460,7 @@ local DefaultSpellData = {
 			classes = { 7 },
 			forever = true,
 			totem = true,
+			totemslot = 4,
 		},
 	},
 	{
@@ -8434,6 +8478,7 @@ local DefaultSpellData = {
 			rank = 1,
 			basespell = 5730,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8444,6 +8489,7 @@ local DefaultSpellData = {
 			rank = 2,
 			basespell = 5730,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8454,6 +8500,7 @@ local DefaultSpellData = {
 			rank = 3,
 			basespell = 5730,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8464,6 +8511,7 @@ local DefaultSpellData = {
 			rank = 4,
 			basespell = 5730,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8474,6 +8522,7 @@ local DefaultSpellData = {
 			rank = 5,
 			basespell = 5730,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8484,6 +8533,7 @@ local DefaultSpellData = {
 			rank = 6,
 			basespell = 5730,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8494,6 +8544,7 @@ local DefaultSpellData = {
 			rank = 1,
 			basespell = 8071,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8504,6 +8555,7 @@ local DefaultSpellData = {
 			rank = 2,
 			basespell = 8071,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8514,6 +8566,7 @@ local DefaultSpellData = {
 			rank = 3,
 			basespell = 8071,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8524,6 +8577,7 @@ local DefaultSpellData = {
 			rank = 4,
 			basespell = 8071,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8534,6 +8588,7 @@ local DefaultSpellData = {
 			rank = 5,
 			basespell = 8071,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8544,6 +8599,7 @@ local DefaultSpellData = {
 			rank = 6,
 			basespell = 8071,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8554,6 +8610,7 @@ local DefaultSpellData = {
 			rank = 1,
 			basespell = 8075,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8564,6 +8621,7 @@ local DefaultSpellData = {
 			rank = 2,
 			basespell = 8075,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8574,6 +8632,7 @@ local DefaultSpellData = {
 			rank = 3,
 			basespell = 8075,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8584,6 +8643,7 @@ local DefaultSpellData = {
 			rank = 4,
 			basespell = 8075,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8594,6 +8654,7 @@ local DefaultSpellData = {
 			rank = 5,
 			basespell = 8075,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8602,6 +8663,7 @@ local DefaultSpellData = {
 			classes = { 7 },
 			forever = true,
 			totem = true,
+			totemslot = 2,
 		},
 	},
 	{
@@ -8626,6 +8688,7 @@ local DefaultSpellData = {
 			rank = 1,
 			basespell = 8512,
 			totem = true,
+			totemslot = 4,
 		},
 	},
 	{
@@ -8636,6 +8699,7 @@ local DefaultSpellData = {
 			rank = 2,
 			basespell = 8512,
 			totem = true,
+			totemslot = 4,
 		},
 	},
 	{
@@ -8646,6 +8710,7 @@ local DefaultSpellData = {
 			rank = 3,
 			basespell = 8512,
 			totem = true,
+			totemslot = 4,
 		},
 	},
 	{
@@ -8656,6 +8721,7 @@ local DefaultSpellData = {
 			rank = 1,
 			basespell = 15107,
 			totem = true,
+			totemslot = 4,
 		},
 	},
 	{
@@ -8666,6 +8732,7 @@ local DefaultSpellData = {
 			rank = 2,
 			basespell = 15107,
 			totem = true,
+			totemslot = 4,
 		},
 	},
 	{
@@ -8676,6 +8743,7 @@ local DefaultSpellData = {
 			rank = 3,
 			basespell = 15107,
 			totem = true,
+			totemslot = 4,
 		},
 	},
 

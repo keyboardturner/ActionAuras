@@ -12,7 +12,8 @@ local ACTION_BUTTON_SIZE = 45;
 
 local AppearancePreviewFrame;
 local AppearanceOptionsContainer;
-local TabButtonAuras, TabButtonAppearance, TabButtonAssets;
+local TabButtonAuras, TabButtonAppearance, TabButtonReminders, TabButtonAssets;
+local RemindersContainer;
 local AssetsContainer;
 
 local function ApplyPreviewStackText(pb)
@@ -977,7 +978,20 @@ local function InitializeAppearanceTab(settingsFrame)
 	AppearancePreviewFrame = CreateAppearancePreviewFrame(settingsFrame);
 	AppearanceOptionsContainer = CreateAppearanceOptionsContainer(settingsFrame);
 
+	RemindersContainer = AuraDataAddon.CreateRemindersContainer and AuraDataAddon.CreateRemindersContainer(settingsFrame) or nil;
+
 	AssetsContainer = AuraDataAddon.CreateAssetsContainer and AuraDataAddon.CreateAssetsContainer(settingsFrame) or nil;
+
+	local nextTabID = 3;
+	local remindersTabID, assetsTabID;
+	if RemindersContainer then
+		remindersTabID = nextTabID;
+		nextTabID = nextTabID + 1;
+	end
+	if AssetsContainer then
+		assetsTabID = nextTabID;
+		nextTabID = nextTabID + 1;
+	end
 
 	local function SwitchTab(tabID)
 		PanelTemplates_SetTab(settingsFrame, tabID);
@@ -993,8 +1007,11 @@ local function InitializeAppearanceTab(settingsFrame)
 		if AppearancePreviewFrame then
 			AppearancePreviewFrame:SetShown(tabID == 2);
 		end
+		if RemindersContainer then
+			RemindersContainer:SetShown(tabID == remindersTabID);
+		end
 		if AssetsContainer then
-			AssetsContainer:SetShown(tabID == 3);
+			AssetsContainer:SetShown(tabID == assetsTabID);
 		end
 		PlaySound(681);
 	end
@@ -1018,16 +1035,30 @@ local function InitializeAppearanceTab(settingsFrame)
 	end);
 
 	local numTabs = 2;
+	local lastTab = TabButtonAppearance;
+	if RemindersContainer then
+		TabButtonReminders = CreateFrame("Button", nil, settingsFrame, "PanelTabButtonTemplate");
+		TabButtonReminders:SetID(remindersTabID);
+		TabButtonReminders:SetText("[PH] Reminders");
+		TabButtonReminders:SetPoint("LEFT", lastTab, "RIGHT", 0, 0);
+		PanelTemplates_TabResize(TabButtonReminders, 0);
+		TabButtonReminders:SetScript("OnClick", function()
+			SwitchTab(remindersTabID);
+		end);
+		lastTab = TabButtonReminders;
+		numTabs = numTabs + 1;
+	end
 	if AssetsContainer then
 		TabButtonAssets = CreateFrame("Button", nil, settingsFrame, "PanelTabButtonTemplate");
-		TabButtonAssets:SetID(3);
+		TabButtonAssets:SetID(assetsTabID);
 		TabButtonAssets:SetText("[PH] Assets");
-		TabButtonAssets:SetPoint("LEFT", TabButtonAppearance, "RIGHT", 0, 0);
+		TabButtonAssets:SetPoint("LEFT", lastTab, "RIGHT", 0, 0);
 		PanelTemplates_TabResize(TabButtonAssets, 0);
 		TabButtonAssets:SetScript("OnClick", function()
-			SwitchTab(3);
+			SwitchTab(assetsTabID);
 		end);
-		numTabs = 3;
+		lastTab = TabButtonAssets;
+		numTabs = numTabs + 1;
 	end
 
 	settingsFrame.numTabs = numTabs;

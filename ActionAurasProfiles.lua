@@ -47,7 +47,7 @@ local function GetPlayerKey()
 
 	if IsForever then
 		local fullName = GetUnitName("player") or firstName;
-		if (not GetUnitName or fullName == firstName) and secondArg and secondArg ~= "" then
+		if (fullName == firstName) and secondArg and secondArg ~= "" then
 			fullName = firstName .. " " .. secondArg;
 		end
 		return fullName;
@@ -518,15 +518,7 @@ local function SanitizeValue(key, value)
 	return value;
 end
 
-local function HasJSONSupport()
-	return C_EncodingUtil and C_EncodingUtil.SerializeJSON and C_EncodingUtil.DeserializeJSON;
-end
-
 function AuraDataAddon.GenerateExportString(profileName)
-	if not HasJSONSupport() then
-		print("[PH] Profile export is not supported by this game version.");
-		return nil;
-	end
 
 	AuraDataAddon.SaveActiveProfile();
 
@@ -556,7 +548,6 @@ local function ParseImportString(importString)
 	if type(importString) ~= "string" then return nil, "invalid"; end
 	importString = TrimName(importString);
 	if importString == "" then return nil, "invalid"; end
-	if not HasJSONSupport() then return nil, "unsupported"; end
 
 	local success, data = pcall(C_EncodingUtil.DeserializeJSON, importString);
 	if not success or type(data) ~= "table" then return nil, "invalid"; end
@@ -735,7 +726,7 @@ function AuraDataAddon.ShowImportDialog()
 		AuraDataAddon.ImportFrame = frame;
 		frame.text:SetText("[PH] Paste a profile code (Ctrl+V):");
 
-		local scrollFrame = CreateFrame("ScrollFrame", "ActionAurasImportScrollFrame", frame, BackdropTemplateMixin and "BackdropTemplate" or nil);
+		local scrollFrame = CreateFrame("ScrollFrame", "ActionAurasImportScrollFrame", frame, "BackdropTemplate" or nil);
 		scrollFrame:SetSize(340, 90);
 		scrollFrame:SetPoint("TOP", 0, -40);
 		scrollFrame:SetBackdrop({
@@ -873,7 +864,6 @@ function AuraDataAddon.ShowImportDialog()
 end
 
 local PROFILE_UI_TOP_OFFSET = -232;
-local NONE_TEXT = NONE or "None";
 
 function AuraDataAddon.InitializeProfileUI(parent)
 	if not parent or parent.ProfileUI then return; end
@@ -1006,13 +996,13 @@ function AuraDataAddon.InitializeProfileUI(parent)
 		rootDescription:CreateTitle("[PH] Use For This Specialization");
 
 		local function IsSelected(name)
-			return GetCharData().specs[GetSpecIndex()] == (name ~= NONE_TEXT and name or nil);
+			return GetCharData().specs[GetSpecIndex()] == (name ~= NONE and name or nil);
 		end
 		local function SetSelected(name)
-			AuraDataAddon.SetProfileForCurrentSpec(name ~= NONE_TEXT and name or nil);
+			AuraDataAddon.SetProfileForCurrentSpec(name ~= NONE and name or nil);
 		end
 
-		rootDescription:CreateRadio(NONE_TEXT, IsSelected, SetSelected, NONE_TEXT);
+		rootDescription:CreateRadio(NONE, IsSelected, SetSelected, NONE);
 		for _, pName in ipairs(GetSortedProfileNames()) do
 			rootDescription:CreateRadio(pName, IsSelected, SetSelected, pName);
 		end
@@ -1031,7 +1021,7 @@ function AuraDataAddon.InitializeProfileUI(parent)
 		profileDropdown:GenerateMenu();
 
 		specLabel:SetText("[PH] Profile for: " .. GetSpecLabel(specIndex));
-		specDropdown:SetDefaultText(linked or NONE_TEXT);
+		specDropdown:SetDefaultText(linked or NONE);
 		specDropdown:GenerateMenu();
 
 		if linked then

@@ -341,7 +341,7 @@ function AuraDataAddon.ApplySwipeTexture(cooldown, config, appearance)
 		local info = C_Texture.GetAtlasInfo(config.atlas);
 		if info and (info.file or info.filename) then
 			file = info.file or info.filename;
-			low  = CreateVector2D(info.leftTexCoord, info.topTexCoord);
+			low = CreateVector2D(info.leftTexCoord, info.topTexCoord);
 			high = CreateVector2D(info.rightTexCoord, info.bottomTexCoord);
 		end
 	end
@@ -786,6 +786,228 @@ local function ReleaseAuraContainer(container)
 	table.insert(containerPool, container);
 end
 
+local Sounds = {};
+AuraDataAddon.Sounds = Sounds;
+
+local SOUND_CHANNEL = "Master";
+
+Sounds.AuraSpec = {
+	added = { field = "soundShown" },
+	removed = { field = "soundHidden" },
+};
+Sounds.ReminderSpec = {
+	added = { field = "soundHidden" },
+	removed = { field = "soundShown" },
+};
+
+-- some temp sound examples, will add more later
+Sounds.Presets = {
+	{ name = "[PH] None", file = false },
+	{ name = "[PH] glyph_minorcreate", file = 567487 },
+	{ name = "[PH] glyph_majordestroy", file = 567410 },
+	{ name = "[PH] babymurloc_clickable_04", file = 657586 },
+};
+
+local soundRegistrations = {}; -- [owner] = { unit, auraIDs, entry, spec, ids, signature, dirty }
+local staleSoundIDs = {};
+local soundFlushQueued = false;
+
+-- entry[field]: number = file data ID
+function Sounds.Resolve(entry, field)
+	local value = type(entry) == "table" and entry[field] or nil;
+	if type(value) == "number" then
+		return value;
+	end
+	return nil;
+end
+
+function Sounds.HasSound(entry)
+	return Sounds.Resolve(entry, "soundShown") ~= nil or Sounds.Resolve(entry, "soundHidden") ~= nil;
+end
+
+function Sounds.Preview(file)
+	if type(file) == "number" then
+		PlaySoundFile(file, SOUND_CHANNEL);
+	end
+end
+
+function Sounds.PopulateMenu(root, isSelected, onSelected)
+	local function Add(name, value)
+		root:CreateRadio(name,
+			function()
+				return (isSelected() or false) == (value or false);
+			end,
+			function()
+				onSelected(value or nil);
+				return MenuResponse.Refresh; -- keep the menu open to preview
+			end
+		);
+	end
+	for _, preset in ipairs(Sounds.Presets) do
+		Add(preset.name, preset.file);
+	end
+end
+
+local function IsValidSoundSpellID(id)
+	return type(id) == "number" and id > 0 and id == math.floor(id);
+end
+
+local function RemoveSoundIDs(ids)
+	for _, id in ipairs(ids) do
+		if AreRestrictionsActive() then
+			table.insert(staleSoundIDs, id);
+		else
+			C_UnitAuras.RemoveAuraSound(id);
+		end
+	end
+end
+
+local function ApplySounds(owner)
+	local reg = soundRegistrations[owner];
+	if not reg then return; end
+
+	local spec = reg.spec;
+	local addedFile = Sounds.Resolve(reg.entry, spec.added.field);
+	local removedFile = Sounds.Resolve(reg.entry, spec.removed.field);
+	local signature = table.concat({
+		reg.unit, table.concat(reg.auraIDs, ","), tostring(addedFile), tostring(removedFile),
+	}, "|");
+
+	if signature == reg.signature then
+		reg.dirty = false;
+		return;
+	end
+	if AreRestrictionsActive() then
+		reg.dirty = true;
+		return;
+	end
+
+	RemoveSoundIDs(reg.ids);
+	reg.ids = {};
+	reg.signature = signature;
+	reg.dirty = false;
+
+	local triggers = {
+		{ trigger = Enum.UnitAuraSoundTrigger.Added, file = addedFile },
+		{ trigger = Enum.UnitAuraSoundTrigger.Removed, file = removedFile },
+	};
+	for _, item in ipairs(triggers) do
+		if item.trigger and item.file then
+			for _, spellID in ipairs(reg.auraIDs) do
+				local id = C_UnitAuras.AddAuraSound(item.trigger, {
+					unitToken = reg.unit,
+					spellID = spellID,
+					soundFileID = item.file,
+					outputChannel = SOUND_CHANNEL,
+				});
+				if id then
+					table.insert(reg.ids, id);
+				elseif debugAA then
+					print("ActionAuras: AddAuraSound failed for spell " .. spellID);
+				end
+			end
+		end
+	end
+end
+
+function Sounds.Sync(owner, unit, auraIDs, entry, spec)
+	local seen, list = {}, {};
+	for _, auraID in ipairs(auraIDs or {}) do
+		if IsValidSoundSpellID(auraID) and not seen[auraID] then
+			seen[auraID] = true;
+			table.insert(list, auraID);
+		end
+	end
+	table.sort(list);
+
+	if #list == 0 then
+		Sounds.Release(owner);
+		return;
+	end
+
+	local reg = soundRegistrations[owner];
+	if not reg then
+		reg = { ids = {} };
+		soundRegistrations[owner] = reg;
+	end
+	reg.unit = unit;
+	reg.auraIDs = list;
+	reg.entry = entry;
+	reg.spec = spec;
+	ApplySounds(owner);
+end
+
+
+
+function Sounds.Release(owner)
+	local reg = soundRegistrations[owner];
+	if not reg then return; end
+	soundRegistrations[owner] = nil;
+	RemoveSoundIDs(reg.ids);
+end
+
+local function FlushSounds()
+	soundFlushQueued = false;
+	if AreRestrictionsActive() then return; end
+
+	local stale = staleSoundIDs;
+	staleSoundIDs = {};
+	for _, id in ipairs(stale) do
+		C_UnitAuras.RemoveAuraSound(id);
+	end
+	for owner, reg in pairs(soundRegistrations) do
+		if reg.dirty then
+			ApplySounds(owner);
+		end
+	end
+end
+
+local soundFlushFrame = CreateFrame("Frame");
+soundFlushFrame:RegisterEvent("PLAYER_REGEN_ENABLED");
+soundFlushFrame:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED");
+soundFlushFrame:SetScript("OnEvent", function()
+	if soundFlushQueued then return; end
+	soundFlushQueued = true;
+	RunNextFrame(FlushSounds);
+end);
+
+function Sounds.SyncRecord(record)
+	local auraEntry = record.auraEntry;
+	if record.isCastTimer or auraEntry == nil then
+		Sounds.Release(record);
+		return;
+	end
+	local isTable = type(auraEntry) == "table";
+	local auras = isTable and (auraEntry.auras or auraEntry) or { auraEntry };
+	local unit = isTable and auraEntry.unit or DEFAULT_UNIT;
+	Sounds.Sync(record, unit, auras, auraEntry, Sounds.AuraSpec);
+end
+
+local function PlayEntrySound(entry, field)
+	local file = Sounds.Resolve(entry, field);
+	if file then
+		PlaySoundFile(file, SOUND_CHANNEL);
+	end
+end
+
+function Sounds.TimerStarted(timer, record)
+	if not record.isTotem then return; end
+	timer.soundEntry = record.auraEntry;
+	timer.soundActive = true;
+	PlayEntrySound(timer.soundEntry, "soundShown");
+end
+
+function Sounds.TimerEnded(timer)
+	if not timer or not timer.soundActive then return; end
+	timer.soundActive = false;
+	PlayEntrySound(timer.soundEntry, "soundHidden");
+end
+
+function Sounds.TimerReleased(timer)
+	timer.soundActive = false;
+	timer.soundEntry = nil;
+end
+
 local castTimerPool = {};
 
 local function HasTrackableAura(auraEntry)
@@ -835,6 +1057,7 @@ local function CreateCastTimer()
 	cooldown:SetReverse(true);
 	cooldown:SetDrawEdge(false);
 	cooldown:SetScript("OnCooldownDone", function()
+		Sounds.TimerEnded(timer);
 		timer:Hide();
 	end);
 
@@ -855,6 +1078,7 @@ local function AcquireCastTimer(record)
 end
 
 local function ReleaseCastTimer(timer)
+	Sounds.TimerReleased(timer);
 	timer.Cooldown:Clear();
 	timer:Hide();
 	timer:ClearAllPoints();
@@ -866,6 +1090,7 @@ end
 local function ReleaseRecordFrame(record)
 	local frame = record.container;
 	if not frame then return; end
+	Sounds.Release(record);
 	if AuraDataAddon.Reminders_OnRecordReleased then
 		AuraDataAddon.Reminders_OnRecordReleased(record);
 	end
@@ -883,6 +1108,7 @@ local function StartCastTimer(record)
 	if not duration then return; end
 	timer:Show();
 	timer.Cooldown:SetCooldown(GetTime(), duration);
+	Sounds.TimerStarted(timer, record);
 end
 
 --[[
@@ -929,6 +1155,7 @@ local function ClearSpellTimers(spellID)
 	if not records then return; end
 	for _, record in ipairs(records) do
 		if record.isCastTimer and record.container then
+			Sounds.TimerEnded(record.container);
 			record.container.Cooldown:Clear();
 			record.container:Hide();
 		end
@@ -972,7 +1199,7 @@ end
 local totemFrame = CreateFrame("Frame");
 totemFrame:RegisterEvent("PLAYER_TOTEM_UPDATE");
 totemFrame:SetScript("OnEvent", function(_, _, slot)
-	if not slot or (issecretvalue and issecretvalue(slot)) then
+	if not slot or (issecretvalue(slot)) then
 		return;
 	end
 
@@ -1029,7 +1256,7 @@ local function NormalizeItemEntry(entry)
 	return normalized;
 end
 
-local IGNORED_SIGNATURE_KEYS = { disabled = true, isCustom = true, profile = true, customDuration = true, totemslot = true };
+local IGNORED_SIGNATURE_KEYS = { disabled = true, isCustom = true, profile = true, customDuration = true, totemslot = true, soundShown = true, soundHidden = true };
 
 local function SerializeValue(value)
 	if type(value) ~= "table" then
@@ -1494,6 +1721,7 @@ local function ApplyAnchors()
 			if AuraDataAddon.Reminders_OnRecordAnchored then
 				AuraDataAddon.Reminders_OnRecordAnchored(record);
 			end
+			Sounds.SyncRecord(record);
 
 			if record.isTarget and not record.isCastTimer then
 				table.insert(targetContainers, container);
@@ -1553,7 +1781,7 @@ end);
 local castTimerFrame = CreateFrame("Frame");
 castTimerFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player");
 castTimerFrame:SetScript("OnEvent", function(_, _, _, _, spellID)
-	if issecretvalue and issecretvalue(spellID) then
+	if issecretvalue(spellID) then
 		if debugAA then
 			print("ActionAuras: UNIT_SPELLCAST_SUCCEEDED spellID is secret; cast timer skipped");
 		end

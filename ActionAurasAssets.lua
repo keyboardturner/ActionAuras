@@ -44,13 +44,6 @@ local function GetAssetName(asset)
 	return asset:match("([^\\]+)$") or asset;
 end
 
-local function IsKnownAsset(asset)
-	if not (C_UIFileAsset and C_UIFileAsset.IsKnownFile) then
-		return true;
-	end
-	return C_UIFileAsset.IsKnownFile(asset) and true or false;
-end
-
 local function NormalizeAsset(text)
 	text = strtrim(text or "");
 	text = text:gsub('^"(.*)"$', "%1");
@@ -134,7 +127,7 @@ function AuraDataAddon.AddCustomAsset(text)
 	if IsDuplicateAsset(asset) then
 		return false, ERROR_DUPLICATE;
 	end
-	if not IsKnownAsset(asset) then
+	if not C_UIFileAsset.IsKnownFile(asset) then
 		return false, ERROR_UNKNOWN;
 	end
 
@@ -189,7 +182,7 @@ local function ShowAssetTooltip(owner, asset)
 	GameTooltip:SetText(GetAssetName(asset), 1, 1, 1);
 	GameTooltip:AddLine(tostring(asset), 0.7, 0.7, 0.7, true);
 
-	if IsKnownAsset(asset) then
+	if C_UIFileAsset.IsKnownFile(asset) then
 		GameTooltip:AddLine(" ");
 		GameTooltip:AddLine(string.format("|T%s:%d|t", tostring(asset), TOOLTIP_PREVIEW_SIZE));
 	else
@@ -258,7 +251,7 @@ local function AssetRowInitializer(row, data)
 	row.data = data;
 	row.owner = data.owner;
 
-	local known = IsKnownAsset(data.asset);
+	local known = C_UIFileAsset.IsKnownFile(data.asset);
 	row.icon:SetTexture(known and data.asset or UNKNOWN_ICON);
 	row.label:SetText(GetAssetName(data.asset));
 	if known then

@@ -115,6 +115,23 @@ end
 AuraSettingsListHeaderMixin = CreateFromMixins(ListHeaderMixin, ListHeaderVisualMixin);
 AuraSettingsIconButtonMixin = {};
 
+local SOUND_ICON_ATLAS = "common-dropdown-icon-sound-on";
+local SOUND_ICON_SIZE = 16;
+
+local function EntryPlaysSound(entry)
+	local dbEntry = entry.dbEntry;
+	local Sounds = AuraDataAddon.Sounds;
+	if entry.isNewButton or not dbEntry or not Sounds or not Sounds.HasSound(dbEntry) then
+		return false;
+	end
+	if entry.itemID then
+		return true;
+	end
+	local getDuration = AuraDataAddon.GetEntryCastDuration;
+	local isCastTimer = getDuration and getDuration(dbEntry) ~= nil;
+	return not isCastTimer or dbEntry.totem == true or dbEntry.slot ~= nil;
+end
+
 function AuraSettingsIconButtonMixin:OnLoad()
 	self:RegisterForClicks("LeftButtonUp", "RightButtonUp");
 end
@@ -139,6 +156,18 @@ function AuraSettingsIconButtonMixin:SetEntry(entry)
 		self.RankText:Show();
 	else
 		self.RankText:Hide();
+	end
+
+	if EntryPlaysSound(entry) then
+		if not self.SoundIcon then
+			self.SoundIcon = self:CreateTexture(nil, "OVERLAY", nil, 3);
+			self.SoundIcon:SetSize(SOUND_ICON_SIZE, SOUND_ICON_SIZE);
+			self.SoundIcon:SetPoint("BOTTOMRIGHT", self.Icon, "BOTTOMRIGHT", 3, -3);
+			self.SoundIcon:SetAtlas(SOUND_ICON_ATLAS);
+		end
+		self.SoundIcon:Show();
+	elseif self.SoundIcon then
+		self.SoundIcon:Hide();
 	end
 
 	if not entry.isCustom and not entry.isNewButton then
@@ -696,6 +725,43 @@ function AuraCustomizationFrameMixin:SetEntryProfile(profileName)
 	end
 end
 
+--nil / false = no sound, number = sound file ID
+function AuraCustomizationFrameMixin:GetEntrySound(field)
+	local dbEntry = self.entry and self.entry.dbEntry;
+	if not dbEntry then
+		return nil;
+	end
+	return dbEntry[field];
+end
+
+function AuraCustomizationFrameMixin:SetEntrySound(field, value)
+	if self.suppressEvents or not self.entry then return; end
+
+	local dbEntry = self:EnsureDBEntry();
+	if not dbEntry then return; end
+
+	dbEntry[field] = value;
+	AuraDataAddon.Sounds.Preview(value);
+
+	if self.owner then
+		self.owner:Refresh();
+	end
+end
+
+function AuraCustomizationFrameMixin:RefreshSoundUI()
+	if not self.SoundShownDropdown then return; end
+
+	local available = self.entry ~= nil and (self:IsTotemEntry() or not self:IsCustomDurationSelected());
+	self.SoundShownLabel:SetShown(available);
+	self.SoundShownDropdown:SetShown(available);
+	self.SoundHiddenLabel:SetShown(available);
+	self.SoundHiddenDropdown:SetShown(available);
+	if available then
+		self.SoundShownDropdown:GenerateMenu();
+		self.SoundHiddenDropdown:GenerateMenu();
+	end
+end
+
 local function HasTrackableAura(auraEntry)
 	if not auraEntry then return false; end
 	local auras = auraEntry.auras or auraEntry;
@@ -870,6 +936,8 @@ function AuraCustomizationFrameMixin:RefreshTotemSlotUI()
 	else
 		self.ProfileLabel:SetPoint("TOPLEFT", self.DisableCheckbox, "BOTTOMLEFT", 6, -12);
 	end
+
+	self:RefreshSoundUI();
 end
 
 function AuraCustomizationFrameMixin:SetCustomDuration(seconds)
@@ -1320,6 +1388,40 @@ local function CreateCustomizationFrame(parent)
 	profileHint:SetText("[PH] Overrides the active appearance profile for this entry only.");
 	customizationFrame.ProfileHint = profileHint;
 
+	local SOUND_DROPDOWN_WIDTH = math.floor((CUSTOMIZATION_FRAME_WIDTH - 50 - 10) / 2);
+
+	local soundShownLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	soundShownLabel:SetPoint("TOPLEFT", profileHint, "BOTTOMLEFT", 0, -14);
+	soundShownLabel:SetText("[PH] Sound When Shown");
+	customizationFrame.SoundShownLabel = soundShownLabel;
+
+	local soundShownDropdown = CreateFrame("DropdownButton", nil, customizationFrame, "WowStyle1DropdownTemplate");
+	soundShownDropdown:SetPoint("TOPLEFT", soundShownLabel, "BOTTOMLEFT", 0, -4);
+	soundShownDropdown:SetWidth(SOUND_DROPDOWN_WIDTH);
+	customizationFrame.SoundShownDropdown = soundShownDropdown;
+
+	local soundHiddenLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	soundHiddenLabel:SetPoint("TOPLEFT", soundShownLabel, "TOPLEFT", SOUND_DROPDOWN_WIDTH + 10, 0);
+	soundHiddenLabel:SetText("[PH] Sound When Hidden");
+	customizationFrame.SoundHiddenLabel = soundHiddenLabel;
+
+	local soundHiddenDropdown = CreateFrame("DropdownButton", nil, customizationFrame, "WowStyle1DropdownTemplate");
+	soundHiddenDropdown:SetPoint("TOPLEFT", soundHiddenLabel, "BOTTOMLEFT", 0, -4);
+	soundHiddenDropdown:SetWidth(SOUND_DROPDOWN_WIDTH);
+	customizationFrame.SoundHiddenDropdown = soundHiddenDropdown;
+
+	local function SetupSoundDropdown(dropdown, field)
+		dropdown:SetupMenu(function(_, rootDescription)
+			rootDescription:SetScrollMode(300);
+			AuraDataAddon.Sounds.PopulateMenu(rootDescription,
+				function() return customizationFrame:GetEntrySound(field); end,
+				function(value) customizationFrame:SetEntrySound(field, value); end
+			);
+		end);
+	end
+	SetupSoundDropdown(soundShownDropdown, "soundShown");
+	SetupSoundDropdown(soundHiddenDropdown, "soundHidden");
+
 	AuraDataAddon.RefreshEntryProfileUI = function()
 		if customizationFrame:IsShown() and customizationFrame.entry then
 			customizationFrame:RefreshProfileDropdown();
@@ -1388,12 +1490,6 @@ local function GetItemAuraList(auraSpellIDs)
 	return auraSpellIDs.auras or auraSpellIDs;
 end
 
-local function IsSpellKnownSafe(spellID)
-	if IsSpellKnownOrOverridesKnown and IsSpellKnownOrOverridesKnown(spellID) then return true; end
-	if C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(spellID) then return true; end
-	return false;
-end
-
 function AuraSettingsFrameMixin:BuildCategoryData()
 	local selfBuffs, targetDebuffs, totems, items, other = {}, {}, {}, {}, {};
 	local spellData = AuraDataAddon.spellData or {};
@@ -1405,7 +1501,7 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 				for actionSpellID, auraEntry in pairs(wrapper) do
 					if type(auraEntry) == "table" and not auraEntry.isCustom and IsEntryAllowedForPlayer(auraEntry) then
 						if auraEntry.basespell and auraEntry.rank then
-							local isLearned = not self.filterLearned or IsSpellKnownSafe(actionSpellID);
+							local isLearned = not self.filterLearned or C_SpellBook.IsSpellKnown(actionSpellID);
 							if isLearned then
 								highestRanks[auraEntry.basespell] = math.max(highestRanks[auraEntry.basespell] or 0, auraEntry.rank);
 							end
@@ -1446,7 +1542,7 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 					end
 
 					if not isCustom and not isOther and type(auraEntry) == "table" then
-						if self.filterLearned and not IsSpellKnownSafe(actionSpellID) then
+						if self.filterLearned and not C_SpellBook.IsSpellKnown(actionSpellID) then
 							passesFilter = false;
 						end
 
@@ -1598,7 +1694,7 @@ function AuraSettingsFrameMixin:AddNewEntry(categoryKey)
 		table.insert(AuraDataAddon.spellData, { [newID] = CreateCustomSpellEntry(categoryKey, 0) });
 	end
 
-	PlaySoundFile(567487); -- soundkit not in forever 
+	PlaySoundFile(567487); -- soundkit not in forever
 
 	self:Refresh();
 
@@ -1813,11 +1909,7 @@ Mixin(AuraSettingsFrame, AuraSettingsFrameMixin);
 local meowButton = CreateFrame("Button", nil, AuraSettingsFrame);
 meowButton:SetAllPoints(AuraSettingsFrame.PortraitContainer.portrait);
 
-if FrameUtil and FrameUtil.SpecializeFrameWithMixins then
-	FrameUtil.SpecializeFrameWithMixins(meowButton, MeowFrameMixin);
-else
-	Mixin(meowButton, MeowFrameMixin);
-end
+FrameUtil.SpecializeFrameWithMixins(meowButton, MeowFrameMixin);
 
 meowButton:OnLoad();
 meowButton:SetScript("OnClick", meowButton.OnClick);
@@ -1912,7 +2004,7 @@ if AuraSettingsFrame.TitleContainer then
 				local function ToggleLock()
 					local locked = not AuraSettingsFrame:IsMovable();
 					AuraSettingsFrame:SetMovable(locked);
-					if AuraSettingsFrame.TitleContainer then 
+					if AuraSettingsFrame.TitleContainer then
 						AuraSettingsFrame.TitleContainer:SetMovable(locked);
 					end
 					AuraDataAddon:SaveFrameSetting("SettingsFrame", "locked", not locked);

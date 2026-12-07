@@ -17,3 +17,4 @@ ActionAurasSettings.lua
 ActionAurasAppearance.lua
 ActionAurasProfiles.lua
 ActionAurasAssets.lua
+ActionAurasReminders.lua
