@@ -4,6 +4,8 @@ local GROUP_KEY = "ActionAurasReminder";
 local PRESENCE_SIZE = 128;
 local DEFAULT_ALERT = "MarchingAnts";
 local DEFAULT_UNIT = "player";
+local ANTS_ATLAS = "VisualAlert_Ants_Flipbook";
+local GLOW_ATLAS = "UI-CooldownManager-VisualAlert-Glow";
 
 local ALERT_STYLES = {
 	{ key = "MarchingAnts", name = "[PH] Marching Ants" },
@@ -16,6 +18,57 @@ local ALERT_STYLES = {
 	{ key = "FlashRed", name = "[PH] Flash (Red)" },
 	{ key = "FlashGreen", name = "[PH] Flash (Green)" },
 	{ key = "FlashBlue", name = "[PH] Flash (Blue)" },
+	{ key = "CornerSwoop", name = "[PH] Corner Swoop" },
+	{ key = "GearSparks", name = "[PH] Gear Sparks" },
+	{ key = "Hearthsteel", name = "[PH] Hearthsteel" },
+	{ key = "DashboardInitiative", name = "[PH] Dashboard Initiative" },
+	{ key = "GearStart", name = "[PH] Gear Start" },
+	{ key = "Essence", name = "[PH] Essence" },
+
+};
+local FLIPBOOK_ALERTS = {
+	CornerSwoop = {
+		atlas = "timerunning-fx-cornerswoop-flipbook",
+		rows = 7,
+		columns = 9,
+		frames = 63,
+		duration = 2,
+	},
+	GearSparks = {
+		atlas = "transmog-gearSlot-flipbook-sparks",
+		rows = 4,
+		columns = 6,
+		frames = 24,
+		duration = 1,
+	},
+	Hearthsteel = {
+		atlas = "hearthsteel-icon-xxl-fx-flipbook",
+		rows = 10,
+		columns = 6,
+		frames = 60,
+		duration = 1,
+	},
+	DashboardInitiative = {
+		atlas = "housing-dashboard-fillbar-icon-fx-flipbook",
+		rows = 8,
+		columns = 5,
+		frames = 40,
+		duration = 1,
+	},
+	GearStart = {
+		atlas = "transmog-gearSlot-flipbook-start",
+		rows = 4,
+		columns = 6,
+		frames = 24,
+		duration = 1,
+	},
+	Essence = {
+		atlas = "UF-Essence-Flipbook-FX-Circ",
+		rows = 3,
+		columns = 10,
+		frames = 30,
+		duration = 1,
+	},
 };
 local ALERT_NAMES = {};
 for _, style in ipairs(ALERT_STYLES) do
@@ -186,10 +239,23 @@ local function CreateAlertEffect(parent, key)
 	local texture = frame:CreateTexture(nil, "ARTWORK");
 	texture:SetPoint("TOPLEFT", frame, "TOPLEFT", -8, 8);
 	texture:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 9, -9);
-	texture:SetVertexColor(GetAlertColor(key):GetRGBA());
 
 	local group = texture:CreateAnimationGroup();
-	if key:find("^MarchingAnts") then
+	local custom = FLIPBOOK_ALERTS[key];
+	if custom then
+		texture:SetVertexColor(1, 1, 1, 1);
+		texture:SetAtlas(custom.atlas, false);
+		group:SetLooping("REPEAT");
+		local flipbook = group:CreateAnimation("FlipBook");
+		flipbook:SetOrder(1);
+		flipbook:SetDuration(custom.duration);
+		flipbook:SetFlipBookRows(custom.rows);
+		flipbook:SetFlipBookColumns(custom.columns);
+		flipbook:SetFlipBookFrames(custom.frames);
+		flipbook:SetFlipBookFrameWidth(0);
+		flipbook:SetFlipBookFrameHeight(0);
+	elseif key:find("^MarchingAnts") then
+		texture:SetVertexColor(GetAlertColor(key):GetRGBA());
 		texture:SetAtlas(ANTS_ATLAS, false);
 		group:SetLooping("REPEAT");
 		local flipbook = group:CreateAnimation("FlipBook");
@@ -201,6 +267,7 @@ local function CreateAlertEffect(parent, key)
 		flipbook:SetFlipBookFrameWidth(0);
 		flipbook:SetFlipBookFrameHeight(0);
 	else
+		texture:SetVertexColor(GetAlertColor(key):GetRGBA());
 		texture:SetAtlas(GLOW_ATLAS, false);
 		group:SetLooping("BOUNCE");
 		local alpha = group:CreateAnimation("Alpha");
