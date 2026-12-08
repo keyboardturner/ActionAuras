@@ -224,10 +224,16 @@ function AuraSettingsIconButtonMixin:OnClick(button)
 
 	if button == "RightButton" then
 		MenuUtil.CreateContextMenu(self, function(owner, rootDescription)
-			rootDescription:CreateButton("[PH] Delete", function()
+			local deleteOption = rootDescription:CreateButton("[PH] Delete", function()
+				if not IsShiftKeyDown() then
+					return MenuResponse.Open;
+				end
 				if self.owner then
 					self.owner:DeleteEntry(entry);
 				end
+			end);
+			deleteOption:SetTooltip(function(tooltip)
+				GameTooltip_SetTitle(tooltip, "[PH] Hold Shift to delete");
 			end);
 		end);
 		return;

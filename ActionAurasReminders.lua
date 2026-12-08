@@ -43,6 +43,53 @@ local BAR_PREFIXES = {
 };
 local BUTTONS_PER_BAR = 12;
 
+local HOLD_SHIFT_TEXT = "[PH] Hold Shift to delete";
+
+local function SetupShiftDelete(button, label, onDelete, disableWhenIdle)
+	local function Update()
+		local shift = IsShiftKeyDown();
+		if disableWhenIdle then
+			button:SetEnabled(shift);
+		else
+			local normal = button:GetNormalTexture();
+			if normal then
+				normal:SetDesaturated(not shift);
+				normal:SetAlpha(shift and 1 or 0.6);
+			end
+		end
+	end
+
+	local function ShowTooltip()
+		GameTooltip:SetOwner(button, "ANCHOR_RIGHT");
+		GameTooltip:SetText(label, 1, 1, 1);
+		if IsShiftKeyDown() then
+			GameTooltip:AddLine(HOLD_SHIFT_TEXT, GREEN_FONT_COLOR:GetRGB());
+		else
+			GameTooltip:AddLine(HOLD_SHIFT_TEXT, RED_FONT_COLOR:GetRGB());
+		end
+		GameTooltip:Show();
+	end
+
+	button:SetScript("OnClick", function()
+		if IsShiftKeyDown() then
+			onDelete();
+		end
+	end);
+	button:SetScript("OnEnter", ShowTooltip);
+	button:SetScript("OnLeave", function()
+		GameTooltip:Hide();
+	end);
+	button:SetScript("OnEvent", function()
+		Update();
+		if GameTooltip:IsShown() and GameTooltip:GetOwner() == button then
+			ShowTooltip();
+		end
+	end);
+	button:HookScript("OnShow", Update);
+	button:RegisterEvent("MODIFIER_STATE_CHANGED");
+	Update();
+end
+
 local function GetReminderList()
 	if not ActionAuras_DB then
 		return {};
@@ -61,6 +108,7 @@ local function CreateReminderEntry()
 		unit = DEFAULT_UNIT,
 		anySource = true,
 		alert = DEFAULT_ALERT,
+		combatOnly = false,
 		disabled = false,
 	};
 end
@@ -278,14 +326,28 @@ local function ReleasePart(part)
 	table.insert(pool, part);
 end
 
+local inCombat = UnitAffectingCombat("player")
+
 local function UpdatePartVisibility(part)
 	local show = part.button ~= nil and part.button:IsVisible();
 	if show and part.unit == "target" then
 		show = UnitExists("target") and UnitCanAttack("player", "target") and not UnitIsDead("target");
 	end
+	local entry = part.entry;
+	if show and entry then
+		if entry.combatOnly and not inCombat then
+			show = false;
+		end
+	end
 	part.clip:SetShown(show and true or false);
 	if show and part.alertKey then
 		PlayAlert(part.targets, part.alertKey);
+	end
+end
+
+local function UpdateAllPartVisibility()
+	for _, part in pairs(activeParts) do
+		UpdatePartVisibility(part);
 	end
 end
 
@@ -413,7 +475,17 @@ eventFrame:RegisterEvent("ACTIONBAR_PAGE_CHANGED");
 eventFrame:RegisterEvent("UPDATE_BONUS_ACTIONBAR");
 eventFrame:RegisterEvent("SPELLS_CHANGED");
 eventFrame:RegisterEvent("PLAYER_TARGET_CHANGED");
+eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED");
+eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED");
 eventFrame:SetScript("OnEvent", function(_, event)
+	if event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_REGEN_ENABLED" then
+		inCombat = (event == "PLAYER_REGEN_DISABLED");
+		UpdateAllPartVisibility();
+		return;
+	end
+	if event == "PLAYER_ENTERING_WORLD" then
+		inCombat = UnitAffectingCombat("player") and true or false;
+	end
 	if event == "PLAYER_TARGET_CHANGED" then
 		for _, part in pairs(activeParts) do
 			if part.unit == "target" then
@@ -582,18 +654,10 @@ local function RowInitializer(row, data)
 		deleteButton:SetPushedAtlas("common-search-clearbutton");
 		deleteButton:SetHighlightAtlas("common-search-clearbutton");
 		deleteButton:GetHighlightTexture():SetAlpha(0.5);
-		deleteButton:SetScript("OnClick", function()
+		SetupShiftDelete(deleteButton, "[PH] Remove", function()
 			if row.data then
 				row.data.owner.Delete(row.data.entry);
 			end
-		end);
-		deleteButton:SetScript("OnEnter", function(self)
-			GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-			GameTooltip:SetText("[PH] Remove", 1, 1, 1);
-			GameTooltip:Show();
-		end);
-		deleteButton:SetScript("OnLeave", function()
-			GameTooltip:Hide();
 		end);
 		row.deleteButton = deleteButton;
 
@@ -781,9 +845,13 @@ local function CreateReminderEditor(settingsFrame, owner)
 	sourceCheckbox:SetPoint("TOPLEFT", unitDropdown, "BOTTOMLEFT", -6, -6);
 	CreateTooltipHook(sourceCheckbox, "[PH] When unchecked, only auras you (or your pet) applied count as present.");
 
+	local combatCheckbox = CreateCheckbox(editor, "[PH] Only show in combat");
+	combatCheckbox:SetPoint("TOPLEFT", sourceCheckbox, "BOTTOMLEFT", 0, -2);
+	CreateTooltipHook(combatCheckbox, "[PH] When checked, the reminder is only displayed while you are in combat.");
+
 	-- alert style
 	local alertLabel = CreateLabel(editor, "[PH] Alert Style");
-	alertLabel:SetPoint("TOPLEFT", sourceCheckbox, "BOTTOMLEFT", 6, -12);
+	alertLabel:SetPoint("TOPLEFT", combatCheckbox, "BOTTOMLEFT", 6, -8);
 
 	local alertDropdown = CreateFrame("DropdownButton", nil, editor, "WowStyle1DropdownTemplate");
 	alertDropdown:SetPoint("TOPLEFT", alertLabel, "BOTTOMLEFT", 0, -4);
@@ -813,11 +881,11 @@ local function CreateReminderEditor(settingsFrame, owner)
 	deleteButton:SetSize(140, 22);
 	deleteButton:SetPoint("BOTTOM", editor, "BOTTOM", 0, 18);
 	deleteButton:SetText("[PH] Delete Reminder");
-	deleteButton:SetScript("OnClick", function()
+	SetupShiftDelete(deleteButton, "[PH] Delete Reminder", function()
 		if editor.entry then
 			owner.Delete(editor.entry);
 		end
-	end);
+	end, true);
 
 	-- behaviour
 	function editor:RefreshHeader()
@@ -851,6 +919,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 		actionEdit:SetText(IsValidID(entry.actionID) and tostring(entry.actionID) or "");
 		auraEdit:SetText(JoinIDs(entry.auras));
 		sourceCheckbox:SetChecked(entry.anySource and true or false);
+		combatCheckbox:SetChecked(entry.combatOnly and true or false);
 		disableCheckbox:SetChecked(entry.disabled and true or false);
 		typeDropdown:GenerateMenu();
 		unitDropdown:GenerateMenu();
@@ -985,6 +1054,14 @@ local function CreateReminderEditor(settingsFrame, owner)
 			return;
 		end
 		editor.entry.anySource = self:GetChecked() and true or false;
+		Changed();
+	end);
+
+	combatCheckbox:SetScript("OnClick", function(self)
+		if editor.suppress or not editor.entry then
+			return;
+		end
+		editor.entry.combatOnly = self:GetChecked() and true or false;
 		Changed();
 	end);
 

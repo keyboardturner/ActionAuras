@@ -177,6 +177,53 @@ function AuraDataAddon.RemoveCustomAsset(index)
 	end
 end
 
+local HOLD_SHIFT_TEXT = "[PH] Hold Shift to delete";
+
+local function SetupShiftDelete(button, label, onDelete, disableWhenIdle)
+	local function Update()
+		local shift = IsShiftKeyDown();
+		if disableWhenIdle then
+			button:SetEnabled(shift);
+		else
+			local normal = button:GetNormalTexture();
+			if normal then
+				normal:SetDesaturated(not shift);
+				normal:SetAlpha(shift and 1 or 0.6);
+			end
+		end
+	end
+
+	local function ShowTooltip()
+		GameTooltip:SetOwner(button, "ANCHOR_RIGHT");
+		GameTooltip:SetText(label, 1, 1, 1);
+		if IsShiftKeyDown() then
+			GameTooltip:AddLine(HOLD_SHIFT_TEXT, GREEN_FONT_COLOR:GetRGB());
+		else
+			GameTooltip:AddLine(HOLD_SHIFT_TEXT, RED_FONT_COLOR:GetRGB());
+		end
+		GameTooltip:Show();
+	end
+
+	button:SetScript("OnClick", function()
+		if IsShiftKeyDown() then
+			onDelete();
+		end
+	end);
+	button:SetScript("OnEnter", ShowTooltip);
+	button:SetScript("OnLeave", function()
+		GameTooltip:Hide();
+	end);
+	button:SetScript("OnEvent", function()
+		Update();
+		if GameTooltip:IsShown() and GameTooltip:GetOwner() == button then
+			ShowTooltip();
+		end
+	end);
+	button:HookScript("OnShow", Update);
+	button:RegisterEvent("MODIFIER_STATE_CHANGED");
+	Update();
+end
+
 local function ShowAssetTooltip(owner, asset)
 	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT");
 	GameTooltip:SetText(GetAssetName(asset), 1, 1, 1);
@@ -206,7 +253,7 @@ local function AssetRowInitializer(row, data)
 		deleteButton:SetPushedAtlas("common-search-clearbutton");
 		deleteButton:SetHighlightAtlas("common-search-clearbutton");
 		deleteButton:GetHighlightTexture():SetAlpha(0.5);
-		deleteButton:SetScript("OnClick", function()
+		SetupShiftDelete(deleteButton, "[PH] Remove", function()
 			if row.data then
 				PlaySound(13828);
 				GameTooltip:Hide();
@@ -215,14 +262,6 @@ local function AssetRowInitializer(row, data)
 					row.owner.Refresh();
 				end
 			end
-		end);
-		deleteButton:SetScript("OnEnter", function(self)
-			GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-			GameTooltip:SetText("[PH] Remove", 1, 1, 1);
-			GameTooltip:Show();
-		end);
-		deleteButton:SetScript("OnLeave", function()
-			GameTooltip:Hide();
 		end);
 		row.deleteButton = deleteButton;
 
