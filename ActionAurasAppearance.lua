@@ -575,7 +575,7 @@ local function InitializeAppearanceColorSwatch(button, data)
 				local pasteBtn = rootDescription:CreateButton("[PH] Paste Color", function()
 					if not AuraDataAddon.ColorClipboard then return; end
 					local c = AuraDataAddon.ColorClipboard;
-					ApplyColor(c.r, c.g, c.b, c.a);
+					ApplyColor(c.r, c.g, c.b, c.a or data.getColorFunc().a);
 				end);
 				if not AuraDataAddon.ColorClipboard then pasteBtn:SetEnabled(false); end
 

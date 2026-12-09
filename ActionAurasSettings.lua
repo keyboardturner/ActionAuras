@@ -1,6 +1,14 @@
 local AddonName, AuraDataAddon = ...;
 local debugAA = AuraDataAddon.debugAA;
 
+local requestedItems = {};
+local function RequestItemData(itemID)
+	if not requestedItems[itemID] then
+		requestedItems[itemID] = true;
+		C_Item.RequestLoadItemDataByID(itemID);
+	end
+end
+
 local ICON_SIZE = 36;
 local ICON_PADDING = 4;
 local ICONS_PER_ROW = 9;
@@ -1616,7 +1624,7 @@ function AuraSettingsFrameMixin:BuildCategoryData()
 					local itemName = C_Item.GetItemNameByID(itemID);
 					local itemIcon = C_Item.GetItemIconByID(itemID);
 					if not itemName and type(itemID) == "number" and itemID > 0 then
-						C_Item.RequestLoadItemDataByID(itemID);
+						RequestItemData(itemID);
 					end
 
 					local disabled = (type(auraEntry) == "table" and auraEntry.disabled) or false;
@@ -2123,9 +2131,22 @@ end;
 
 local itemLoadWatcher = CreateFrame("Frame");
 itemLoadWatcher:RegisterEvent("ITEM_DATA_LOAD_RESULT");
+local itemRefreshQueued = false;
 itemLoadWatcher:SetScript("OnEvent", function(_, _, itemID, success)
-	if success and AuraSettingsFrame and AuraSettingsFrame:IsShown() then
-		AuraSettingsFrame:Refresh();
+	if not requestedItems[itemID] or not success then
+		return;
+	end
+	if not (AuraSettingsFrame and AuraSettingsFrame:IsShown()) then
+		return;
+	end
+	if not itemRefreshQueued then
+		itemRefreshQueued = true;
+		RunNextFrame(function()
+			itemRefreshQueued = false;
+			if AuraSettingsFrame and AuraSettingsFrame:IsShown() then
+				AuraSettingsFrame:Refresh();
+			end
+		end);
 	end
 end);
 

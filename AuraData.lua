@@ -8793,6 +8793,13 @@ local DefaultSpellData = {
 			classes = { 7 },
 		},
 	},
+	{
+		[16166] = {					-- Lightning Mastery
+			auras = { 16166 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
 
 	-- Restoration
 	{
