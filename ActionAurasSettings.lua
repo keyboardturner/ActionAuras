@@ -36,6 +36,21 @@ local TOTEM_SLOT_NAMES = {
 	[4] = "[PH] Air",
 };
 
+local DATA_STEP_MAX = 500;
+local DATA_STEP_DIVISOR = 20;
+local PLACE_STEP = 25;
+local PROGRESS_SHOW_DELAY = 0.15;
+local LOADING_TEXT = "[PH] Loading entries... %d%%";
+local ITEM_REFRESH_DEBOUNCE = 0.3;
+
+local CATEGORY_DEFS = {
+	{ key = "selfBuffs", title = "[PH] Self Buffs" },
+	{ key = "targetDebuffs", title = "[PH] Target Debuffs" },
+	{ key = TOTEM_CATEGORY_KEY, title = "[PH] Totems" },
+	{ key = "items", title = "[PH] Items" },
+	{ key = OTHER_CATEGORY_KEY, title = "[PH] Other" },
+};
+
 local function CreateCustomSpellEntry(categoryKey, auraID)
 	local dbEntry = {
 		auras = { auraID or 0 },
@@ -149,6 +164,7 @@ function AuraSettingsIconButtonMixin:SetEntry(entry)
 	if entry.atlas then
 		self.Icon:SetAtlas(entry.atlas);
 	elseif entry.icon then
+		self.Icon:SetTexCoord(0, 1, 0, 1);
 		self.Icon:SetTexture(entry.icon);
 	end
 	
@@ -392,7 +408,18 @@ function AuraSettingsCategoryMixin:Init(owner, titleBase, startCollapsed, hideNe
 	self.collapsed = startCollapsed or false;
 	self.hideNewButton = hideNewButton or false;
 	self.buttons = {};
-	
+	self.freeButtons = {};
+	self.built = false;
+
+	if not self.hideNewButton then
+		self.newEntry = {
+			isNewButton = true,
+			categoryKey = self.key,
+			atlas = "cdm-empty",
+			name = "[PH] Add New Entry",
+		};
+	end
+
 	self.Header:SetTitleColor(false, NORMAL_FONT_COLOR);
 	self.Header:SetHeaderText(self.titleBase);
 	self.Header:UpdateCollapsedState(self.collapsed);
@@ -401,56 +428,59 @@ function AuraSettingsCategoryMixin:Init(owner, titleBase, startCollapsed, hideNe
 		self:SetCollapsed(not self.collapsed);
 	end);
 
-	self:SetEntries({});
+	self:BeginEntries({});
 end
 
-function AuraSettingsCategoryMixin:SetEntries(entries)
+function AuraSettingsCategoryMixin:BeginEntries(entries)
 	self.entries = entries;
 
-	for _, button in ipairs(self.buttons) do
-		button:Hide();
-		button:SetParent(nil);
-	end
-	wipe(self.buttons);
-
-	local index = 0;
-	if not self.hideNewButton then
-		local newButton = CreateIconButton(self.Content, self.owner);
-		newButton:SetEntry({
-			isNewButton = true,
-			categoryKey = self.key,
-			atlas = "cdm-empty",
-			name = "[PH] Add New Entry",
-		});
-		newButton:ClearAllPoints();
-		newButton:SetPoint("TOPLEFT", self.Content, "TOPLEFT", 0, 0);
-		newButton:Show();
-		table.insert(self.buttons, newButton);
-		index = 1;
-	end
-	for _, entry in ipairs(entries) do
-		local button = CreateIconButton(self.Content, self.owner);
-		button:SetEntry(entry);
-		button:ClearAllPoints();
-
-		local column = index % ICONS_PER_ROW;
-		local row = math.floor(index / ICONS_PER_ROW);
-		local x = column * (ICON_SIZE + ICON_PADDING);
-		local y = -row * (ICON_SIZE + ICON_PADDING);
-
-		button:SetPoint("TOPLEFT", self.Content, "TOPLEFT", x, y);
-		button:Show();
-		table.insert(self.buttons, button);
-
-		index = index + 1;
-	end
-
-	local totalButtons = #entries + (self.hideNewButton and 0 or 1);
+	local totalButtons = #entries + (self.newEntry and 1 or 0);
 	local numRows = math.ceil(totalButtons / ICONS_PER_ROW);
 	local contentHeight = (numRows > 0) and (numRows * (ICON_SIZE + ICON_PADDING) - ICON_PADDING) or 0;
 	self.Content:SetHeight(math.max(contentHeight, 1));
 
 	self.Header:SetHeaderText(string.format("%s (%d)", self.titleBase, #entries));
+end
+
+function AuraSettingsCategoryMixin:PlaceEntry(slot, entry)
+	local button = self.buttons[slot];
+	if not button then
+		button = table.remove(self.freeButtons) or CreateIconButton(self.Content, self.owner);
+		self.buttons[slot] = button;
+	end
+
+	if button.selected then
+		button:SetSelected(false);
+	end
+	button:SetEntry(entry);
+
+	if button.slot ~= slot then
+		button.slot = slot;
+
+		local index = slot - 1;
+		local column = index % ICONS_PER_ROW;
+		local row = math.floor(index / ICONS_PER_ROW);
+		button:ClearAllPoints();
+		button:SetPoint("TOPLEFT", self.Content, "TOPLEFT", column * (ICON_SIZE + ICON_PADDING), -row * (ICON_SIZE + ICON_PADDING));
+	end
+	button:Show();
+end
+
+function AuraSettingsCategoryMixin:TrimButtons(count)
+	for slot = #self.buttons, count + 1, -1 do
+		local button = self.buttons[slot];
+		self.buttons[slot] = nil;
+
+		if button.selected then
+			button:SetSelected(false);
+		end
+		button:Hide();
+		button:ClearAllPoints();
+		button.entry = nil;
+		button.slot = nil;
+
+		table.insert(self.freeButtons, button);
+	end
 end
 
 function AuraSettingsCategoryMixin:SetCollapsed(collapsed)
@@ -460,6 +490,9 @@ function AuraSettingsCategoryMixin:SetCollapsed(collapsed)
 
 	if self.owner then
 		self.owner:Layout();
+		if not collapsed and not self.built then
+			self.owner:RebuildList(nil, true);
+		end
 	end
 end
 
@@ -489,14 +522,20 @@ end
 
 AuraCustomizationFrameMixin = {};
 
+local spellDisplayCache = {};
 local function GetSpellDisplayInfo(spellID)
 	if not spellID or type(spellID) ~= "number" or spellID <= 0 then
 		return nil, nil;
+	end
+	local cached = spellDisplayCache[spellID];
+	if cached then
+		return cached[1], cached[2];
 	end
 	local spellInfo = C_Spell.GetSpellInfo(spellID);
 	if not spellInfo then
 		return nil, nil;
 	end
+	spellDisplayCache[spellID] = { spellInfo.name, spellInfo.iconID };
 	return spellInfo.name, spellInfo.iconID;
 end
 
@@ -651,7 +690,7 @@ function AuraCustomizationFrameMixin:SetAuraList(newAuras)
 	end
 
 	if self.owner then
-		self.owner:Refresh();
+		self.owner:RefreshEntryVisuals();
 	end
 end
 
@@ -735,7 +774,7 @@ function AuraCustomizationFrameMixin:SetEntryProfile(profileName)
 	self:RefreshProfileDropdown();
 
 	if self.owner then
-		self.owner:Refresh();
+		self.owner:RefreshEntryVisuals();
 	end
 end
 
@@ -758,7 +797,7 @@ function AuraCustomizationFrameMixin:SetEntrySound(field, value)
 	AuraDataAddon.Sounds.Preview(value);
 
 	if self.owner then
-		self.owner:Refresh();
+		self.owner:RefreshEntryVisuals();
 	end
 end
 
@@ -927,7 +966,7 @@ function AuraCustomizationFrameMixin:SetTotemSlot(slot)
 		AuraDataAddon.RefreshContainers();
 	end
 	if self.owner then
-		self.owner:Refresh();
+		self.owner:RefreshEntryVisuals();
 	end
 end
 
@@ -964,7 +1003,7 @@ function AuraCustomizationFrameMixin:SetCustomDuration(seconds)
 	self:RefreshDurationUI();
 
 	if self.owner then
-		self.owner:Refresh();
+		self.owner:RefreshEntryVisuals();
 	end
 end
 
@@ -1182,7 +1221,7 @@ local function CreateCustomizationFrame(parent)
 				self:UpdateList(entry);
 				customizationFrame:SetEntry(entry);
 				if customizationFrame.owner then
-					customizationFrame.owner:Refresh();
+					customizationFrame.owner:RefreshEntryVisuals();
 				end
 			end);
 			
@@ -1261,7 +1300,7 @@ local function CreateCustomizationFrame(parent)
 					end
 					customizationFrame:RefreshDurationUI();
 					if customizationFrame.owner then
-						customizationFrame.owner:Refresh();
+						customizationFrame.owner:RefreshEntryVisuals();
 					end
 				end
 			);
@@ -1276,7 +1315,9 @@ local function CreateCustomizationFrame(parent)
 					end
 				end
 				customizationFrame:RefreshDurationUI();
-				if customizationFrame.owner then customizationFrame.owner:Refresh(); end
+				if customizationFrame.owner then
+					customizationFrame.owner:RefreshEntryVisuals();
+				end
 			end
 		);
 	end);
@@ -1504,183 +1545,487 @@ local function GetItemAuraList(auraSpellIDs)
 	return auraSpellIDs.auras or auraSpellIDs;
 end
 
-function AuraSettingsFrameMixin:BuildCategoryData()
+local function FlattenWrappers(list)
+	local ids, auraEntries, wrappers = {}, {}, {};
+	local count = 0;
+	for _, wrapper in ipairs(list or {}) do
+		if type(wrapper) == "table" then
+			for id, auraEntry in pairs(wrapper) do
+				count = count + 1;
+				ids[count] = id;
+				auraEntries[count] = auraEntry;
+				wrappers[count] = wrapper;
+			end
+		end
+	end
+	return ids, auraEntries, wrappers, count;
+end
+
+local function GetDataStep(total)
+	return math.min(DATA_STEP_MAX, math.ceil(total / DATA_STEP_DIVISOR));
+end
+
+local function SortEntries(a, b)
+	local aDisabled = a.disabled or false;
+	local bDisabled = b.disabled or false;
+
+	if aDisabled ~= bDisabled then
+		return not aDisabled;
+	end
+
+	local aCustom = a.isCustom or false;
+	local bCustom = b.isCustom or false;
+	if aCustom ~= bCustom then
+		return aCustom;
+	end
+
+	local nameA = a.name or "";
+	local nameB = b.name or "";
+	if nameA == nameB then
+		return (a.rank or 0) < (b.rank or 0);
+	end
+	return nameA < nameB;
+end
+
+local AuraBuildTask = CreateFromMixins(CallbackRegistryMixin);
+
+function AuraBuildTask:Init(frame, reuseData)
+	self:GenerateCallbackEvents({ "OnStateChanged", "OnProgressChanged" });
+	self:OnLoad();
+
+	self.frame = frame;
+	self.state = "pending";
+	self.phases = {};
+	self.phaseIndex = 1;
+	self.itemIndex = 0;
+	self.dataDone, self.dataTotal = 0, 0;
+	self.placeDone, self.placeTotal = 0, nil;
+
+	if reuseData and frame.categoryDataCache then
+		self:AddPlacementPhase(frame.categoryDataCache);
+	else
+		self:AddDataPhases();
+	end
+end
+
+function AuraBuildTask:AddPhase(group, total, step, run)
+	table.insert(self.phases, { group = group, total = total, step = math.max(step, 1), run = run });
+	if group == "data" then
+		self.dataTotal = self.dataTotal + total;
+	else
+		self.placeTotal = (self.placeTotal or 0) + total;
+	end
+end
+
+function AuraBuildTask:AddDataPhases()
+	local frame = self.frame;
 	local selfBuffs, targetDebuffs, totems, items, other = {}, {}, {}, {}, {};
-	local spellData = AuraDataAddon.spellData or {};
+	local spellIDs, spellEntries, spellWrappers, spellCount = FlattenWrappers(AuraDataAddon.spellData);
+	local itemIDs, itemEntries, itemWrappers, itemCount = FlattenWrappers(AuraDataAddon.itemData);
 
-	local highestRanks = {};
-	if self.filterHighestRank then
-		for _, wrapper in ipairs(spellData) do
-			if type(wrapper) == "table" then
-				for actionSpellID, auraEntry in pairs(wrapper) do
-					if type(auraEntry) == "table" and not auraEntry.isCustom and IsEntryAllowedForPlayer(auraEntry) then
-						if auraEntry.basespell and auraEntry.rank then
-							local isLearned = not self.filterLearned or C_SpellBook.IsSpellKnown(actionSpellID);
-							if isLearned then
-								highestRanks[auraEntry.basespell] = math.max(highestRanks[auraEntry.basespell] or 0, auraEntry.rank);
-							end
-						end
+	local highestRanks, otherHighestRanks = {}, {};
+	if frame.filterHighestRank then
+		self:AddPhase("data", spellCount, GetDataStep(spellCount), function(i)
+			local auraEntry = spellEntries[i];
+			if type(auraEntry) == "table" and not auraEntry.isCustom and auraEntry.basespell and auraEntry.rank then
+				if IsEntryAllowedForPlayer(auraEntry) then
+					local isLearned = not frame.filterLearned or C_SpellBook.IsSpellKnown(spellIDs[i]);
+					if isLearned then
+						highestRanks[auraEntry.basespell] = math.max(highestRanks[auraEntry.basespell] or 0, auraEntry.rank);
 					end
+				elseif IsEntryForThisClient(auraEntry) then
+					otherHighestRanks[auraEntry.basespell] = math.max(otherHighestRanks[auraEntry.basespell] or 0, auraEntry.rank);
+				end
+			end
+			end);
+	end
+
+	self:AddPhase("data", spellCount, GetDataStep(spellCount), function(i)
+		local actionSpellID, auraEntry, wrapper = spellIDs[i], spellEntries[i], spellWrappers[i];
+
+		local isCustom = type(auraEntry) == "table" and auraEntry.isCustom;
+		local isOther = not isCustom and not IsEntryAllowedForPlayer(auraEntry) and IsEntryForThisClient(auraEntry);
+		if not (isCustom or isOther or IsEntryAllowedForPlayer(auraEntry)) then
+			return;
+		end
+
+		local passesFilter = true;
+
+		if isOther then
+			if frame.filterHighestRank and type(auraEntry) == "table" and auraEntry.basespell and auraEntry.rank then
+				if auraEntry.rank < (otherHighestRanks[auraEntry.basespell] or 0) then
+					passesFilter = false;
 				end
 			end
 		end
-	end
 
-	local otherHighestRanks = {};
-	if self.filterHighestRank then
-		for _, wrapper in ipairs(spellData) do
-			if type(wrapper) == "table" then
-				for _, auraEntry in pairs(wrapper) do
-					if type(auraEntry) == "table" and not auraEntry.isCustom and IsEntryForThisClient(auraEntry) and not IsEntryAllowedForPlayer(auraEntry) and auraEntry.basespell and auraEntry.rank then
-						otherHighestRanks[auraEntry.basespell] = math.max(otherHighestRanks[auraEntry.basespell] or 0, auraEntry.rank);
-					end
+		if not isCustom and not isOther and type(auraEntry) == "table" then
+			if frame.filterLearned and not C_SpellBook.IsSpellKnown(actionSpellID) then
+				passesFilter = false;
+			end
+
+			if passesFilter and frame.filterHighestRank and auraEntry.basespell and auraEntry.rank then
+				if auraEntry.rank < (highestRanks[auraEntry.basespell] or 0) then
+					passesFilter = false;
 				end
 			end
 		end
-	end
 
-	for _, wrapper in ipairs(spellData) do
-		if type(wrapper) == "table" then
-			for actionSpellID, auraEntry in pairs(wrapper) do
-				local isCustom = type(auraEntry) == "table" and auraEntry.isCustom;
-				local isOther = not isCustom and not IsEntryAllowedForPlayer(auraEntry) and IsEntryForThisClient(auraEntry);
-				if isCustom or isOther or IsEntryAllowedForPlayer(auraEntry) then
-					local passesFilter = true;
-
-					if isOther then
-						if self.filterHighestRank and type(auraEntry) == "table" and auraEntry.basespell and auraEntry.rank then
-							if auraEntry.rank < (otherHighestRanks[auraEntry.basespell] or 0) then
-								passesFilter = false;
-							end
-						end
-					end
-
-					if not isCustom and not isOther and type(auraEntry) == "table" then
-						if self.filterLearned and not C_SpellBook.IsSpellKnown(actionSpellID) then
-							passesFilter = false;
-						end
-
-						if passesFilter and self.filterHighestRank and auraEntry.basespell and auraEntry.rank then
-							if auraEntry.rank < (highestRanks[auraEntry.basespell] or 0) then
-								passesFilter = false;
-							end
-						end
-					end
-
-					if passesFilter then
-						local isTargetUnit = (type(auraEntry) == "table") and (auraEntry.unit == "target");
-						local auraSpellIDs = (type(auraEntry) == "table") and (auraEntry.auras or {}) or { auraEntry };
-						local primaryAuraID = auraSpellIDs[1] or 0;
-
-						local name, icon = GetSpellDisplayInfo(actionSpellID);
-						local auraName = GetSpellDisplayInfo(primaryAuraID);
-
-						local isTotem = (type(auraEntry) == "table") and (auraEntry.totem == true);
-						local categoryKey = isTotem and TOTEM_CATEGORY_KEY or (isTargetUnit and "targetDebuffs" or "selfBuffs");
-						if isOther then
-							categoryKey = OTHER_CATEGORY_KEY;
-						end
-						local disabled = (type(auraEntry) == "table" and auraEntry.disabled) or false;
-						local entry = {
-							spellID = actionSpellID,
-							name = name or (type(actionSpellID) == "number" and string.format("[PH] Spell #%d", actionSpellID) or "[PH] New Spell"),
-							icon = icon or 134400,
-							auras = auraSpellIDs,
-							auraID = primaryAuraID,
-							auraName = auraName or (primaryAuraID > 0 and string.format("[PH] Aura #%d", primaryAuraID) or "[PH] New Aura"),
-							isCustom = isCustom,
-							categoryKey = categoryKey,
-							disabled = disabled,
-							rank = (type(auraEntry) == "table" and auraEntry.rank) or 0,
-							dbEntry = type(auraEntry) == "table" and auraEntry or nil,
-							wrapper = wrapper,
-						};
-						if isOther then
-							table.insert(other, entry);
-						elseif isTotem then
-							table.insert(totems, entry);
-						else
-							table.insert(isTargetUnit and targetDebuffs or selfBuffs, entry);
-						end
-					end
-				end
-			end
-		end
-	end
-
-
-
-	local itemData = AuraDataAddon.itemData or {};
-	for _, wrapper in ipairs(itemData) do
-		if type(wrapper) == "table" then
-			for itemID, auraEntry in pairs(wrapper) do
-				local isCustom = type(auraEntry) == "table" and auraEntry.isCustom;
-				local isOther = not isCustom and not IsEntryAllowedForPlayer(auraEntry) and IsEntryForThisClient(auraEntry);
-				if isCustom or isOther or IsEntryAllowedForPlayer(auraEntry) then
-					local auraList = GetItemAuraList(auraEntry);
-					local primaryAuraID = auraList[1] or 0;
-					local auraName = GetSpellDisplayInfo(primaryAuraID);
-
-					local itemName = C_Item.GetItemNameByID(itemID);
-					local itemIcon = C_Item.GetItemIconByID(itemID);
-					if not itemName and type(itemID) == "number" and itemID > 0 then
-						RequestItemData(itemID);
-					end
-
-					local disabled = (type(auraEntry) == "table" and auraEntry.disabled) or false;
-					table.insert(isOther and other or items, {
-						itemID = itemID,
-						name = itemName or (type(itemID) == "number" and string.format("[PH] Item #%d", itemID) or "[PH] New Item"),
-						icon = itemIcon or 134400,
-						auras = auraList,
-						auraID = primaryAuraID,
-						auraName = auraName or (primaryAuraID > 0 and string.format("[PH] Aura #%d", primaryAuraID) or "[PH] New Aura"),
-						isCustom = isCustom,
-						categoryKey = isOther and OTHER_CATEGORY_KEY or "items",
-						disabled = disabled,
-						dbEntry = type(auraEntry) == "table" and auraEntry or nil,
-						wrapper = wrapper,
-					});
-				end
-			end
-		end
-	end
-
-	local function SortEntries(a, b)
-		local aDisabled = a.disabled or false;
-		local bDisabled = b.disabled or false;
-
-		if aDisabled ~= bDisabled then
-			return not aDisabled;
+		if not passesFilter then
+			return;
 		end
 
-		local aCustom = a.isCustom or false;
-		local bCustom = b.isCustom or false;
-		if aCustom ~= bCustom then
-			return aCustom;
+		local isTargetUnit = (type(auraEntry) == "table") and (auraEntry.unit == "target");
+		local auraSpellIDs = (type(auraEntry) == "table") and (auraEntry.auras or {}) or { auraEntry };
+		local primaryAuraID = auraSpellIDs[1] or 0;
+
+		local name, icon = GetSpellDisplayInfo(actionSpellID);
+		local auraName = GetSpellDisplayInfo(primaryAuraID);
+
+		local isTotem = (type(auraEntry) == "table") and (auraEntry.totem == true);
+		local categoryKey = isTotem and TOTEM_CATEGORY_KEY or (isTargetUnit and "targetDebuffs" or "selfBuffs");
+		if isOther then
+			categoryKey = OTHER_CATEGORY_KEY;
+		end
+		local disabled = (type(auraEntry) == "table" and auraEntry.disabled) or false;
+		local entry = {
+			spellID = actionSpellID,
+			name = name or (type(actionSpellID) == "number" and string.format("[PH] Spell #%d", actionSpellID) or "[PH] New Spell"),
+			icon = icon or 134400,
+			auras = auraSpellIDs,
+			auraID = primaryAuraID,
+			auraName = auraName or (primaryAuraID > 0 and string.format("[PH] Aura #%d", primaryAuraID) or "[PH] New Aura"),
+			isCustom = isCustom,
+			categoryKey = categoryKey,
+			disabled = disabled,
+			rank = (type(auraEntry) == "table" and auraEntry.rank) or 0,
+			dbEntry = type(auraEntry) == "table" and auraEntry or nil,
+			wrapper = wrapper,
+		};
+		if isOther then
+			table.insert(other, entry);
+		elseif isTotem then
+			table.insert(totems, entry);
+		else
+			table.insert(isTargetUnit and targetDebuffs or selfBuffs, entry);
+		end
+	end);
+
+	self:AddPhase("data", itemCount, GetDataStep(itemCount), function(i)
+		local itemID, auraEntry, wrapper = itemIDs[i], itemEntries[i], itemWrappers[i];
+		local isCustom = type(auraEntry) == "table" and auraEntry.isCustom;
+		local isOther = not isCustom and not IsEntryAllowedForPlayer(auraEntry) and IsEntryForThisClient(auraEntry);
+		if not (isCustom or isOther or IsEntryAllowedForPlayer(auraEntry)) then
+			return;
 		end
 
-		local nameA = a.name or "";
-		local nameB = b.name or "";
-		if nameA == nameB then
-			return (a.rank or 0) < (b.rank or 0);
+		local auraList = GetItemAuraList(auraEntry);
+		local primaryAuraID = auraList[1] or 0;
+		local auraName = GetSpellDisplayInfo(primaryAuraID);
+
+		local itemName = C_Item.GetItemNameByID(itemID);
+		local itemIcon = C_Item.GetItemIconByID(itemID);
+		if not itemName and type(itemID) == "number" and itemID > 0 then
+			RequestItemData(itemID);
 		end
-		return nameA < nameB;
-	end
+
+		local disabled = (type(auraEntry) == "table" and auraEntry.disabled) or false;
+		table.insert(isOther and other or items, {
+			itemID = itemID,
+			name = itemName or (type(itemID) == "number" and string.format("[PH] Item #%d", itemID) or "[PH] New Item"),
+			icon = itemIcon or 134400,
+			auras = auraList,
+			auraID = primaryAuraID,
+			auraName = auraName or (primaryAuraID > 0 and string.format("[PH] Aura #%d", primaryAuraID) or "[PH] New Aura"),
+			isCustom = isCustom,
+			categoryKey = isOther and OTHER_CATEGORY_KEY or "items",
+			disabled = disabled,
+			dbEntry = type(auraEntry) == "table" and auraEntry or nil,
+			wrapper = wrapper,
+		});
+	end);
+	self:AddPhase("data", 1, 1, function()
 
 	table.sort(selfBuffs, SortEntries);
-	table.sort(targetDebuffs, SortEntries);
-	table.sort(totems, SortEntries);
-	table.sort(items, SortEntries);
-	table.sort(other, SortEntries);
+		table.sort(targetDebuffs, SortEntries);
+		table.sort(totems, SortEntries);
+		table.sort(items, SortEntries);
+		table.sort(other, SortEntries);
 
-	return {
-		{ key = "selfBuffs", title = "[PH] Self Buffs", entries = selfBuffs },
-		{ key = "targetDebuffs", title = "[PH] Target Debuffs", entries = targetDebuffs },
-		{ key = TOTEM_CATEGORY_KEY, title = "[PH] Totems", entries = totems },
-		{ key = "items", title = "[PH] Items", entries = items },
-		{ key = OTHER_CATEGORY_KEY, title = "[PH] Other", entries = other },
-	};
+		local entriesByKey = {
+			selfBuffs = selfBuffs,
+			targetDebuffs = targetDebuffs,
+			[TOTEM_CATEGORY_KEY] = totems,
+			items = items,
+			[OTHER_CATEGORY_KEY] = other,
+		};
+
+		local result = {};
+		for _, def in ipairs(CATEGORY_DEFS) do
+			table.insert(result, { key = def.key, title = def.title, entries = entriesByKey[def.key] });
+		end
+
+		frame.categoryDataCache = result;
+		self:AddPlacementPhase(result);
+	end);
+end
+
+function AuraBuildTask:AddPlacementPhase(categoryData)
+	local frame = self.frame;
+
+	local entriesByKey = {};
+	for _, def in ipairs(categoryData) do
+		entriesByKey[def.key] = def.entries;
+	end
+
+	local selectedEntry = frame.selectedEntry;
+	local jobs = {};
+	for _, category in ipairs(frame.categories) do
+		local entries = entriesByKey[category.key] or {};
+		local shouldBuild = not category.collapsed or (selectedEntry ~= nil and selectedEntry.categoryKey == category.key);
+
+		table.insert(jobs, { op = "begin", category = category, entries = entries });
+
+		local slot = 0;
+		if shouldBuild then
+			if category.newEntry then
+				slot = slot + 1;
+				table.insert(jobs, { op = "place", category = category, slot = slot, entry = category.newEntry });
+			end
+			for _, entry in ipairs(entries) do
+				slot = slot + 1;
+				table.insert(jobs, { op = "place", category = category, slot = slot, entry = entry });
+			end
+		end
+		table.insert(jobs, { op = "finish", category = category, slot = slot, built = shouldBuild });
+	end
+
+	self:AddPhase("place", #jobs, PLACE_STEP, function(i)
+		local job = jobs[i];
+		local category = job.category;
+		if job.op == "place" then
+			category:PlaceEntry(job.slot, job.entry);
+		elseif job.op == "begin" then
+			category:BeginEntries(job.entries);
+		else
+			category:TrimButtons(job.slot);
+			category.built = job.built;
+			frame:Layout();
+		end
+	end);
+end
+
+function AuraBuildTask:Start()
+	self.ticker = C_Timer.NewTicker(0, function()
+		local ok, err = pcall(self.OnUpdate, self);
+		if not ok then
+			self:Cancel();
+			geterrorhandler()(err);
+		end
+	end);
+	self.state = "running";
+	self:TriggerEvent("OnStateChanged", self.state);
+end
+function AuraBuildTask:StopTicker()
+	if self.ticker then
+		self.ticker:Cancel();
+		self.ticker = nil;
+	end
+end
+
+function AuraBuildTask:Finish()
+	if self.state ~= "running" then return; end
+	self:StopTicker();
+	self.state = "finished";
+	self:TriggerEvent("OnStateChanged", self.state);
+end
+
+function AuraBuildTask:Cancel()
+	if self.state == "finished" or self.state == "cancelled" then return; end
+	self:StopTicker();
+	self.state = "cancelled";
+	self:TriggerEvent("OnStateChanged", self.state);
+end
+
+function AuraBuildTask:SkipCompletedPhases()
+	local phase = self.phases[self.phaseIndex];
+	while phase and self.itemIndex >= phase.total do
+		self.phaseIndex = self.phaseIndex + 1;
+		self.itemIndex = 0;
+		phase = self.phases[self.phaseIndex];
+	end
+	return phase;
+end
+
+function AuraBuildTask:OnUpdate()
+	local phase = self:SkipCompletedPhases();
+	if phase then
+		local first = self.itemIndex + 1;
+		local last = math.min(self.itemIndex + phase.step, phase.total);
+		for index = first, last do
+			phase.run(index);
+		end
+		self.itemIndex = last;
+
+		local processed = last - first + 1;
+		if phase.group == "data" then
+			self.dataDone = self.dataDone + processed;
+		else
+			self.placeDone = self.placeDone + processed;
+		end
+
+		phase = self:SkipCompletedPhases();
+	end
+
+	self:TriggerEvent("OnProgressChanged", self:GetProgress());
+
+	if not phase then
+		self:Finish();
+	end
+end
+
+function AuraBuildTask:GetProgress()
+	local data = (self.dataTotal > 0) and (self.dataDone / self.dataTotal) or 1;
+	local place = 0;
+	if self.placeTotal then
+		place = (self.placeTotal > 0) and (self.placeDone / self.placeTotal) or 1;
+	end
+	return 0.5 * data + 0.5 * place;
+end
+
+function AuraSettingsFrameMixin:RebuildList(onComplete, reuseData)
+	if onComplete then
+		table.insert(self.buildCallbacks, onComplete);
+	end
+
+	if not reuseData then
+		self.categoryDataCache = nil;
+	end
+
+	self:StopBuildTask();
+
+	local task = CreateAndInitFromMixin(AuraBuildTask, self, reuseData);
+	self.buildTask = task;
+
+	task:RegisterCallback("OnStateChanged", function(_, state)
+		if self.buildTask ~= task then return; end
+
+		if state == "running" then
+			self.progressTimer = C_Timer.NewTimer(PROGRESS_SHOW_DELAY, function()
+				self.progressTimer = nil;
+				if self.buildTask == task then
+					self:ShowProgress(task:GetProgress());
+				end
+			end);
+		elseif state == "finished" then
+			self.buildTask = nil;
+			self:CancelProgressTimer();
+			self:HideProgress();
+			self:FinishBuild();
+		end
+	end, self);
+
+	task:RegisterCallback("OnProgressChanged", function(_, progress)
+		if self.buildTask == task and self.ProgressFrame:IsShown() then
+			self:ShowProgress(progress);
+		end
+	end, self);
+
+	task:Start();
+end
+
+function AuraSettingsFrameMixin:Refresh(onComplete)
+	if AuraDataAddon.RefreshContainers then
+		AuraDataAddon.RefreshContainers();
+	end
+	self:RebuildList(onComplete);
+end
+
+function AuraSettingsFrameMixin:RefreshEntryVisuals()
+	local button = self.selectedButton;
+	if button and button.entry and button.entry == self.selectedEntry then
+		button:SetEntry(button.entry);
+	end
+
+	if AuraDataAddon.RefreshContainers then
+		AuraDataAddon.RefreshContainers();
+	end
+end
+
+function AuraSettingsFrameMixin:CancelProgressTimer()
+	if self.progressTimer then
+		self.progressTimer:Cancel();
+		self.progressTimer = nil;
+	end
+end
+
+function AuraSettingsFrameMixin:StopBuildTask()
+	local task = self.buildTask;
+	self.buildTask = nil;
+	self:CancelProgressTimer();
+	if task then
+		task:Cancel();
+	end
+end
+
+function AuraSettingsFrameMixin:CancelBuild()
+	self:StopBuildTask();
+	self.buildCallbacks = {};
+	self:HideProgress();
+end
+
+function AuraSettingsFrameMixin:FinishBuild()
+	self:Layout();
+	self:RestoreSelection();
+
+	local callbacks = self.buildCallbacks;
+	self.buildCallbacks = {};
+	for _, callback in ipairs(callbacks) do
+		callback();
+	end
+end
+
+function AuraSettingsFrameMixin:ShowProgress(progress)
+	local frame = self.ProgressFrame;
+	frame.Bar:SetValue(progress);
+	frame.Text:SetText(string.format(LOADING_TEXT, math.floor(progress * 100)));
+	frame:Show();
+end
+
+function AuraSettingsFrameMixin:HideProgress()
+	self.ProgressFrame:Hide();
+end
+
+local function DoesEntryMatch(selectedEntry, e)
+	if selectedEntry.wrapper then
+		return e.wrapper == selectedEntry.wrapper;
+	elseif selectedEntry.dbEntry then
+		return e.dbEntry == selectedEntry.dbEntry;
+	elseif selectedEntry.itemID and e.itemID == selectedEntry.itemID then
+		return true;
+	elseif selectedEntry.spellID and e.spellID == selectedEntry.spellID then
+		return true;
+	end
+	return false;
+end
+
+function AuraSettingsFrameMixin:RestoreSelection()
+	local selectedEntry = self.selectedEntry;
+	if not selectedEntry then
+		return;
+	end
+
+	for _, category in ipairs(self.categories) do
+		for _, button in ipairs(category.buttons) do
+			local e = button.entry;
+			if e and not e.isNewButton and DoesEntryMatch(selectedEntry, e) then
+				self:ReselectButton(button);
+				return;
+			end
+		end
+	end
+
+	self:ClearSelection();
 end
 
 function AuraSettingsFrameMixin:AddNewEntry(categoryKey)
@@ -1710,21 +2055,21 @@ function AuraSettingsFrameMixin:AddNewEntry(categoryKey)
 
 	PlaySoundFile(567487); -- soundkit not in forever
 
-	self:Refresh();
-
-	for _, category in ipairs(self.categories) do
-		if category.key == categoryKey then
-			for _, button in ipairs(category.buttons) do
-				local bEntry = button.entry;
-				if bEntry and not bEntry.isNewButton then
-					if (bEntry.spellID == newID) or (bEntry.itemID == newID) then
-						self:SelectButton(button);
-						break;
+	self:Refresh(function()
+		for _, category in ipairs(self.categories) do
+			if category.key == categoryKey then
+				for _, button in ipairs(category.buttons) do
+					local bEntry = button.entry;
+					if bEntry and not bEntry.isNewButton then
+						if (bEntry.spellID == newID) or (bEntry.itemID == newID) then
+							self:SelectButton(button);
+							return;
+						end
 					end
 				end
 			end
 		end
-	end
+	end);
 end
 
 function AuraSettingsFrameMixin:DeleteEntry(entry)
@@ -1758,8 +2103,8 @@ function AuraSettingsFrameMixin:DeleteEntry(entry)
 
 	PlaySoundFile(567410); -- soundkit not in forever
 
-	if self.selectedButton and self.selectedButton.entry then
-		local selEntry = self.selectedButton.entry;
+	if self.selectedEntry then
+		local selEntry = self.selectedEntry;
 		local same;
 		if entry.wrapper then
 			same = (selEntry.wrapper == entry.wrapper);
@@ -1784,8 +2129,9 @@ function AuraSettingsFrameMixin:OnLoad()
 		scrollFrame.ScrollChild:SetWidth(width);
 	end);
 
+	self.buildCallbacks = {};
 	self.categories = {};
-	for _, categoryDef in ipairs(self:BuildCategoryData()) do
+	for _, categoryDef in ipairs(CATEGORY_DEFS) do
 		local category = CreateCategoryFrame(self.ScrollFrame.ScrollChild);
 		category.key = categoryDef.key;
 		local isOther = categoryDef.key == OTHER_CATEGORY_KEY;
@@ -1797,7 +2143,7 @@ function AuraSettingsFrameMixin:OnLoad()
 end
 
 function AuraSettingsFrameMixin:OnShow()
-	self:Refresh();
+	self:RebuildList();
 	PlaySound(166313);
 end
 
@@ -1811,9 +2157,23 @@ function AuraSettingsFrameMixin:SelectButton(button)
 	end
 
 	self.selectedButton = button;
+	self.selectedEntry = button.entry;
 	button:SetSelected(true);
 
 	PlaySound(54130);
+
+	self.CustomizationFrame:SetEntry(button.entry);
+	self.CustomizationFrame:Show();
+end
+
+function AuraSettingsFrameMixin:ReselectButton(button)
+	if self.selectedButton and self.selectedButton ~= button then
+		self.selectedButton:SetSelected(false);
+	end
+
+	self.selectedButton = button;
+	self.selectedEntry = button.entry;
+	button:SetSelected(true);
 
 	self.CustomizationFrame:SetEntry(button.entry);
 	self.CustomizationFrame:Show();
@@ -1825,61 +2185,10 @@ function AuraSettingsFrameMixin:ClearSelection()
 		self.selectedButton = nil;
 		PlaySound(54131);
 	end
-
+	self.selectedEntry = nil;
 	self.CustomizationFrame:Hide();
 	if self.CustomizationFrame.AuraListFrame then
 		self.CustomizationFrame.AuraListFrame:Hide();
-	end
-end
-
-function AuraSettingsFrameMixin:Refresh()
-	local selectedEntry = self.selectedButton and self.selectedButton.entry;
-
-	local categoryData = self:BuildCategoryData();
-	local byKey = {};
-	for _, categoryDef in ipairs(categoryData) do
-		byKey[categoryDef.key] = categoryDef.entries;
-	end
-
-	for _, category in ipairs(self.categories) do
-		category:SetEntries(byKey[category.key] or {});
-	end
-
-	self:Layout();
-
-	if selectedEntry then
-		local found = false;
-		for _, category in ipairs(self.categories) do
-			for _, button in ipairs(category.buttons) do
-				local e = button.entry;
-				if e and not e.isNewButton then
-					local isMatch = false;
-					if selectedEntry.wrapper then
-						isMatch = (e.wrapper == selectedEntry.wrapper);
-					elseif selectedEntry.dbEntry then
-						isMatch = (e.dbEntry == selectedEntry.dbEntry);
-					elseif selectedEntry.itemID and e.itemID == selectedEntry.itemID then
-						isMatch = true;
-					elseif selectedEntry.spellID and e.spellID == selectedEntry.spellID then
-						isMatch = true;
-					end
-
-					if isMatch then
-						self:SelectButton(button);
-						found = true;
-						break;
-					end
-				end
-			end
-			if found then break; end
-		end
-		if not found then
-			self:ClearSelection();
-		end
-	end
-	
-	if AuraDataAddon.RefreshContainers then
-		AuraDataAddon.RefreshContainers();
 	end
 end
 
@@ -1949,6 +2258,31 @@ scrollBar:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -6, 6);
 ScrollUtil.InitScrollFrameWithScrollBar(scrollFrame, scrollBar);
 AuraSettingsFrame.ScrollBar = scrollBar;
 
+local progressFrame = CreateFrame("Frame", nil, inset);
+progressFrame:SetFrameLevel(inset:GetFrameLevel() + 20);
+progressFrame:SetHeight(16);
+progressFrame:SetPoint("BOTTOMLEFT", inset, "BOTTOMLEFT", 6, 6);
+progressFrame:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -22, 6);
+progressFrame:Hide();
+
+local progressBackground = progressFrame:CreateTexture(nil, "BACKGROUND");
+progressBackground:SetAllPoints();
+progressBackground:SetColorTexture(0, 0, 0, 0.75);
+
+local progressBar = CreateFrame("StatusBar", nil, progressFrame);
+progressBar:SetPoint("TOPLEFT", progressFrame, "TOPLEFT", 1, -1);
+progressBar:SetPoint("BOTTOMRIGHT", progressFrame, "BOTTOMRIGHT", -1, 1);
+progressBar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar");
+progressBar:SetStatusBarColor(1, 0.82, 0);
+progressBar:SetMinMaxValues(0, 1);
+progressBar:SetValue(0);
+progressFrame.Bar = progressBar;
+
+local progressText = progressBar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
+progressText:SetPoint("CENTER");
+progressFrame.Text = progressText;
+AuraSettingsFrame.ProgressFrame = progressFrame;
+
 AuraSettingsFrame.CustomizationFrame = CreateCustomizationFrame(AuraSettingsFrame);
 
 local filterDropdown = CreateFrame("DropdownButton", nil, AuraSettingsFrame, "WowStyle1DropdownTemplate");
@@ -1960,7 +2294,7 @@ filterDropdown:SetupMenu(function(dropdown, rootDescription)
 		function() return AuraSettingsFrame.filterLearned end,
 		function()
 			AuraSettingsFrame.filterLearned = not AuraSettingsFrame.filterLearned;
-			AuraSettingsFrame:Refresh();
+			AuraSettingsFrame:RebuildList();
 		end
 	);
 
@@ -1968,7 +2302,7 @@ filterDropdown:SetupMenu(function(dropdown, rootDescription)
 		function() return AuraSettingsFrame.filterHighestRank end,
 		function()
 			AuraSettingsFrame.filterHighestRank = not AuraSettingsFrame.filterHighestRank;
-			AuraSettingsFrame:Refresh();
+			AuraSettingsFrame:RebuildList();
 		end
 	);
 
@@ -2037,7 +2371,7 @@ if AuraSettingsFrame.TitleContainer then
 				for _, scale in ipairs(presets) do
 					local text = string.format("%d%%", scale * 100);
 					submenu:CreateRadio(text, function() return math.abs(AuraSettingsFrame:GetScale() - scale) < 0.01 end, function()
-						AuraSettingsFile = AuraSettingsFrame:SetScale(scale);
+						AuraSettingsFrame:SetScale(scale);
 						AuraDataAddon:SaveFrameSetting("SettingsFrame", "scale", scale);
 					end);
 				end
@@ -2048,6 +2382,7 @@ end
 
 AuraSettingsFrame:SetScript("OnShow", AuraSettingsFrame.OnShow);
 AuraSettingsFrame:SetScript("OnHide", function(self)
+	self:CancelBuild();
 	self:ClearSelection();
 	PlaySound(58158);
 end);
@@ -2131,7 +2466,7 @@ end;
 
 local itemLoadWatcher = CreateFrame("Frame");
 itemLoadWatcher:RegisterEvent("ITEM_DATA_LOAD_RESULT");
-local itemRefreshQueued = false;
+local itemRefreshTimer;
 itemLoadWatcher:SetScript("OnEvent", function(_, _, itemID, success)
 	if not requestedItems[itemID] or not success then
 		return;
@@ -2139,15 +2474,15 @@ itemLoadWatcher:SetScript("OnEvent", function(_, _, itemID, success)
 	if not (AuraSettingsFrame and AuraSettingsFrame:IsShown()) then
 		return;
 	end
-	if not itemRefreshQueued then
-		itemRefreshQueued = true;
-		RunNextFrame(function()
-			itemRefreshQueued = false;
-			if AuraSettingsFrame and AuraSettingsFrame:IsShown() then
-				AuraSettingsFrame:Refresh();
-			end
-		end);
+	if itemRefreshTimer then
+		itemRefreshTimer:Cancel();
 	end
+	itemRefreshTimer = C_Timer.NewTimer(ITEM_REFRESH_DEBOUNCE, function()
+		itemRefreshTimer = nil;
+		if AuraSettingsFrame and AuraSettingsFrame:IsShown() then
+			AuraSettingsFrame:RebuildList();
+		end
+	end);
 end);
 
 --stuff explodes in combat, kinda expected, so just hide it away on combat start, re-open after if was open when it started
