@@ -9624,3 +9624,130 @@ local DefaultItemData = {
 };
 
 AuraDataAddon.DefaultItemData = DefaultItemData;
+
+-- mostly taken from CooldownViewerSoundAlertData.lua, but aura sound APIs want file IDs and not soundkits so...
+local SoundData = {
+	-- Animals
+	[COOLDOWN_VIEWER_SETTINGS_SOUND_ALERT_CATEGORY_ANIMALS] = {
+		[316401] = { fileDataIDs = { 7466002 }, text = CDMSND_ANIMALS_CAT, soundEnum = Enum.CooldownViewerSound.AnimalsCat }, -- Cat
+		[316406] = { fileDataIDs = { 7466004 }, text = CDMSND_ANIMALS_CHICKEN, soundEnum = Enum.CooldownViewerSound.AnimalsChicken }, -- Chicken
+		[316407] = { fileDataIDs = { 7466006 }, text = CDMSND_ANIMALS_COW, soundEnum = Enum.CooldownViewerSound.AnimalsCow }, -- Cow
+		[316409] = { fileDataIDs = { 7466010 }, text = CDMSND_ANIMALS_GNOLL, soundEnum = Enum.CooldownViewerSound.AnimalsGnoll }, -- Gnoll
+		[316715] = { fileDataIDs = { 7466951 }, text = CDMSND_ANIMALS_GOAT, soundEnum = Enum.CooldownViewerSound.AnimalsGoat }, -- Goat
+		[316411] = { fileDataIDs = { 7466012 }, text = CDMSND_ANIMALS_LION, soundEnum = Enum.CooldownViewerSound.AnimalsLion }, -- Lion
+		[316412] = { fileDataIDs = { 7466014 }, text = CDMSND_ANIMALS_PANTHER, soundEnum = Enum.CooldownViewerSound.AnimalsPanther }, -- Panther
+		[316413] = { fileDataIDs = { 7466016 }, text = CDMSND_ANIMALS_RATTLESNAKE, soundEnum = Enum.CooldownViewerSound.AnimalsRattlesnake }, -- Rattlesnake
+		[316414] = { fileDataIDs = { 7466018 }, text = CDMSND_ANIMALS_SHEEP, soundEnum = Enum.CooldownViewerSound.AnimalsSheep }, -- Sheep
+		[316415] = { fileDataIDs = { 7466020 }, text = CDMSND_ANIMALS_WOLF, soundEnum = Enum.CooldownViewerSound.AnimalsWolf }, -- Wolf
+	},
+
+	-- Devices
+	[COOLDOWN_VIEWER_SETTINGS_SOUND_ALERT_CATEGORY_DEVICES] = {
+		[316442] = { fileDataIDs = { 7466062 }, text = CDMSND_DEVICES_BOAT_HORN, soundEnum = Enum.CooldownViewerSound.DevicesBoatHorn }, -- Boat Horn
+		[316436] = { fileDataIDs = { 7466054 }, text = CDMSND_DEVICES_AIR_HORN, soundEnum = Enum.CooldownViewerSound.DevicesAirHorn }, -- Air Horn
+		[316713] = { fileDataIDs = { 7466947 }, text = CDMSND_DEVICES_BIKE_HORN, soundEnum = Enum.CooldownViewerSound.DevicesBikeHorn }, -- Bike Horn
+		[316446] = { fileDataIDs = { 7466070 }, text = CDMSND_DEVICES_CASH_REGISTER, soundEnum = Enum.CooldownViewerSound.DevicesCashRegister }, -- Cash Register
+		[316717] = { fileDataIDs = { 7466955 }, text = CDMSND_DEVICES_JACKPOT_BELL, soundEnum = Enum.CooldownViewerSound.DevicesJackpotBell }, -- Jackpot Bell
+		[316718] = { fileDataIDs = { 7466957 }, text = CDMSND_DEVICES_JACKPOT_COINS, soundEnum = Enum.CooldownViewerSound.DevicesJackpotCoins }, -- Jackpot Coins
+		[316719] = { fileDataIDs = { 7466959 }, text = CDMSND_DEVICES_JACKPOT_FAIL, soundEnum = Enum.CooldownViewerSound.DevicesJackpotFail }, -- Jackpot Fail
+		[316433] = { fileDataIDs = { 7466048 }, text = CDMSND_DEVICES_ROTARY_PHONE_DIAL, soundEnum = Enum.CooldownViewerSound.DevicesRotaryPhoneDial }, -- Rotary Phone Dial
+		[316492] = { fileDataIDs = { 7466124 }, text = CDMSND_DEVICES_ROTARY_PHONE_RING, soundEnum = Enum.CooldownViewerSound.DevicesRotaryPhoneRing }, -- Rotary Phone Ring
+		[316425] = { fileDataIDs = { 7466036 }, text = CDMSND_DEVICES_STOVE_PIPE, soundEnum = Enum.CooldownViewerSound.DevicesStovePipe }, -- Stove Pipe
+		[316430] = { fileDataIDs = { 7466046 }, text = CDMSND_DEVICES_TRASHCAN_LID, soundEnum = Enum.CooldownViewerSound.DevicesTrashcanLid }, -- Trashcan Lid
+	},
+
+	-- Impacts
+	[COOLDOWN_VIEWER_SETTINGS_SOUND_ALERT_CATEGORY_IMPACTS] = {
+		[316528] = { fileDataIDs = { 7466899 }, text = CDMSND_IMPACTS_ANVIL_STRIKE, soundEnum = Enum.CooldownViewerSound.ImpactsAnvilStrike }, -- Anvil Strike
+		[316419] = { fileDataIDs = { 7466026 }, text = CDMSND_IMPACTS_BUBBLE_SMASH, soundEnum = Enum.CooldownViewerSound.ImpactsBubbleSmash }, -- Bubble Smash
+		[316531] = { fileDataIDs = { 7466901 }, text = CDMSND_IMPACTS_LOW_THUD, soundEnum = Enum.CooldownViewerSound.ImpactsLowThud }, -- Low Thud
+		[316532] = { fileDataIDs = { 7466903 }, text = CDMSND_IMPACTS_METAL_CLANKS, soundEnum = Enum.CooldownViewerSound.ImpactsMetalClanks }, -- Metal Clanks
+		[316486] = { fileDataIDs = { 7466116 }, text = CDMSND_IMPACTS_METAL_RATTLE, soundEnum = Enum.CooldownViewerSound.ImpactsMetalRattle }, -- Metal Rattle
+		[316484] = { fileDataIDs = { 7466112 }, text = CDMSND_IMPACTS_METAL_SCRAPE, soundEnum = Enum.CooldownViewerSound.ImpactsMetalScrape }, -- Metal Scrape
+		[316536] = { fileDataIDs = { 7466913 }, text = CDMSND_IMPACTS_METAL_WARBLE, soundEnum = Enum.CooldownViewerSound.ImpactsMetalWarble }, -- Metal Warble
+		[316434] = { fileDataIDs = { 7466050 }, text = CDMSND_IMPACTS_POP_CLICK, soundEnum = Enum.CooldownViewerSound.ImpactsPopClick }, -- Pop Click
+		[316453] = { fileDataIDs = { 7466082 }, text = CDMSND_IMPACTS_STRANGE_CLANG, soundEnum = Enum.CooldownViewerSound.ImpactsStrangeClang }, -- Strange Clang
+		[316535] = { fileDataIDs = { 7466911 }, text = CDMSND_IMPACTS_SWORD_SCRAPE, soundEnum = Enum.CooldownViewerSound.ImpactsSwordScrape }, -- Sword Scrape
+	},
+
+	-- Instruments
+	[COOLDOWN_VIEWER_SETTINGS_SOUND_ALERT_CATEGORY_INSTRUMENTS] = {
+		[316493] = { fileDataIDs = { 7466126 }, text = CDMSND_INSTRUMENTS_BELL_RING, soundEnum = Enum.CooldownViewerSound.InstrumentsBellRing }, -- Bell Ring
+		[316712] = { fileDataIDs = { 7466945 }, text = CDMSND_INSTRUMENTS_BELL_TRILL, soundEnum = Enum.CooldownViewerSound.InstrumentsBellTrill }, -- Bell Trill
+		[316722] = { fileDataIDs = { 7466965 }, text = CDMSND_INSTRUMENTS_BRASS, soundEnum = Enum.CooldownViewerSound.InstrumentsBrass }, -- Brass
+		[316447] = { fileDataIDs = { 7466072 }, text = CDMSND_INSTRUMENTS_CHIME_ASCENDING, soundEnum = Enum.CooldownViewerSound.InstrumentsChimeAscending }, -- Chime Ascending
+		[316477] = { fileDataIDs = { 7466098 }, text = CDMSND_INSTRUMENTS_GUITAR_CHUG, soundEnum = Enum.CooldownViewerSound.InstrumentsGuitarChug }, -- Guitar Chug
+		[316482] = { fileDataIDs = { 7466108 }, text = CDMSND_INSTRUMENTS_GUITAR_PINCH, soundEnum = Enum.CooldownViewerSound.InstrumentsGuitarPinch }, -- Guitar Pinch
+		[316509] = { fileDataIDs = { 7466148 }, text = CDMSND_INSTRUMENTS_PITCH_PIPE_DISTRESSED, soundEnum = Enum.CooldownViewerSound.InstrumentsPitchPipeDistressed }, -- Pitch Pipe Distressed
+		[316501] = { fileDataIDs = { 7466138 }, text = CDMSND_INSTRUMENTS_PITCH_PIPE_NOTE, soundEnum = Enum.CooldownViewerSound.InstrumentsPitchPipeNote }, -- Pitch Pipe Note
+		[316540] = { fileDataIDs = { 7466915 }, text = CDMSND_INSTRUMENTS_SYNTH_BIG, soundEnum = Enum.CooldownViewerSound.InstrumentsSynthBig }, -- Synth Big
+		[316476] = { fileDataIDs = { 7466096 }, text = CDMSND_INSTRUMENTS_SYNTH_BUZZ, soundEnum = Enum.CooldownViewerSound.InstrumentsSynthBuzz }, -- Synth Buzz
+		[316460] = { fileDataIDs = { 7466092 }, text = CDMSND_INSTRUMENTS_SYNTH_HIGH, soundEnum = Enum.CooldownViewerSound.InstrumentsSynthHigh }, -- Synth High
+		[316723] = { fileDataIDs = { 7466967 }, text = CDMSND_INSTRUMENTS_WARHORN, soundEnum = Enum.CooldownViewerSound.InstrumentsWarhorn }, -- Warhorn
+	},
+
+	-- Short
+	[COOLDOWN_VIEWER_SETTINGS_SOUND_ALERT_CATEGORY_SHORT] = {
+		[353392] = { fileDataIDs = { 7962218 }, text = CDMSND_SHORT_BELL_STRIKE, soundEnum = Enum.CooldownViewerSound.ShortBellStrike }, -- Bell Strike
+		[353387] = { fileDataIDs = { 7962208 }, text = CDMSND_SHORT_BELL_TREE, soundEnum = Enum.CooldownViewerSound.ShortBellTree }, -- Bell Tree
+		[353388] = { fileDataIDs = { 7962210 }, text = CDMSND_SHORT_BIG_POT, soundEnum = Enum.CooldownViewerSound.ShortBigPot }, -- Big Pot
+		[353389] = { fileDataIDs = { 7962212 }, text = CDMSND_SHORT_BLADES, soundEnum = Enum.CooldownViewerSound.ShortBlades }, -- Blades
+		[353424] = { fileDataIDs = { 7962220 }, text = CDMSND_SHORT_COFFEE_MUG, soundEnum = Enum.CooldownViewerSound.ShortCoffeeMug }, -- Coffee Mug
+		[353393] = { fileDataIDs = { 7962222 }, text = CDMSND_SHORT_COW_BELL, soundEnum = Enum.CooldownViewerSound.ShortCowBell }, -- Cow Bell
+		[353395] = { fileDataIDs = { 7962224 }, text = CDMSND_SHORT_FINGER_SNAP, soundEnum = Enum.CooldownViewerSound.ShortFingerSnap }, -- Finger Snap
+		[353404] = { fileDataIDs = { 7962236 }, text = CDMSND_SHORT_GUITAR, soundEnum = Enum.CooldownViewerSound.ShortGuitar }, -- Guiter
+		[353405] = { fileDataIDs = { 7962238 }, text = CDMSND_SHORT_KALIMBA, soundEnum = Enum.CooldownViewerSound.ShortKalimba }, -- Kalimba
+		[353406] = { fileDataIDs = { 7962240 }, text = CDMSND_SHORT_METAL_BLADE_DROP, soundEnum = Enum.CooldownViewerSound.ShortMetalBladeDrop }, -- Metal Blade Drop
+		[353407] = { fileDataIDs = { 7962242 }, text = CDMSND_SHORT_METAL_BLADE_ON_ROD, soundEnum = Enum.CooldownViewerSound.ShortMetalBladeOnRod }, -- Metal Blade On Rod
+		[353408] = { fileDataIDs = { 7962244 }, text = CDMSND_SHORT_METAL_IMPACT, soundEnum = Enum.CooldownViewerSound.ShortMetalImpact }, -- Metal Impact
+		[353410] = { fileDataIDs = { 7962246 }, text = CDMSND_SHORT_MINI_WOOD_XYLOPHONE, soundEnum = Enum.CooldownViewerSound.ShortMiniWoodXylophone }, -- Mini Wood Xylophone
+		[353425] = { fileDataIDs = { 7962248 }, text = CDMSND_SHORT_PAPER_CUP, soundEnum = Enum.CooldownViewerSound.ShortPaperCup }, -- Paper Cup
+		[353417] = { fileDataIDs = { 7962256 }, text = CDMSND_SHORT_SHEET_METAL, soundEnum = Enum.CooldownViewerSound.ShortSheetMetal }, -- Sheet Metal
+		[353419] = { fileDataIDs = { 7962258 }, text = CDMSND_SHORT_STOVE_PIPE, soundEnum = Enum.CooldownViewerSound.ShortStovePipe }, -- Stove Pipe
+		[353420] = { fileDataIDs = { 7962260 }, text = CDMSND_SHORT_STOVE_PIPE_BLADE, soundEnum = Enum.CooldownViewerSound.ShortStovePipeBlade }, -- Stove Pipe Blade
+		[353421] = { fileDataIDs = { 7962262 }, text = CDMSND_SHORT_SWORD_SHING, soundEnum = Enum.CooldownViewerSound.ShortSwordShing }, -- Sword Shing
+		[353402] = { fileDataIDs = { 7962234 }, text = CDMSND_SHORT_SYNTH_BLEEP, soundEnum = Enum.CooldownViewerSound.ShortSynthBleep }, -- Synth Bleep
+		[353400] = { fileDataIDs = { 7962232 }, text = CDMSND_SHORT_SYNTH_BLURP, soundEnum = Enum.CooldownViewerSound.ShortSynthBlurp }, -- Synth Blurp
+		[353397] = { fileDataIDs = { 7962228 }, text = CDMSND_SHORT_SYNTH_ERROR, soundEnum = Enum.CooldownViewerSound.ShortSynthError }, -- Synth Error
+		[353399] = { fileDataIDs = { 7962230 }, text = CDMSND_SHORT_SYNTH_HIGH, soundEnum = Enum.CooldownViewerSound.ShortSynthHigh }, -- Synth High
+		[353423] = { fileDataIDs = { 7962266 }, text = CDMSND_SHORT_TRIANGLE, soundEnum = Enum.CooldownViewerSound.ShortTriangle }, -- Triangle
+		[353426] = { fileDataIDs = { 7962268 }, text = CDMSND_SHORT_WATER_DROP, soundEnum = Enum.CooldownViewerSound.ShortWaterDrop }, -- Water Drop
+		[353427] = { fileDataIDs = { 7962270 }, text = CDMSND_SHORT_WINE_BOTTLE, soundEnum = Enum.CooldownViewerSound.ShortWineBottle }, -- Wine Bottle
+		[353428] = { fileDataIDs = { 7962272 }, text = CDMSND_SHORT_WOOD_XYLOPHONE, soundEnum = Enum.CooldownViewerSound.ShortWoodXylophone }, -- Wood Xylophone
+	},
+
+	-- War2
+	[COOLDOWN_VIEWER_SETTINGS_SOUND_ALERT_CATEGORY_WAR2] = {
+		[316731] = { fileDataIDs = { 7467017 }, text = CDMSND_WAR2_ABSTRACT_WHOOSH, soundEnum = Enum.CooldownViewerSound.War2AbstractWhoosh }, -- Abstract Whoosh
+		[316733] = { fileDataIDs = { 7467021 }, text = CDMSND_WAR2_CHOIR, soundEnum = Enum.CooldownViewerSound.War2Choir }, -- Choir
+		[316735] = { fileDataIDs = { 7467023 }, text = CDMSND_WAR2_CONSTRUCTION, soundEnum = Enum.CooldownViewerSound.War2Construction }, -- Construction
+		[316736] = { fileDataIDs = { 7467025 }, text = CDMSND_WAR2_MAGIC_CHIMES, soundEnum = Enum.CooldownViewerSound.War2MagicChimes }, -- Magic Chimes
+		[316745] = { fileDataIDs = { 7464792 }, text = CDMSND_WAR2_PIG_SQUEAL, soundEnum = Enum.CooldownViewerSound.War2PigSqueal }, -- Pig Squeal
+		[316738] = { fileDataIDs = { 7467029 }, text = CDMSND_WAR2_SAWS, soundEnum = Enum.CooldownViewerSound.War2Saws }, -- Saws
+		[316746] = { fileDataIDs = { 7464794 }, text = CDMSND_WAR2_SEAL, soundEnum = Enum.CooldownViewerSound.War2Seal }, -- Seal
+		[316748] = { fileDataIDs = { 7464798 }, text = CDMSND_WAR2_SLOW, soundEnum = Enum.CooldownViewerSound.War2Slow }, -- Slow
+		[316749] = { fileDataIDs = { 7464800 }, text = CDMSND_WAR2_SMITH, soundEnum = Enum.CooldownViewerSound.War2Smith }, -- Smith
+		[316739] = { fileDataIDs = { 7467031 }, text = CDMSND_WAR2_SYNTH_STINGER, soundEnum = Enum.CooldownViewerSound.War2SynthStinger }, -- Synth Stinger
+		[316740] = { fileDataIDs = { 7467033 }, text = CDMSND_WAR2_TRUMPET_RALLY, soundEnum = Enum.CooldownViewerSound.War2TrumpetRally }, -- Trumpet Rally
+		[316737] = { fileDataIDs = { 7467027 }, text = CDMSND_WAR2_ZIPPY_MAGIC, soundEnum = Enum.CooldownViewerSound.War2ZippyMagic }, -- Zippy Magic
+	},
+
+	-- War3
+	[COOLDOWN_VIEWER_SETTINGS_SOUND_ALERT_CATEGORY_WAR3] = {
+		[316773] = { fileDataIDs = { 7467088 }, text = CDMSND_WAR3_BELL, soundEnum = Enum.CooldownViewerSound.War3Bell }, -- Bell
+		[316774] = { fileDataIDs = { 7467090 }, text = CDMSND_WAR3_CRUNCHY_BELL, soundEnum = Enum.CooldownViewerSound.War3CrunchyBell }, -- Crunchy Bell
+		[316768] = { fileDataIDs = { 7467080 }, text = CDMSND_WAR3_DRUM_SPLASH, soundEnum = Enum.CooldownViewerSound.War3DrumSplash }, -- Drum Splash
+		[316775] = { fileDataIDs = { 7467092 }, text = CDMSND_WAR3_ERROR, soundEnum = Enum.CooldownViewerSound.War3Error }, -- Error
+		[316769] = { fileDataIDs = { 7467082 }, text = CDMSND_WAR3_FANFARE, soundEnum = Enum.CooldownViewerSound.War3Fanfare }, -- Fanfare
+		[316776] = { fileDataIDs = { 7467094 }, text = CDMSND_WAR3_GATE_OPEN, soundEnum = Enum.CooldownViewerSound.War3GateOpen }, -- Gate Open
+		[316770] = { fileDataIDs = { 7467072 }, text = CDMSND_WAR3_GOLD, soundEnum = Enum.CooldownViewerSound.War3Gold }, -- Gold
+		[316778] = { fileDataIDs = { 7467098 }, text = CDMSND_WAR3_MAGIC_SHIMMER, soundEnum = Enum.CooldownViewerSound.War3MagicShimmer }, -- Magic Shimmer
+		[316771] = { fileDataIDs = { 7467084 }, text = CDMSND_WAR3_RINGOUT, soundEnum = Enum.CooldownViewerSound.War3Ringout }, -- Ringout
+		[316765] = { fileDataIDs = { 7467074 }, text = CDMSND_WAR3_ROOSTER, soundEnum = Enum.CooldownViewerSound.War3Rooster }, -- Rooster
+		[316779] = { fileDataIDs = { 7467100 }, text = CDMSND_WAR3_SHIMMER_BELL, soundEnum = Enum.CooldownViewerSound.War3ShimmerBell }, -- Shimmer Bell
+		[316766] = { fileDataIDs = { 7467076 }, text = CDMSND_WAR3_WOLF_HOWL, soundEnum = Enum.CooldownViewerSound.War3WolfHowl }, -- Wolf Howl
+	},
+
+};
+
+AuraDataAddon.SoundData = SoundData;

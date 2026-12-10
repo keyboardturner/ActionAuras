@@ -803,9 +803,9 @@ Sounds.ReminderSpec = {
 -- some temp sound examples, will add more later
 Sounds.Presets = {
 	{ name = "[PH] None", file = false },
-	{ name = "[PH] glyph_minorcreate", file = 567487 },
-	{ name = "[PH] glyph_majordestroy", file = 567410 },
-	{ name = "[PH] babymurloc_clickable_04", file = 657586 },
+	--{ name = "[PH] glyph_minorcreate", file = 567487 },
+	--{ name = "[PH] glyph_majordestroy", file = 567410 },
+	--{ name = "[PH] babymurloc_clickable_04", file = 657586 },
 };
 
 local soundRegistrations = {}; -- [owner] = { unit, auraIDs, entry, spec, ids, signature, dirty }
@@ -831,9 +831,44 @@ function Sounds.Preview(file)
 	end
 end
 
+-- AuraDataAddon.SoundData[category][soundKitID] = { fileDataIDs = { ... }, text = "...", soundEnum = ... }
+local SUBMENU_SCROLL_EXTENT = 300;
+local soundCategories;
+
+local function GetCategoryName(categoryKey)
+	if type(categoryKey) == "string" then
+		return categoryKey;
+	end
+	for name, value in pairs(AuraDataAddon.SoundData or {}) do
+		if value == categoryKey then
+			return name;
+		end
+	end
+	return tostring(categoryKey);
+end
+
+local function BuildSoundCategories()
+	local categories = {};
+	for categoryKey, sounds in pairs(AuraDataAddon.SoundData or {}) do
+		local list = {};
+		for soundKitID, data in pairs(sounds) do
+			local fileID = type(data.fileDataIDs) == "table" and data.fileDataIDs[1] or nil;
+			if type(fileID) == "number" then
+				table.insert(list, { name = data.text or tostring(soundKitID), file = fileID });
+			end
+		end
+		if #list > 0 then
+			table.sort(list, function(a, b) return strcmputf8i(a.name, b.name) < 0; end);
+			table.insert(categories, { name = GetCategoryName(categoryKey), sounds = list });
+		end
+	end
+	table.sort(categories, function(a, b) return strcmputf8i(a.name, b.name) < 0; end);
+	return categories;
+end
+
 function Sounds.PopulateMenu(root, isSelected, onSelected)
-	local function Add(name, value)
-		root:CreateRadio(name,
+	local function Add(parent, name, value)
+		parent:CreateRadio(name,
 			function()
 				return (isSelected() or false) == (value or false);
 			end,
@@ -844,7 +879,21 @@ function Sounds.PopulateMenu(root, isSelected, onSelected)
 		);
 	end
 	for _, preset in ipairs(Sounds.Presets) do
-		Add(preset.name, preset.file);
+		Add(root, preset.name, preset.file);
+	end
+
+	soundCategories = soundCategories or BuildSoundCategories();
+	if #soundCategories == 0 then
+		return;
+	end
+
+	root:CreateDivider();
+	for _, category in ipairs(soundCategories) do
+		local submenu = root:CreateButton(category.name);
+		submenu:SetScrollMode(SUBMENU_SCROLL_EXTENT);
+		for _, sound in ipairs(category.sounds) do
+			Add(submenu, sound.name, sound.file);
+		end
 	end
 end
 
