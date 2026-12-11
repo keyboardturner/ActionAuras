@@ -35,8 +35,6 @@ AuraDataAddon.PandemicColor = AuraDataAddon.PandemicColor or CreateColor(1.0, 0.
 AuraDataAddon.BackgroundColor = AuraDataAddon.BackgroundColor or CreateColor(0.0, 0.0, 0.0, 0.75);
 AuraDataAddon.hideCountdownNumbers = true;
 AuraDataAddon.countdownSize = 16;
-AuraDataAddon.hideCountdownNumbers = true;
-AuraDataAddon.countdownSize = 16;
 AuraDataAddon.countdownX = 0;
 AuraDataAddon.countdownY = 0;
 AuraDataAddon.showStacksInsteadOfDuration = false;
@@ -235,7 +233,8 @@ local function GetEntryFirstAuraID(entry)
 end
 
 local function GetStyleKey(auraEntry)
-	return tostring(GetEntryProfileName(auraEntry)) .. "|" .. tostring(GetEntryFirstAuraID(auraEntry));
+	local showsIcon = type(auraEntry) == "table" and auraEntry.advanced == true and auraEntry.advIcon == true;
+	return tostring(GetEntryProfileName(auraEntry)) .. "|" .. tostring(GetEntryFirstAuraID(auraEntry)) .. "|" .. tostring(showsIcon);
 end
 
 local function FindOwningContainer(frame)
@@ -391,7 +390,7 @@ end
 function AuraDataAddon.RefreshAuraOffset()
 	if trackedRecords then
 		for _, record in ipairs(trackedRecords) do
-			if record.container and record.anchoredTo then
+			if record.container and record.anchoredTo and not record.isAdvanced then
 				local AA = AuraDataAddon.ResolveAppearance(GetEntryProfileName(record.auraEntry));
 				record.container:ClearAllPoints();
 				record.container:SetPoint("CENTER", record.anchoredTo, "CENTER", AA.auraX, AA.auraY);
@@ -459,6 +458,24 @@ function AuraDataAddon.ApplyStackText(button, AA)
 	end
 end
 
+local function ApplyAdvancedIcon(button, AA)
+	local container = button.aaContainer;
+	local entry = container and container.auraEntry;
+	local show = type(entry) == "table" and entry.advanced == true and entry.advIcon == true and not AA.useTrackedTexture;
+	if show then
+		if not button.SpellIcon then
+			local tex = button:CreateTexture(nil, "ARTWORK", nil, -1);
+			tex:SetAllPoints(button);
+			tex:SetTexCoord(0.07, 0.93, 0.07, 0.93);
+			button.SpellIcon = tex;
+		end
+		button.SpellIcon:SetTexture(GetTrackedAuraTexture(button) or 134400);
+		button.SpellIcon:Show();
+	elseif button.SpellIcon then
+		button.SpellIcon:Hide();
+	end
+end
+
 local function ApplyFullAppearance(button, AA)
 	AA = AA or AuraDataAddon.GetButtonAppearance(button);
 
@@ -487,6 +504,7 @@ local function ApplyFullAppearance(button, AA)
 	end
 
 	AuraDataAddon.ApplyStackText(button, AA);
+	ApplyAdvancedIcon(button, AA);
 end
 
 local function InitializeAuraButton(button)
@@ -494,6 +512,11 @@ local function InitializeAuraButton(button)
 	if debugAA and not button.aaContainer then
 		print("ActionAuras: could not find owning container for aura button; per-entry profile will not apply");
 	end
+
+	if button.aaInitialized then
+		return;
+	end
+	button.aaInitialized = true;
 
 	local icon = button:CreateTexture(nil, "ARTWORK");
 	icon:SetAllPoints(button);
@@ -649,6 +672,11 @@ function AuraDataAddon.RefreshAuraSize()
 			if record.container then
 				local size = AuraDataAddon.ResolveAppearance(GetEntryProfileName(record.auraEntry)).iconSize;
 				record.container:SetSize(size, size);
+				if record.advAnchor then
+					record.advAnchor.baseSize = size;
+					local anchorSize = AuraDataAddon.GetAdvancedAnchorSize(record.auraEntry);
+					record.advAnchor:SetSize(anchorSize, anchorSize);
+				end
 			end
 		end
 	end
@@ -711,12 +739,21 @@ local function BuildContainerConfig(auraEntry)
 end
 AuraDataAddon.BuildContainerConfig = BuildContainerConfig;
 
+local function TakePooledContainer(signature)
+	for i = #containerPool, 1, -1 do
+		if containerPool[i].configSignature == signature then
+			return table.remove(containerPool, i);
+		end
+	end
+	return table.remove(containerPool);
+end
+
 local function AcquireAuraContainer(auraEntry)
 	local unit, filterString, candidateFilters, signature = BuildContainerConfig(auraEntry);
 	local profileName = GetEntryProfileName(auraEntry);
 	local A = AuraDataAddon.ResolveAppearance(profileName);
 	local styleKey = GetStyleKey(auraEntry);
-	local container = table.remove(containerPool);
+	local container = TakePooledContainer(signature);
 
 	if container then
 		container.profileOverride = profileName;
@@ -1122,6 +1159,7 @@ local function AcquireCastTimer(record)
 	local timer = table.remove(castTimerPool) or CreateCastTimer();
 	timer.profileOverride = GetEntryProfileName(record.auraEntry);
 	timer.castSpellID = record.actionID;
+	timer.auraEntry = record.auraEntry;
 	ApplyFullAppearance(timer, AuraDataAddon.ResolveAppearance(timer.profileOverride));
 	return timer;
 end
@@ -1133,10 +1171,389 @@ local function ReleaseCastTimer(timer)
 	timer:ClearAllPoints();
 	timer.profileOverride = nil;
 	timer.castSpellID = nil;
+	timer.auraEntry = nil;
 	table.insert(castTimerPool, timer);
 end
 
+local advancedAnchorPool = {};
+local advancedUnlockedEntry;
+
+local function IsAdvancedEntry(auraEntry)
+	return type(auraEntry) == "table" and auraEntry.advanced == true;
+end
+AuraDataAddon.IsAdvancedEntry = IsAdvancedEntry;
+
+local function ListContains(list, value)
+	for _, item in ipairs(list) do
+		if item == value then
+			return true;
+		end
+	end
+	return false;
+end
+
+local function IsEntryAllowedForPlayer(auraEntry)
+	if type(auraEntry) ~= "table" then
+		return true;
+	end
+	if auraEntry.classes then
+		local _, _, classID = UnitClass("player");
+		if not ListContains(auraEntry.classes, classID) then
+			return false;
+		end
+	end
+	if auraEntry.races then
+		local _, _, raceID = UnitRace("player");
+		if not ListContains(auraEntry.races, raceID) then
+			return false;
+		end
+	end
+	return true;
+end
+
+local advancedListeners = {};
+
+function AuraDataAddon.RegisterAdvancedListener(callback)
+	table.insert(advancedListeners, callback);
+end
+
+local function NotifyAdvancedChanged()
+	for _, callback in ipairs(advancedListeners) do
+		callback();
+	end
+end
+
+local function PositionAdvancedAnchor(anchor)
+	local entry = anchor.auraEntry;
+	anchor:ClearAllPoints();
+	anchor:SetPoint("CENTER", UIParent, "CENTER", tonumber(entry and entry.advX) or 0, tonumber(entry and entry.advY) or 0);
+end
+
+local function SaveAdvancedAnchor(anchor)
+	local entry = anchor.auraEntry;
+	local centerX, centerY = anchor:GetCenter();
+	local parentX, parentY = UIParent:GetCenter();
+	if not (entry and centerX and parentX) then
+		return;
+	end
+	entry.advX = math.floor((centerX - parentX) * 10 + 0.5) / 10;
+	entry.advY = math.floor((centerY - parentY) * 10 + 0.5) / 10;
+	PositionAdvancedAnchor(anchor);
+	NotifyAdvancedChanged();
+end
+
+local ADVANCED_MIN_SCALE = 0.25;
+local ADVANCED_MAX_SCALE = 5;
+local NUDGE_STEP = 1;
+local NUDGE_STEP_SHIFT = 10;
+local NUDGE_REPEAT_DELAY = 0.4;
+local NUDGE_REPEAT_INTERVAL = 0.05;
+
+local function GetAdvancedScale(auraEntry)
+	local scale = tonumber(type(auraEntry) == "table" and auraEntry.advScale) or 1;
+	return math.max(ADVANCED_MIN_SCALE, math.min(ADVANCED_MAX_SCALE, scale));
+end
+AuraDataAddon.GetAdvancedScale = GetAdvancedScale;
+
+function AuraDataAddon.GetAdvancedAnchorSize(auraEntry)
+	return AuraDataAddon.ResolveAppearance(GetEntryProfileName(auraEntry)).iconSize * GetAdvancedScale(auraEntry);
+end
+
+local function StopAdvancedDrag(anchor)
+	anchor.Mover:SetScript("OnUpdate", nil);
+	anchor.ResizeHandle:SetScript("OnUpdate", nil);
+	anchor.isResizing = nil;
+	if anchor.isMoving then
+		anchor.isMoving = nil;
+		SaveAdvancedAnchor(anchor);
+	end
+end
+
+local function UpdateAdvancedMover(anchor)
+	local show = anchor.auraEntry ~= nil and anchor.auraEntry == advancedUnlockedEntry;
+	if not show then
+		StopAdvancedDrag(anchor);
+	end
+	anchor.Mover:SetShown(show);
+end
+
+local function NudgeAdvancedAnchor(anchor, dx, dy)
+	local entry = anchor.auraEntry;
+	if not entry or AreRestrictionsActive() then
+		return;
+	end
+	AuraDataAddon.SetAdvancedPosition(entry, (tonumber(entry.advX) or 0) + dx, (tonumber(entry.advY) or 0) + dy);
+	NotifyAdvancedChanged();
+end
+
+local NUDGE_ARROWS = {
+	{ dx = 0, dy = 1, point = "BOTTOM", relPoint = "TOP", x = 0, y = 2, rotation = -math.pi / 2 },
+	{ dx = 0, dy = -1, point = "TOP", relPoint = "BOTTOM", x = 0, y = -2, rotation = math.pi / 2 },
+	{ dx = -1, dy = 0, point = "RIGHT", relPoint = "LEFT", x = -2, y = 0, rotation = 0 },
+	{ dx = 1, dy = 0, point = "LEFT", relPoint = "RIGHT", x = 2, y = 0, rotation = math.pi },
+};
+
+local function CreateNudgeButton(anchor, mover, def)
+	local button = CreateFrame("Button", nil, mover);
+	button:SetSize(18, 18);
+	button:SetPoint(def.point, mover, def.relPoint, def.x, def.y);
+
+	local arrow = button:CreateTexture(nil, "ARTWORK");
+	arrow:SetAllPoints(button);
+	arrow:SetAtlas("shop-header-arrow");
+	arrow:SetRotation(def.rotation);
+
+	local highlight = button:CreateTexture(nil, "HIGHLIGHT");
+	highlight:SetAllPoints(button);
+	highlight:SetAtlas("shop-header-arrow");
+	highlight:SetRotation(def.rotation);
+	highlight:SetBlendMode("ADD");
+	highlight:SetAlpha(0.5);
+
+	local function Step()
+		local step = IsShiftKeyDown() and NUDGE_STEP_SHIFT or NUDGE_STEP;
+		NudgeAdvancedAnchor(anchor, def.dx * step, def.dy * step);
+	end
+
+	button:SetScript("OnMouseDown", function(self, mouseButton)
+		if mouseButton ~= "LeftButton" then return; end
+		arrow:SetVertexColor(0.6, 0.6, 0.6);
+		Step();
+		local held, sinceStep = 0, 0;
+		self:SetScript("OnUpdate", function(_, elapsed)
+			held = held + elapsed;
+			if held >= NUDGE_REPEAT_DELAY then
+				sinceStep = sinceStep + elapsed;
+				if sinceStep >= NUDGE_REPEAT_INTERVAL then
+					sinceStep = 0;
+					Step();
+				end
+			end
+		end);
+	end);
+	local function Release(self)
+		arrow:SetVertexColor(1, 1, 1);
+		self:SetScript("OnUpdate", nil);
+	end
+	button:SetScript("OnMouseUp", Release);
+	button:SetScript("OnHide", Release);
+	button:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText("[PH] Nudge", 1, 1, 1);
+		GameTooltip:AddLine("[PH] Hold Shift to move further.", 0.7, 0.7, 0.7, true);
+		GameTooltip:Show();
+	end);
+	button:SetScript("OnLeave", function()
+		GameTooltip:Hide();
+	end);
+	return button;
+end
+
+local function CreateAdvancedAnchor()
+	local anchor = CreateFrame("Frame", nil, UIParent);
+	anchor:SetFrameStrata("HIGH");
+	anchor:SetClampedToScreen(true);
+	anchor:Hide();
+
+	local mover = CreateFrame("Frame", nil, anchor);
+	mover:SetAllPoints(anchor);
+	mover:SetFrameStrata("DIALOG");
+	mover:EnableMouse(true);
+	mover:Hide();
+
+	local fill = mover:CreateTexture(nil, "BACKGROUND");
+	fill:SetAllPoints(mover);
+	fill:SetColorTexture(0.2, 0.6, 1.0, 0.45);
+
+	mover:SetScript("OnMouseDown", function(self, mouseButton)
+		if mouseButton ~= "LeftButton" or anchor.isMoving or anchor.isResizing or AreRestrictionsActive() then return; end
+		local uiScale = UIParent:GetEffectiveScale();
+		local mouseX, mouseY = GetCursorPosition();
+		mouseX, mouseY = mouseX / uiScale, mouseY / uiScale;
+		local centerX, centerY = anchor:GetCenter();
+		local offsetX, offsetY = mouseX - centerX, mouseY - centerY;
+
+		anchor.isMoving = true;
+		self:SetScript("OnUpdate", function()
+			local mx, my = GetCursorPosition();
+			mx, my = mx / uiScale, my / uiScale;
+
+			local halfW, halfH = anchor:GetWidth() / 2, anchor:GetHeight() / 2;
+			local targetX = math.max(halfW, math.min(UIParent:GetWidth() - halfW, mx - offsetX));
+			local targetY = math.max(halfH, math.min(UIParent:GetHeight() - halfH, my - offsetY));
+
+			anchor:ClearAllPoints();
+			anchor:SetPoint("CENTER", UIParent, "BOTTOMLEFT", targetX, targetY);
+		end);
+	end);
+	mover:SetScript("OnMouseUp", function(_, mouseButton)
+		if mouseButton == "LeftButton" then
+			StopAdvancedDrag(anchor);
+		end
+	end);
+	mover:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText("[PH] Drag to move", 1, 1, 1);
+		GameTooltip:Show();
+	end);
+	mover:SetScript("OnLeave", function()
+		GameTooltip:Hide();
+	end);
+
+	for _, def in ipairs(NUDGE_ARROWS) do
+		CreateNudgeButton(anchor, mover, def);
+	end
+
+	local handle = CreateFrame("Button", nil, mover);
+	handle:SetSize(20, 20);
+	handle:SetPoint("BOTTOMRIGHT", mover, "BOTTOMRIGHT", 0, 0);
+	handle:SetFrameLevel(mover:GetFrameLevel() + 2);
+	handle:SetNormalAtlas("damagemeters-scalehandle");
+	handle:SetPushedAtlas("damagemeters-scalehandle-pressed");
+	handle:SetHighlightAtlas("damagemeters-scalehandle-hover");
+	handle:SetScript("OnMouseDown", function(self, mouseButton)
+		local entry = anchor.auraEntry;
+		if mouseButton ~= "LeftButton" or not entry or anchor.isMoving or AreRestrictionsActive() then return; end
+		local uiScale = UIParent:GetEffectiveScale();
+		local centerX, centerY = anchor:GetCenter();
+
+		local function CursorDistance()
+			local mx, my = GetCursorPosition();
+			return math.max(math.sqrt((mx / uiScale - centerX) ^ 2 + (my / uiScale - centerY) ^ 2), 1);
+		end
+
+		local startDistance = CursorDistance();
+		local startScale = GetAdvancedScale(entry);
+		anchor.isResizing = true;
+		self:SetScript("OnUpdate", function()
+			AuraDataAddon.SetAdvancedScale(entry, startScale * CursorDistance() / startDistance);
+		end);
+	end);
+	handle:SetScript("OnMouseUp", function()
+		StopAdvancedDrag(anchor);
+	end);
+	handle:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText("[PH] Drag to resize", 1, 1, 1);
+		GameTooltip:Show();
+	end);
+	handle:SetScript("OnLeave", function()
+		GameTooltip:Hide();
+	end);
+
+	anchor.Mover = mover;
+	anchor.ResizeHandle = handle;
+	return anchor;
+end
+
+local activeAdvancedAnchors = {}; -- [anchor] = true
+
+local function AcquireAdvancedAnchorFor(owner, entry, baseSize, onScale)
+	local anchor = owner.advAnchor;
+	if not anchor then
+		anchor = table.remove(advancedAnchorPool) or CreateAdvancedAnchor();
+		owner.advAnchor = anchor;
+	end
+	activeAdvancedAnchors[anchor] = true;
+	anchor.auraEntry = entry;
+	anchor.baseSize = baseSize;
+	anchor.onScale = onScale;
+
+	local size = baseSize * GetAdvancedScale(entry);
+	anchor:SetSize(size, size);
+	if not anchor.isMoving then
+		PositionAdvancedAnchor(anchor);
+	end
+	anchor:Show();
+	UpdateAdvancedMover(anchor);
+	return anchor;
+end
+
+local function AcquireAdvancedAnchor(record)
+	record.advScaleFn = record.advScaleFn or function(scale)
+		if record.container then
+			record.container:SetScale(scale);
+		end
+	end;
+	local baseSize = AuraDataAddon.ResolveAppearance(GetEntryProfileName(record.auraEntry)).iconSize;
+	return AcquireAdvancedAnchorFor(record, record.auraEntry, baseSize, record.advScaleFn);
+end
+
+local function ReleaseAdvancedAnchor(owner)
+	local anchor = owner.advAnchor;
+	if not anchor then return; end
+	owner.advAnchor = nil;
+	activeAdvancedAnchors[anchor] = nil;
+	StopAdvancedDrag(anchor);
+	anchor.auraEntry = nil;
+	anchor.onScale = nil;
+	anchor.Mover:Hide();
+	anchor:Hide();
+	anchor:ClearAllPoints();
+	table.insert(advancedAnchorPool, anchor);
+end
+
+AuraDataAddon.AcquireAdvancedAnchor = AcquireAdvancedAnchorFor;
+AuraDataAddon.ReleaseAdvancedAnchor = ReleaseAdvancedAnchor;
+
+local function ForEachAdvancedAnchor(callback)
+	for anchor in pairs(activeAdvancedAnchors) do
+		callback(anchor);
+	end
+end
+
+function AuraDataAddon.GetAdvancedUnlocked()
+	return advancedUnlockedEntry;
+end
+
+function AuraDataAddon.SetAdvancedUnlocked(auraEntry)
+	if auraEntry ~= nil and (not IsAdvancedEntry(auraEntry) or AreRestrictionsActive()) then
+		auraEntry = nil;
+	end
+	if advancedUnlockedEntry == auraEntry then
+		return;
+	end
+	advancedUnlockedEntry = auraEntry;
+	ForEachAdvancedAnchor(UpdateAdvancedMover);
+	NotifyAdvancedChanged();
+end
+
+function AuraDataAddon.SetAdvancedPosition(auraEntry, x, y)
+	if type(auraEntry) ~= "table" then return; end
+	auraEntry.advX = x;
+	auraEntry.advY = y;
+	ForEachAdvancedAnchor(function(anchor)
+		if anchor.auraEntry == auraEntry and not anchor.isMoving then
+			PositionAdvancedAnchor(anchor);
+		end
+	end);
+end
+
+function AuraDataAddon.SetAdvancedScale(auraEntry, scale)
+	if type(auraEntry) ~= "table" then return; end
+	scale = math.max(ADVANCED_MIN_SCALE, math.min(ADVANCED_MAX_SCALE, tonumber(scale) or 1));
+	auraEntry.advScale = math.floor(scale * 100 + 0.5) / 100;
+
+	for anchor in pairs(activeAdvancedAnchors) do
+		if anchor.auraEntry == auraEntry then
+			local size = anchor.baseSize * auraEntry.advScale;
+			anchor:SetSize(size, size);
+			if anchor.onScale then
+				anchor.onScale(auraEntry.advScale);
+			end
+		end
+	end
+	NotifyAdvancedChanged();
+end
+
+local advancedLockFrame = CreateFrame("Frame");
+advancedLockFrame:RegisterEvent("PLAYER_REGEN_DISABLED");
+advancedLockFrame:SetScript("OnEvent", function()
+	AuraDataAddon.SetAdvancedUnlocked(nil);
+end);
+
 local function ReleaseRecordFrame(record)
+	ReleaseAdvancedAnchor(record);
 	local frame = record.container;
 	if not frame then return; end
 	Sounds.Release(record);
@@ -1305,7 +1722,20 @@ local function NormalizeItemEntry(entry)
 	return normalized;
 end
 
-local IGNORED_SIGNATURE_KEYS = { disabled = true, isCustom = true, profile = true, customDuration = true, totemslot = true, soundShown = true, soundHidden = true };
+local IGNORED_SIGNATURE_KEYS = {
+	disabled = true,
+	isCustom = true,
+	profile = true,
+	customDuration = true,
+	totemslot = true,
+	soundShown = true,
+	soundHidden = true,
+	advanced = true,
+	advX = true,
+	advY = true,
+	advScale = true,
+	advIcon = true,
+};
 
 local function SerializeValue(value)
 	if type(value) ~= "table" then
@@ -1622,9 +2052,19 @@ function AuraDataAddon.RestoreClassDefaults()
 	end
 end
 
+local recordCache = {}; -- [auraEntry table or "kind:id"] = record
+
+local function GetRecordCacheKey(kind, actionID, auraEntry)
+	if type(auraEntry) == "table" then
+		return auraEntry;
+	end
+	return kind .. ":" .. tostring(actionID);
+end
+
 local function ReleaseAllRecords()
 	for _, record in ipairs(trackedRecords) do
 		ReleaseRecordFrame(record);
+		record.container = nil;
 	end
 	wipe(trackedRecords);
 	wipe(recordsBySpellID);
@@ -1632,19 +2072,55 @@ local function ReleaseAllRecords()
 	wipe(targetContainers);
 	wipe(pendingTotemCasts);
 	wipe(totemSlotOwners);
+	wipe(recordCache);
 end
 
-local function AddRecord(recordsByID, actionID, auraEntry)
-	local unit = (type(auraEntry) == "table" and auraEntry.unit) or DEFAULT_UNIT;
-	local record = {
-		auraEntry = auraEntry,
-		actionID = actionID,
-		isTarget = (unit ~= DEFAULT_UNIT),
-		isCastTimer = (recordsByID == recordsBySpellID) and GetEntryCastDuration(auraEntry) ~= nil,
-		isItem = (recordsByID == recordsByItemID),
-	};
-	record.isTotem = record.isCastTimer and type(auraEntry) == "table" and (auraEntry.totem == true or auraEntry.slot ~= nil) or false;
-	record.totemSlot = record.isTotem and ResolveTotemSlot(actionID, auraEntry) or nil;
+local function ReconcileRecord(recordsByID, kind, actionID, auraEntry, newCache)
+	local key = GetRecordCacheKey(kind, actionID, auraEntry);
+	local record = recordCache[key];
+	recordCache[key] = nil;
+
+	local isCastTimer = (recordsByID == recordsBySpellID) and GetEntryCastDuration(auraEntry) ~= nil;
+	local isAdvanced = IsAdvancedEntry(auraEntry) and IsEntryAllowedForPlayer(auraEntry);
+	local isTotem = isCastTimer and type(auraEntry) == "table" and (auraEntry.totem == true or auraEntry.slot ~= nil) or false;
+
+	if record and (record.actionID ~= actionID or record.auraEntry ~= auraEntry or record.isCastTimer ~= isCastTimer or record.isAdvanced ~= isAdvanced or record.isTotem ~= isTotem) then
+		ReleaseRecordFrame(record);
+		record.container = nil;
+		record = nil;
+	end
+
+	if record and record.container then
+		local frame = record.container;
+		local stale;
+		if record.isCastTimer then
+			stale = frame.profileOverride ~= GetEntryProfileName(auraEntry);
+		else
+			local _, _, _, signature = BuildContainerConfig(auraEntry);
+			stale = frame.configSignature ~= signature or frame.styleKey ~= GetStyleKey(auraEntry);
+		end
+		if stale then
+			ReleaseRecordFrame(record);
+			record.container = nil;
+			record.anchoredTo = nil;
+		end
+	end
+
+	if not record then
+		local unit = (type(auraEntry) == "table" and auraEntry.unit) or DEFAULT_UNIT;
+		record = {
+			auraEntry = auraEntry,
+			actionID = actionID,
+			isTarget = (unit ~= DEFAULT_UNIT),
+			isCastTimer = isCastTimer,
+			isItem = (recordsByID == recordsByItemID),
+			isTotem = isTotem,
+			isAdvanced = isAdvanced,
+		};
+	end
+	record.totemSlot = isTotem and ResolveTotemSlot(actionID, auraEntry) or nil;
+
+	newCache[key] = record;
 	table.insert(trackedRecords, record);
 	recordsByID[actionID] = recordsByID[actionID] or {};
 	table.insert(recordsByID[actionID], record);
@@ -1652,25 +2128,38 @@ end
 
 function AuraDataAddon.InitializeContainers()
 	if debugAA then print("ActionAuras: InitializeContainers called"); end
-	ReleaseAllRecords();
+	wipe(trackedRecords);
+	wipe(recordsBySpellID);
+	wipe(recordsByItemID);
+	wipe(targetContainers);
+	wipe(pendingTotemCasts);
+	wipe(totemSlotOwners);
 
+	local newCache = {};
 	for _, entry in ipairs(AuraDataAddon.spellData) do
 		local actionSpellID, auraEntry = next(entry);
 		if actionSpellID and auraEntry and ShouldTrackEntry(auraEntry) then
-			AddRecord(recordsBySpellID, actionSpellID, auraEntry);
+			ReconcileRecord(recordsBySpellID, "spell", actionSpellID, auraEntry, newCache);
 		end
 	end
 
 	for _, wrapper in ipairs(AuraDataAddon.itemData) do
 		for actionItemID, auraEntry in pairs(wrapper) do
 			if ShouldTrackEntry(auraEntry) then
-				AddRecord(recordsByItemID, actionItemID, auraEntry);
+				ReconcileRecord(recordsByItemID, "item", actionItemID, auraEntry, newCache);
 			end
 		end
 	end
+
+	for _, record in pairs(recordCache) do
+		ReleaseRecordFrame(record);
+		record.container = nil;
+	end
+	recordCache = newCache;
 end
 
-local BAR_PREFIXES = {
+local BUTTONS_PER_BAR = 12;
+local BLIZZARD_BAR_PREFIXES = {
 	"ActionButton",
 	"MultiBarBottomLeftButton",
 	"MultiBarBottomRightButton",
@@ -1680,17 +2169,187 @@ local BAR_PREFIXES = {
 	"MultiBar6Button",
 	"MultiBar7Button",
 };
-local BUTTONS_PER_BAR = 12;
 
-local buttonCache = {};
-local function GetBarButton(prefix, index)
-	local name = prefix .. index;
-	local button = buttonCache[name];
-	if not button then
-		button = _G[name];
-		buttonCache[name] = button;
+-- its buttons are numbered 1-168, some runs reuse Blizzard's names, the rest are its own { lastID, prefix }
+local DOMINOS_RUNS = {
+	{ 24, "DominosActionButton" },
+	{ 36, "MultiBarRightActionButton" },
+	{ 48, "MultiBarLeftActionButton" },
+	{ 60, "MultiBarBottomRightActionButton" },
+	{ 72, "MultiBarBottomLeftActionButton" },
+	{ 132, "DominosActionButton" },
+	{ 144, "MultiBar5ActionButton" },
+	{ 156, "MultiBar6ActionButton" },
+	{ 168, "MultiBar7ActionButton" },
+};
+local DOMINOS_BUTTONS = 168;
+
+local BARTENDER_PREFIX = "BT4Button";
+local BARTENDER_BUTTONS = 180;
+
+-- EABButton<N>, N being the action slot offset of the bar plus the button index
+local ELLESMERE_PREFIX = "EABButton";
+local ELLESMERE_OFFSETS = { 0, 60, 48, 24, 36, 144, 156, 168, 12, 108 };
+
+-- ElvUI_Bar<N>Button<1-12>
+local ELVUI_PREFIX = "ElvUI_Bar";
+local ELVUI_BARS = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15 };
+
+--  DaylightUIBar<1-8>Button<1-12>
+local DAYLIGHT_PREFIX = "DaylightUIBar";
+local DAYLIGHT_BARS = 8;
+
+-- ConsolePortGamepadBar<1-22>Slot<1-8>
+local CONSOLEPORT_PREFIX = "ConsolePortGamepadBar";
+local CONSOLEPORT_BARS = 22;
+local CONSOLEPORT_SLOTS = 8;
+
+-- Blizzard's gamepad action bars are not named per button, instead GamepadMainActionBarFrame.PageUnit.actionBars
+-- (topBar, bottomBar, leftBar, rightBar) each bar lists its buttons in "actionButtons"
+local GAMEPAD_BAR_FRAME = "GamepadMainActionBarFrame";
+local GAMEPAD_BAR_HOOKED_FUNCTIONS = { "UpdateDisplayedActionsToPageUnitCurrentPage", "RefreshActionBarVisibility" };
+
+local QueueAnchorUpdate;
+
+local ACTION_BUTTON_LIBRARIES = { "LibActionButton-1.0", "LibActionButton-1.0-ElvUI" };
+
+local function BuildButtonNames()
+	local names, seen = {}, {};
+	local function Add(name)
+		if not seen[name] then
+			seen[name] = true;
+			table.insert(names, name);
+		end
 	end
-	return button;
+
+	for _, prefix in ipairs(BLIZZARD_BAR_PREFIXES) do
+		for i = 1, BUTTONS_PER_BAR do
+			Add(prefix .. i);
+		end
+	end
+
+	local first = 1;
+	for _, run in ipairs(DOMINOS_RUNS) do
+		local last, prefix = run[1], run[2];
+		for id = first, last do
+			Add(prefix == "DominosActionButton" and (prefix .. id) or (prefix .. (id - first + 1)));
+		end
+		first = last + 1;
+	end
+
+	for i = 1, BARTENDER_BUTTONS do
+		Add(BARTENDER_PREFIX .. i);
+	end
+
+	for _, offset in ipairs(ELLESMERE_OFFSETS) do
+		for i = 1, BUTTONS_PER_BAR do
+			Add(ELLESMERE_PREFIX .. (offset + i));
+		end
+	end
+
+	for _, bar in ipairs(ELVUI_BARS) do
+		for i = 1, BUTTONS_PER_BAR do
+			Add(ELVUI_PREFIX .. bar .. "Button" .. i);
+		end
+	end
+
+	for bar = 1, DAYLIGHT_BARS do
+		for i = 1, BUTTONS_PER_BAR do
+			Add(DAYLIGHT_PREFIX .. bar .. "Button" .. i);
+		end
+	end
+
+	for bar = 1, CONSOLEPORT_BARS do
+		for i = 1, CONSOLEPORT_SLOTS do
+			Add(CONSOLEPORT_PREFIX .. bar .. "Slot" .. i);
+		end
+	end
+
+	return names;
+end
+
+local buttonNames = BuildButtonNames();
+local buttonCache = {};
+local scanButtons, scanSeen = {}, {};
+
+local function AddScanButton(button)
+	if type(button) == "table" and not scanSeen[button] then
+		scanSeen[button] = true;
+		table.insert(scanButtons, button);
+	end
+end
+
+local hookedGamepadBars = {};
+
+local function AddGamepadButtons()
+	local mainFrame = _G[GAMEPAD_BAR_FRAME];
+	local pageUnit = mainFrame and mainFrame.PageUnit;
+	local actionBars = pageUnit and pageUnit.actionBars;
+	if type(actionBars) ~= "table" then
+		return;
+	end
+
+	for _, bar in pairs(actionBars) do
+		if type(bar) == "table" and type(bar.actionButtons) == "table" then
+			if not hookedGamepadBars[bar] then
+				hookedGamepadBars[bar] = true;
+				for _, functionName in ipairs(GAMEPAD_BAR_HOOKED_FUNCTIONS) do
+					if type(bar[functionName]) == "function" then
+						hooksecurefunc(bar, functionName, QueueAnchorUpdate);
+					end
+				end
+			end
+			for _, button in ipairs(bar.actionButtons) do
+				AddScanButton(button);
+			end
+		end
+	end
+end
+
+local function CollectActionButtons()
+	wipe(scanButtons);
+	wipe(scanSeen);
+
+	for _, name in ipairs(buttonNames) do
+		local button = buttonCache[name];
+		if not button then
+			button = _G[name];
+			buttonCache[name] = button;
+		end
+		if button then
+			AddScanButton(button);
+		end
+	end
+
+	-- Blizzard's gamepad bars are only present while the player is in gamepad mode
+	AddGamepadButtons();
+
+	-- LibActionButton (Bartender4, ElvUI, and other bar addons built on it)
+	local libStub = _G.LibStub;
+	if libStub then
+		for _, libName in ipairs(ACTION_BUTTON_LIBRARIES) do
+			local library = libStub(libName, true);
+			if library and type(library.buttonRegistry) == "table" then
+				for button in pairs(library.buttonRegistry) do
+					AddScanButton(button);
+				end
+			end
+		end
+	end
+
+	return scanButtons;
+end
+
+local function GetMacroSpellAndItem(macroIndex)
+	local spellID = GetMacroSpell(macroIndex);
+	if spellID then
+		return spellID, nil;
+	end
+	local _, itemLink = GetMacroItem(macroIndex);
+	if itemLink then
+		return nil, tonumber(itemLink:match("item:(%d+)"));
+	end
+	return nil, nil;
 end
 
 local function GetSpellAndItemForAction(action)
@@ -1703,23 +2362,77 @@ local function GetSpellAndItemForAction(action)
 		if subType == "spell" then
 			return actionID, nil;
 		end
-		local spellID = GetMacroSpell(actionID);
-		if spellID then
-			return spellID, nil;
+		return GetMacroSpellAndItem(actionID);
+	end
+	return nil, nil;
+end
+
+local function ValidSlot(slot)
+	if type(slot) == "number" and slot ~= 0 then
+		return slot;
+	end
+	return nil;
+end
+
+local function GetButtonSlot(button)
+	local slot = ValidSlot(button.action);
+	if slot then
+		return slot;
+	end
+	if button.GetPagedID then
+		slot = ValidSlot(button:GetPagedID());
+		if slot then
+			return slot;
 		end
-		local _, itemLink = GetMacroItem(actionID);
-		if itemLink then
-			return nil, tonumber(itemLink:match("item:(%d+)"));
+	end
+	if button.CalculateAction then
+		slot = ValidSlot(button:CalculateAction());
+		if slot then
+			return slot;
+		end
+	end
+	if button._state_type == "action" then
+		slot = ValidSlot(button._state_action);
+		if slot then
+			return slot;
+		end
+	end
+	if button.GetAttribute then
+		return ValidSlot(tonumber(button:GetAttribute("action")));
+	end
+	return nil;
+end
+
+local function GetButtonSpellAndItem(button)
+	local slot = GetButtonSlot(button);
+	if slot then
+		return GetSpellAndItemForAction(slot);
+	end
+
+	local stateType, stateAction = button._state_type, button._state_action;
+	if type(stateAction) == "number" then
+		if stateType == "spell" then
+			return stateAction, nil;
+		elseif stateType == "item" then
+			return nil, stateAction;
+		elseif stateType == "macro" then
+			return GetMacroSpellAndItem(stateAction);
 		end
 	end
 	return nil, nil;
 end
 
-local function ClaimRecords(records, button)
+--reminders stuff
+AuraDataAddon.CollectActionButtons = CollectActionButtons;
+AuraDataAddon.GetButtonSlot = GetButtonSlot;
+AuraDataAddon.GetButtonSpellAndItem = GetButtonSpellAndItem;
+
+local function ClaimRecords(records, button, isShown)
 	if records then
 		for _, record in ipairs(records) do
-			if not record.foundButton then
+			if not record.foundButton or (isShown and not record.foundShown) then
 				record.foundButton = button;
+				record.foundShown = isShown;
 			end
 		end
 	end
@@ -1729,6 +2442,9 @@ local anchorQueued = false;
 
 local function ApplyAnchors()
 	anchorQueued = false;
+	if AuraDataAddon.RefreshReminders then
+		AuraDataAddon.RefreshReminders();
+	end
 	if #trackedRecords == 0 then
 		return;
 	end
@@ -1736,22 +2452,21 @@ local function ApplyAnchors()
 
 	for _, record in ipairs(trackedRecords) do
 		record.foundButton = nil;
+		record.foundShown = nil;
 	end
 
-	for _, prefix in ipairs(BAR_PREFIXES) do
-		for i = 1, BUTTONS_PER_BAR do
-			local button = GetBarButton(prefix, i);
-			if button and button.action then
-				local spellID, itemID = GetSpellAndItemForAction(button.action);
-				ClaimRecords(recordsBySpellID[spellID], button);
-				ClaimRecords(recordsByItemID[itemID], button);
-			end
+	for _, button in ipairs(CollectActionButtons()) do
+		local spellID, itemID = GetButtonSpellAndItem(button);
+		if spellID or itemID then
+			local isShown = button:IsVisible() and true or false;
+			ClaimRecords(recordsBySpellID[spellID], button, isShown);
+			ClaimRecords(recordsByItemID[itemID], button, isShown);
 		end
 	end
 
 	wipe(targetContainers);
 	for _, record in ipairs(trackedRecords) do
-		local button = record.foundButton;
+		local button = record.isAdvanced and AcquireAdvancedAnchor(record) or record.foundButton;
 		if button then
 			local container = record.container;
 			if not container then
@@ -1764,7 +2479,12 @@ local function ApplyAnchors()
 			end
 			container:ClearAllPoints();
 			local A = AuraDataAddon.ResolveAppearance(GetEntryProfileName(record.auraEntry));
-			container:SetPoint("CENTER", button, "CENTER", A.auraX, A.auraY);
+			container:SetScale(record.isAdvanced and GetAdvancedScale(record.auraEntry) or 1);
+			if record.isAdvanced then
+				container:SetPoint("CENTER", button, "CENTER", 0, 0);
+			else
+				container:SetPoint("CENTER", button, "CENTER", A.auraX, A.auraY);
+			end
 			record.anchoredTo = button;
 
 			if AuraDataAddon.Reminders_OnRecordAnchored then
@@ -1784,12 +2504,24 @@ local function ApplyAnchors()
 end
 
 -- ACTIONBAR_SLOT_CHANGED can fire in bursts so put everything into a single pass on next frame
-local function QueueAnchorUpdate()
+function QueueAnchorUpdate()
 	if anchorQueued then
 		return;
 	end
 	anchorQueued = true;
 	RunNextFrame(ApplyAnchors);
+end
+
+local BAR_ADDON_PREFIXES = { "Bartender4", "Dominos", "ElvUI", "EllesmereUI", "EUICoreStandaloneActionBars", "ConsolePort", "DaylightUI" };
+local LATE_BUTTON_DELAYS = { 1, 5 };
+
+local function IsBarAddon(addonName)
+	for _, prefix in ipairs(BAR_ADDON_PREFIXES) do
+		if addonName:sub(1, #prefix) == prefix then
+			return true;
+		end
+	end
+	return false;
 end
 
 local anchorFrame = CreateFrame("Frame");
@@ -1799,7 +2531,25 @@ anchorFrame:RegisterEvent("ACTIONBAR_PAGE_CHANGED");
 --anchorFrame:RegisterEvent("ACTIONBAR_UPDATE_STATE");
 --anchorFrame:RegisterEvent("ACTIONBAR_UPDATE_USABLE"); -- both of these cause a bit higher CPU usage than i'd like atm?
 anchorFrame:RegisterEvent("UPDATE_BONUS_ACTIONBAR");
-anchorFrame:SetScript("OnEvent", QueueAnchorUpdate);
+anchorFrame:RegisterEvent("UPDATE_SHAPESHIFT_FORM");
+anchorFrame:RegisterEvent("EDIT_MODE_LAYOUTS_UPDATED");
+anchorFrame:RegisterEvent("GAME_PAD_ACTIVE_CHANGED");
+anchorFrame:RegisterEvent("UPDATE_BINDINGS"); -- ConsolePort makes its slots as the gamepad bindings come in
+anchorFrame:RegisterEvent("ADDON_LOADED");
+anchorFrame:SetScript("OnEvent", function(_, event, arg1)
+	if event == "ADDON_LOADED" then
+		if IsBarAddon(arg1) then
+			QueueAnchorUpdate();
+		end
+	elseif event == "PLAYER_ENTERING_WORLD" then
+		QueueAnchorUpdate();
+		for _, delay in ipairs(LATE_BUTTON_DELAYS) do
+			C_Timer.After(delay, QueueAnchorUpdate);
+		end
+	else
+		QueueAnchorUpdate();
+	end
+end);
 
 local refreshQueued = false;
 function AuraDataAddon.RefreshContainers()

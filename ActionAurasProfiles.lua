@@ -549,8 +549,10 @@ local function ParseImportString(importString)
 	importString = TrimName(importString);
 	if importString == "" then return nil, "invalid"; end
 
-	local success, data = pcall(C_EncodingUtil.DeserializeJSON, importString);
-	if not success or type(data) ~= "table" then return nil, "invalid"; end
+	local data = C_EncodingUtil.DeserializeJSON(importString);
+	if type(data) ~= "table" then
+		return nil, "invalid";
+	end
 	if data.addon ~= EXPORT_ADDON_ID then
 		return nil, (type(data.addon) == "string") and "addon" or "invalid";
 	end

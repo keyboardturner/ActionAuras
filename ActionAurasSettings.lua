@@ -141,6 +141,13 @@ AuraSettingsIconButtonMixin = {};
 local SOUND_ICON_ATLAS = "common-dropdown-icon-sound-on";
 local SOUND_ICON_SIZE = 16;
 
+local ADVANCED_ICON_ATLAS = "uitools-icon-settings";
+local ADVANCED_ICON_SIZE = 16;
+local ADVANCED_MODE_TEXT = "[PH] Advanced Mode";
+local ADVANCED_UNLOCK_TEXT = "[PH] Unlock";
+local ADVANCED_LOCK_TEXT = "[PH] Lock";
+local MAX_ADVANCED_OFFSET = 5000;
+
 local function EntryPlaysSound(entry)
 	local dbEntry = entry.dbEntry;
 	local Sounds = AuraDataAddon.Sounds;
@@ -194,6 +201,21 @@ function AuraSettingsIconButtonMixin:SetEntry(entry)
 		self.SoundIcon:Hide();
 	end
 
+	local isAdvanced = not entry.isNewButton and entry.dbEntry ~= nil and entry.dbEntry.advanced == true;
+	if isAdvanced then
+		if not self.AdvancedIcon then
+			self.AdvancedIcon = self:CreateTexture(nil, "OVERLAY", nil, 3);
+			self.AdvancedIcon:SetSize(ADVANCED_ICON_SIZE, ADVANCED_ICON_SIZE);
+			self.AdvancedIcon:SetPoint("TOPRIGHT", self.Icon, "TOPRIGHT", 3, 3);
+			self.AdvancedIcon:SetAtlas(ADVANCED_ICON_ATLAS);
+			self.AdvancedIcon:SetDesaturated(true);
+			self.AdvancedIcon:SetVertexColor(0.3, 0.7, 1.0);
+		end
+		self.AdvancedIcon:Show();
+	elseif self.AdvancedIcon then
+		self.AdvancedIcon:Hide();
+	end
+
 	if not entry.isCustom and not entry.isNewButton then
 		if not self.DefaultFX then
 			local offset = .1
@@ -241,7 +263,7 @@ function AuraSettingsIconButtonMixin:OnClick(button)
 		end
 		
 		if self.owner then
-			self.owner:Refresh();
+			self.owner:OnEntryDisabledChanged();
 		end
 		return;
 	end
@@ -293,6 +315,15 @@ function AuraSettingsIconButtonMixin:OnEnter()
 		GameTooltip:SetSpellByID(entry.spellID);
 	else
 		GameTooltip:SetText(entry.name or "[PH] Placeholder Action", 1, 1, 1);
+	end
+
+	GameTooltip:AddLine(" ");
+	GameTooltip:AddLine("[PH] Click to edit", 0.5, 0.8, 1);
+	GameTooltip:AddLine("[PH] Shift-click to enable / disable", 0.5, 0.8, 1);
+
+	if not entry.isNewButton and entry.dbEntry and entry.dbEntry.advanced then
+		GameTooltip:AddLine(" ");
+		GameTooltip:AddLine(ADVANCED_MODE_TEXT, 0.3, 0.7, 1.0);
 	end
 	GameTooltip:Show();
 end
@@ -563,6 +594,12 @@ function AuraCustomizationFrameMixin:SetEntry(entry)
 	self:RefreshProfileDropdown();
 	self:RefreshDurationUI();
 	self:RefreshTotemSlotUI();
+
+	local unlocked = AuraDataAddon.GetAdvancedUnlocked();
+	if unlocked and unlocked ~= entry.dbEntry then
+		AuraDataAddon.SetAdvancedUnlocked(nil);
+	end
+	self:RefreshAdvancedUI();
 
 	local actionID = entry.spellID or entry.itemID or 0;
 	self.ActionLabel:SetText(string.format("[PH] Targeted Action: %s", entry.name));
@@ -1023,6 +1060,103 @@ function AuraCustomizationFrameMixin:OnDurationEditBoxChanged()
 	end
 end
 
+function AuraCustomizationFrameMixin:IsAdvancedEnabled()
+	local dbEntry = self.entry and self.entry.dbEntry;
+	return dbEntry ~= nil and dbEntry.advanced == true;
+end
+
+function AuraCustomizationFrameMixin:SetAdvancedEnabled(enabled)
+	if self.suppressEvents or not self.entry then return; end
+
+	local dbEntry = self:EnsureDBEntry();
+	if not dbEntry then return; end
+
+	if enabled then
+		dbEntry.advanced = true;
+		dbEntry.advX = dbEntry.advX or 0;
+		dbEntry.advY = dbEntry.advY or 0;
+	else
+		AuraDataAddon.SetAdvancedUnlocked(nil);
+		dbEntry.advanced = nil;
+	end
+
+	self:RefreshAdvancedUI();
+	if self.owner then
+		self.owner:RefreshEntryVisuals();
+	end
+end
+
+function AuraCustomizationFrameMixin:ToggleAdvancedUnlock()
+	local dbEntry = self.entry and self.entry.dbEntry;
+	if not dbEntry or not dbEntry.advanced then return; end
+
+	if AuraDataAddon.GetAdvancedUnlocked() == dbEntry then
+		AuraDataAddon.SetAdvancedUnlocked(nil);
+	else
+		AuraDataAddon.SetAdvancedUnlocked(dbEntry);
+	end
+end
+
+function AuraCustomizationFrameMixin:ApplyAdvancedPosition()
+	if self.suppressEvents or not self:IsAdvancedEnabled() then return; end
+
+	local dbEntry = self.entry.dbEntry;
+	local x = tonumber(self.AdvancedXEditBox:GetText());
+	local y = tonumber(self.AdvancedYEditBox:GetText());
+	x = x and math.max(-MAX_ADVANCED_OFFSET, math.min(MAX_ADVANCED_OFFSET, x)) or dbEntry.advX or 0;
+	y = y and math.max(-MAX_ADVANCED_OFFSET, math.min(MAX_ADVANCED_OFFSET, y)) or dbEntry.advY or 0;
+
+	AuraDataAddon.SetAdvancedPosition(dbEntry, x, y);
+	self:RefreshAdvancedUI();
+end
+
+function AuraCustomizationFrameMixin:SetAdvancedIconShown(shown)
+	if self.suppressEvents or not self:IsAdvancedEnabled() then return; end
+	local dbEntry = self:EnsureDBEntry();
+	if not dbEntry then return; end
+
+	dbEntry.advIcon = shown and true or nil;
+	if self.owner then
+		self.owner:RefreshEntryVisuals();
+	end
+end
+
+function AuraCustomizationFrameMixin:ApplyAdvancedScale()
+	if self.suppressEvents or not self:IsAdvancedEnabled() then return; end
+	local dbEntry = self.entry.dbEntry;
+	local scale = tonumber(self.AdvancedScaleEditBox:GetText()) or AuraDataAddon.GetAdvancedScale(dbEntry);
+	AuraDataAddon.SetAdvancedScale(dbEntry, scale);
+	self:RefreshAdvancedUI();
+end
+
+function AuraCustomizationFrameMixin:RefreshAdvancedUI()
+	if not self.AdvancedCheckbox then return; end
+
+	local dbEntry = self.entry and self.entry.dbEntry;
+	local enabled = dbEntry ~= nil and dbEntry.advanced == true;
+
+	self.AdvancedCheckbox:SetChecked(enabled);
+	self.AdvancedRow:SetShown(enabled);
+	if not enabled then return; end
+
+	local isUnlocked = AuraDataAddon.GetAdvancedUnlocked() == dbEntry;
+	self.AdvancedMoveButton:SetText(isUnlocked and ADVANCED_LOCK_TEXT or ADVANCED_UNLOCK_TEXT);
+	self.AdvancedMoveButton:SetEnabled(not AreRestrictionsActive());
+	if not self.AdvancedXEditBox:HasFocus() then
+		self.AdvancedXEditBox:SetText(string.format("%g", dbEntry.advX or 0));
+		self.AdvancedXEditBox:SetCursorPosition(0);
+	end
+	if not self.AdvancedYEditBox:HasFocus() then
+		self.AdvancedYEditBox:SetText(string.format("%g", dbEntry.advY or 0));
+		self.AdvancedYEditBox:SetCursorPosition(0);
+	end
+	if not self.AdvancedScaleEditBox:HasFocus() then
+		self.AdvancedScaleEditBox:SetText(string.format("%g", AuraDataAddon.GetAdvancedScale(dbEntry)));
+		self.AdvancedScaleEditBox:SetCursorPosition(0);
+	end
+	self.AdvancedIconCheckbox:SetChecked(dbEntry.advIcon == true);
+end
+
 local function CreateCustomizationFrame(parent)
 	local customizationFrame = CreateFrame("Frame", "ActionAuraCustomizationFrame", parent, "DialogBorderTemplate");
 	customizationFrame:SetPoint("TOPLEFT", parent, "TOPRIGHT", CUSTOMIZATION_FRAME_GAP, 0);
@@ -1270,10 +1404,148 @@ local function CreateCustomizationFrame(parent)
 		end
 
 		if customizationFrame.owner then
-			customizationFrame.owner:Refresh();
+			customizationFrame.owner:OnEntryDisabledChanged();
 		end
 	end);
 	customizationFrame.DisableCheckbox = disableCheckbox;
+
+	local advancedCheckbox = CreateFrame("CheckButton", nil, customizationFrame, "UICheckButtonTemplate");
+	advancedCheckbox:SetSize(24, 24);
+	advancedCheckbox:SetPoint("LEFT", disableCheckbox.Text, "RIGHT", 12, 0);
+	advancedCheckbox.Text = advancedCheckbox:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	advancedCheckbox.Text:SetPoint("LEFT", advancedCheckbox, "RIGHT", 4, 0);
+	advancedCheckbox.Text:SetText(ADVANCED_MODE_TEXT);
+	advancedCheckbox:SetScript("OnClick", function(self)
+		customizationFrame:SetAdvancedEnabled(self:GetChecked());
+	end);
+	advancedCheckbox:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText(ADVANCED_MODE_TEXT, 1, 1, 1);
+		GameTooltip:AddLine("[PH] Places this entry anywhere on the screen instead of on an action button. It is shown even if the action is not on your bars.", nil, nil, nil, true);
+		GameTooltip:Show();
+	end);
+	advancedCheckbox:SetScript("OnLeave", function()
+		GameTooltip:Hide();
+	end);
+	customizationFrame.AdvancedCheckbox = advancedCheckbox;
+
+	local advancedRow = CreateFrame("Frame", nil, customizationFrame);
+	advancedRow:SetPoint("BOTTOMLEFT", customizationFrame, "BOTTOMLEFT", 16, 14);
+	advancedRow:SetPoint("BOTTOMRIGHT", customizationFrame, "BOTTOMRIGHT", -16, 14);
+	advancedRow:SetHeight(50);
+	advancedRow:Hide();
+	customizationFrame.AdvancedRow = advancedRow;
+
+	local moveButton = CreateFrame("Button", nil, advancedRow, "UIPanelButtonTemplate");
+	moveButton:SetSize(90, 22);
+	moveButton:SetPoint("TOPLEFT", advancedRow, "TOPLEFT", 0, 0);
+	moveButton:SetText(ADVANCED_UNLOCK_TEXT);
+	moveButton:SetScript("OnClick", function()
+		customizationFrame:ToggleAdvancedUnlock();
+	end);
+	moveButton:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText("[PH] Unlock to drag the entry on screen, then lock it again.", 1, 1, 1, 1, true);
+		GameTooltip:Show();
+	end);
+	moveButton:SetScript("OnLeave", function()
+		GameTooltip:Hide();
+		end);
+	customizationFrame.AdvancedMoveButton = moveButton;
+
+	local function CreateOffsetEditBox(labelText, anchorTo, gap)
+		local label = advancedRow:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+		label:SetPoint("LEFT", anchorTo, "RIGHT", gap, 0);
+		label:SetText(labelText);
+
+		local editBox = CreateFrame("EditBox", nil, advancedRow, "InputBoxTemplate");
+		editBox:SetSize(56, 20);
+		editBox:SetPoint("LEFT", label, "RIGHT", 8, 0);
+		editBox:SetAutoFocus(false);
+		editBox:SetMaxLetters(8);
+		editBox:SetScript("OnEnterPressed", function(eb)
+			customizationFrame:ApplyAdvancedPosition();
+			eb:ClearFocus();
+		end);
+		editBox:SetScript("OnEditFocusLost", function()
+			customizationFrame:ApplyAdvancedPosition();
+		end);
+		editBox:SetScript("OnEscapePressed", function(eb)
+			eb:ClearFocus();
+		end);
+		editBox:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+			GameTooltip:SetText("[PH] Offset from the center of the screen.", 1, 1, 1, 1, true);
+			GameTooltip:Show();
+		end);
+		editBox:SetScript("OnLeave", function()
+			GameTooltip:Hide();
+		end);
+		return label, editBox;
+	end
+
+	local _, xEditBox = CreateOffsetEditBox("X", moveButton, 14);
+	local _, yEditBox = CreateOffsetEditBox("Y", xEditBox, 14);
+	customizationFrame.AdvancedXEditBox = xEditBox;
+	customizationFrame.AdvancedYEditBox = yEditBox;
+
+	local scaleLabel = advancedRow:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	scaleLabel:SetPoint("BOTTOMLEFT", advancedRow, "BOTTOMLEFT", 0, 4);
+	scaleLabel:SetText("[PH] Scale");
+
+	local scaleEditBox = CreateFrame("EditBox", nil, advancedRow, "InputBoxTemplate");
+	scaleEditBox:SetSize(48, 20);
+	scaleEditBox:SetPoint("LEFT", scaleLabel, "RIGHT", 10, 0);
+	scaleEditBox:SetAutoFocus(false);
+	scaleEditBox:SetMaxLetters(6);
+	scaleEditBox:SetScript("OnEnterPressed", function(eb)
+		customizationFrame:ApplyAdvancedScale();
+		eb:ClearFocus();
+	end);
+	scaleEditBox:SetScript("OnEditFocusLost", function()
+		customizationFrame:ApplyAdvancedScale();
+	end);
+	scaleEditBox:SetScript("OnEscapePressed", function(eb)
+		eb:ClearFocus();
+	end);
+	scaleEditBox:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText("[PH] Size multiplier for this entry (0.25 - 5). You can also drag the corner of the unlocked entry.", 1, 1, 1, 1, true);
+		GameTooltip:Show();
+	end);
+	scaleEditBox:SetScript("OnLeave", function()
+		GameTooltip:Hide();
+	end);
+	customizationFrame.AdvancedScaleEditBox = scaleEditBox;
+
+	local iconCheckbox = CreateFrame("CheckButton", nil, advancedRow, "UICheckButtonTemplate");
+	iconCheckbox:SetSize(24, 24);
+	iconCheckbox:SetPoint("LEFT", scaleEditBox, "RIGHT", 14, 0);
+	iconCheckbox.Text = iconCheckbox:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	iconCheckbox.Text:SetPoint("LEFT", iconCheckbox, "RIGHT", 4, 0);
+	iconCheckbox.Text:SetText("[PH] Show Icon");
+	iconCheckbox:SetScript("OnClick", function(self)
+		customizationFrame:SetAdvancedIconShown(self:GetChecked());
+	end);
+	iconCheckbox:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText("[PH] Show Icon", 1, 1, 1);
+		GameTooltip:AddLine("[PH] Draws the tracked spell's icon inside the border.", nil, nil, nil, true);
+		GameTooltip:Show();
+	end);
+	iconCheckbox:SetScript("OnLeave", function()
+		GameTooltip:Hide();
+	end);
+	customizationFrame.AdvancedIconCheckbox = iconCheckbox;
+
+	customizationFrame:SetScript("OnHide", function()
+		AuraDataAddon.SetAdvancedUnlocked(nil);
+	end);
+	AuraDataAddon.RegisterAdvancedListener(function()
+		if customizationFrame:IsShown() then
+			customizationFrame:RefreshAdvancedUI();
+		end
+	end);
 
 	local durationLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
 	durationLabel:SetPoint("TOPLEFT", disableCheckbox, "BOTTOMLEFT", 6, -12);
@@ -1817,11 +2089,7 @@ end
 
 function AuraBuildTask:Start()
 	self.ticker = C_Timer.NewTicker(0, function()
-		local ok, err = pcall(self.OnUpdate, self);
-		if not ok then
-			self:Cancel();
-			geterrorhandler()(err);
-		end
+		self:OnUpdate();
 	end);
 	self.state = "running";
 	self:TriggerEvent("OnStateChanged", self.state);
@@ -1939,6 +2207,18 @@ function AuraSettingsFrameMixin:Refresh(onComplete)
 		AuraDataAddon.RefreshContainers();
 	end
 	self:RebuildList(onComplete);
+end
+
+function AuraSettingsFrameMixin:OnEntryDisabledChanged()
+	if AuraDataAddon.RefreshContainers then
+		AuraDataAddon.RefreshContainers();
+	end
+	if self.categoryDataCache then
+		for _, category in ipairs(self.categoryDataCache) do
+			table.sort(category.entries, SortEntries);
+		end
+	end
+	self:RebuildList(nil, true); 
 end
 
 function AuraSettingsFrameMixin:RefreshEntryVisuals()

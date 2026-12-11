@@ -17,6 +17,7 @@ local GCD_SPELL_ID = 61304; -- not in Forever
 local READY_MARGIN = 0.2;
 local ANTS_ATLAS = "VisualAlert_Ants_Flipbook";
 local GLOW_ATLAS = "UI-CooldownManager-VisualAlert-Glow";
+local ADVANCED_MODE_TEXT = "[PH] Advanced Mode";
 
 local ALERT_STYLES = {
 	{ key = "MarchingAnts", name = "[PH] Marching Ants", atlas = "VisualAlert_Ants_Flipbook", rows = 6, columns = 5, frames = 30, duration = 1 },
@@ -100,17 +101,8 @@ local ACTION_TYPE_NAMES = {
 	item = "[PH] Item",
 };
 
-local BAR_PREFIXES = {
-	"ActionButton",
-	"MultiBarBottomLeftButton",
-	"MultiBarBottomRightButton",
-	"MultiBarRightButton",
-	"MultiBarLeftButton",
-	"MultiBar5Button",
-	"MultiBar6Button",
-	"MultiBar7Button",
-};
-local BUTTONS_PER_BAR = 12;
+local ADVANCED_BASE_SIZE = 45;
+local GetActionDisplay;
 
 local HOLD_SHIFT_TEXT = "[PH] Hold Shift to delete";
 
@@ -194,6 +186,10 @@ end
 
 local function IsValidID(id)
 	return type(id) == "number" and id > 0 and id == math.floor(id);
+end
+
+local function IsAdvancedEntry(entry)
+	return type(entry) == "table" and entry.advanced == true;
 end
 
 local function IsEntryUsable(entry)
@@ -503,9 +499,26 @@ local function CreateReadyPart()
 	return part;
 end
 
+local function ApplyPartScale(part, scale)
+	part.anchor:SetScale(scale);
+	part.clip:SetScale(scale);
+	if part.container then
+		part.container:SetScale(scale);
+	end
+end
+
 local function ReleasePart(part)
 	part.entry = nil;
 	part.button = nil;
+	part.target = nil;
+	part.isAdvanced = nil;
+	if part.icon then
+		part.icon:Hide();
+	end
+	ApplyPartScale(part, 1);
+	if AuraDataAddon.ReleaseAdvancedAnchor then
+		AuraDataAddon.ReleaseAdvancedAnchor(part);
+	end
 	part.alertKey = nil;
 	part.alertSignature = nil;
 	part.clip:Hide();
@@ -558,15 +571,36 @@ local function ScheduleReadyRecheck(part, delay)
 	end);
 end
 
-local function EvaluateReady(part, button)
+local function GetCooldownSlot(button)
+	if not button then
+		return nil;
+	end
+	if AuraDataAddon.GetButtonSlot then
+		return AuraDataAddon.GetButtonSlot(button);
+	end
+	return button.action;
+end
+
+local function EvaluateReady(part, button, entry)
 	part.recheckToken = (part.recheckToken or 0) + 1;
 
-	local slot = button and button.action;
-	if not slot or not C_ActionBar then -- probably not super necessary but whonose
+	local slot = GetCooldownSlot(button);
+	local useSlot = slot ~= nil and C_ActionBar ~= nil; -- probably not super necessary but whonose
+	local spellID = (not useSlot and entry and entry.actionType ~= "item" and IsValidID(entry.actionID)) and entry.actionID or nil;
+	local itemID = (not useSlot and entry and entry.actionType == "item" and IsValidID(entry.actionID)) and entry.actionID or nil;
+	if not (useSlot or spellID or itemID) then
 		return false;
 	end
 
-	local info = C_ActionBar.GetActionCooldown(slot);
+	local info;
+	if useSlot then
+		info = C_ActionBar.GetActionCooldown(slot);
+	elseif spellID then
+		info = C_Spell.GetSpellCooldown(spellID);
+	elseif C_Item.GetItemCooldown then
+		local start, duration = C_Item.GetItemCooldown(itemID);
+		info = { startTime = start, duration = duration };
+	end
 	if info and issecretvalue(info) then
 		info = nil;
 	end
@@ -588,11 +622,16 @@ local function EvaluateReady(part, button)
 	end
 
 	local running;
-	local durationObject = C_ActionBar.GetActionCooldownDuration(slot);
+	local durationObject;
+	if useSlot then
+		durationObject = C_ActionBar.GetActionCooldownDuration(slot);
+	elseif spellID and C_Spell.GetSpellCooldownDuration then
+		durationObject = C_Spell.GetSpellCooldownDuration(spellID);
+	end
 	if durationObject then
 		part.cooldown:SetCooldownFromDurationObject(durationObject, true);
 		running = part.cooldown:IsShown();
-	elseif button.cooldown and button.cooldown.IsShown then
+	elseif button and button.cooldown and button.cooldown.IsShown then
 		running = button.cooldown:IsShown();
 	else
 		return false;
@@ -607,7 +646,10 @@ end
 local function PlayReadySound(part, isReadyNow)
 	local entry = part.entry;
 	local button = part.button;
-	if not entry or not AuraDataAddon.Sounds or not button or not button:IsVisible() then
+	if not entry or not AuraDataAddon.Sounds then
+		return;
+	end
+	if not part.isAdvanced and not (button and button:IsVisible()) then
 		return;
 	end
 	if entry.combatOnly and not inCombat then
@@ -621,8 +663,8 @@ end
 
 local function RefreshReadyPart(part)
 	local isReadyNow = false;
-	if part.button then
-		isReadyNow = EvaluateReady(part, part.button) and true or false;
+	if part.button or part.isAdvanced then
+		isReadyNow = EvaluateReady(part, part.button, part.entry) and true or false;
 	end
 	local previous = part.prevReady;
 	part.isReadyNow = isReadyNow;
@@ -633,7 +675,12 @@ local function RefreshReadyPart(part)
 end
 
 local function UpdatePartVisibility(part)
-	local show = part.button ~= nil and part.button:IsVisible();
+	local show;
+	if part.isAdvanced then
+		show = part.target ~= nil;
+	else
+		show = part.button ~= nil and part.button:IsVisible();
+	end
 	if show and part.isReady then
 		show = part.isReadyNow;
 	end
@@ -676,56 +723,70 @@ QueueReadyUpdate = function()
 	RunNextFrame(UpdateAllReady);
 end
 
-local function GetSpellAndItemForAction(action)
-	local actionType, actionID, subType = GetActionInfo(action);
-	if actionType == "spell" then
-		return actionID, nil;
-	elseif actionType == "item" then
-		return nil, actionID;
-	elseif actionType == "macro" then
-		if subType == "spell" then
-			return actionID, nil;
-		end
-		local spellID = GetMacroSpell(actionID);
-		if spellID then
-			return spellID, nil;
-		end
-		local _, itemLink = GetMacroItem(actionID);
-		if itemLink then
-			return nil, tonumber(itemLink:match("item:(%d+)"));
-		end
-	end
-	return nil, nil;
-end
-
 local function OnButtonVisibilityChanged()
 	QueueApply();
 end
 
 local function ScanActionButtons()
-	local bySpell, byItem = {}, {};
-	for _, prefix in ipairs(BAR_PREFIXES) do
-		for i = 1, BUTTONS_PER_BAR do
-			local button = _G[prefix .. i];
-			if button then
-				if not hookedButtons[button] then
-					hookedButtons[button] = true;
-					button:HookScript("OnShow", OnButtonVisibilityChanged);
-					button:HookScript("OnHide", OnButtonVisibilityChanged);
-				end
-				if button.action and button:IsVisible() then
-					local spellID, itemID = GetSpellAndItemForAction(button.action);
-					if spellID and not bySpell[spellID] then
-						bySpell[spellID] = button;
-					end
-					if itemID and not byItem[itemID] then
-						byItem[itemID] = button;
-					end
-				end
+	local bySpell, byItem, anySpell, anyItem = {}, {}, {}, {};
+	local collect = AuraDataAddon.CollectActionButtons;
+	local getSpellAndItem = AuraDataAddon.GetButtonSpellAndItem;
+	if not collect or not getSpellAndItem then
+		return bySpell, byItem, anySpell, anyItem;
+	end
+
+	local function Claim(shown, any, id, button, visible)
+		if visible and not shown[id] then
+			shown[id] = button;
+		end
+		local current = any[id];
+		if not current or (visible and not current:IsVisible()) then
+			any[id] = button;
+		end
+	end
+
+	for _, button in ipairs(collect()) do
+		if not hookedButtons[button] and button.HookScript then
+			hookedButtons[button] = true;
+			button:HookScript("OnShow", OnButtonVisibilityChanged);
+			button:HookScript("OnHide", OnButtonVisibilityChanged);
+		end
+		local spellID, itemID = getSpellAndItem(button);
+		if spellID or itemID then
+			local visible = button:IsVisible() and true or false;
+			if spellID then
+				Claim(bySpell, anySpell, spellID, button, visible);
+			end
+			if itemID then
+				Claim(byItem, anyItem, itemID, button, visible);
 			end
 		end
 	end
-	return bySpell, byItem;
+	return bySpell, byItem, anySpell, anyItem;
+end
+
+local function IsActionKnown(entry)
+	if entry.actionType == "item" then
+		return (C_Item.GetItemCount(entry.actionID) or 0) > 0;
+	end
+	return C_SpellBook.IsSpellKnown(entry.actionID) and true or false;
+end
+
+local function ApplyPartIcon(part, entry, target, show)
+	if show then
+		if not part.icon then
+			part.icon = part.clip:CreateTexture(nil, "BACKGROUND");
+			part.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93);
+		end
+		local _, texture = GetActionDisplay(entry);
+		part.icon:SetTexture(texture or 134400);
+		part.icon:ClearAllPoints();
+		part.icon:SetPoint("TOPLEFT", target, "TOPLEFT");
+		part.icon:SetPoint("BOTTOMRIGHT", target, "BOTTOMRIGHT");
+		part.icon:Show();
+	elseif part.icon then
+		part.icon:Hide();
+	end
 end
 
 local function ApplyReminders()
@@ -734,13 +795,24 @@ local function ApplyReminders()
 		return;
 	end
 
-	local bySpell, byItem = ScanActionButtons();
+	local bySpell, byItem, anySpell, anyItem = ScanActionButtons();
 	local used = {};
 
 	for _, entry in ipairs(GetReminderList()) do
 		if IsEntryUsable(entry) then
-			local button = ((entry.actionType == "item") and byItem or bySpell)[entry.actionID];
-			if button then
+			local isItem = entry.actionType == "item";
+			local button = (isItem and byItem or bySpell)[entry.actionID];
+
+			local isAdvanced = false;
+			if IsAdvancedEntry(entry) and AuraDataAddon.AcquireAdvancedAnchor then
+				local anyButton = (isItem and anyItem or anySpell)[entry.actionID];
+				if button or anyButton or IsActionKnown(entry) then
+					isAdvanced = true;
+					button = button or anyButton;
+				end
+			end
+
+			if button or isAdvanced then
 				used[entry] = true;
 
 				local isReady = entry.unit == READY_UNIT;
@@ -772,19 +844,39 @@ local function ApplyReminders()
 					end
 				end
 
+				local target;
+				if isAdvanced then
+					part.scaleFn = part.scaleFn or function(scale)
+						ApplyPartScale(part, scale);
+					end;
+					target = AuraDataAddon.AcquireAdvancedAnchor(part, entry, ADVANCED_BASE_SIZE, part.scaleFn);
+					ApplyPartScale(part, AuraDataAddon.GetAdvancedScale(entry));
+				else
+					if part.advAnchor and AuraDataAddon.ReleaseAdvancedAnchor then
+						AuraDataAddon.ReleaseAdvancedAnchor(part);
+					end
+					ApplyPartScale(part, 1);
+					target = button;
+				end
+
 				local alertKey = NormalizeAlertKey(entry.alert);
 				local alertSignature = GetAlertSignature(entry);
-				if part.button ~= button then
+				if part.button ~= button or part.target ~= target then
 					part.prevReady = nil;
+				end
+				if part.target ~= target then
 					part.anchor:ClearAllPoints();
-					part.anchor:SetPoint("CENTER", button, "CENTER");
+					part.anchor:SetPoint("CENTER", target, "CENTER");
 				end
-				if part.button ~= button or part.alertSignature ~= alertSignature then
-					ApplyAlertStyle(part.clip, part.targets, entry, button);
+				if part.target ~= target or part.alertSignature ~= alertSignature then
+					ApplyAlertStyle(part.clip, part.targets, entry, target);
 				end
+				ApplyPartIcon(part, entry, target, isAdvanced and entry.advIcon == true);
 
 				part.entry = entry;
 				part.button = button;
+				part.target = target;
+				part.isAdvanced = isAdvanced;
 				part.alertKey = alertKey;
 				part.alertSignature = alertSignature;
 				if isReady then
@@ -832,6 +924,8 @@ eventFrame:RegisterEvent("ACTIONBAR_UPDATE_COOLDOWN");
 eventFrame:RegisterEvent("SPELL_UPDATE_COOLDOWN");
 eventFrame:RegisterEvent("SPELL_UPDATE_CHARGES");
 eventFrame:RegisterEvent("BAG_UPDATE_COOLDOWN");
+eventFrame:RegisterEvent("BAG_UPDATE_DELAYED");
+eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED");
 eventFrame:SetScript("OnEvent", function(_, event)
 	if event == "ACTIONBAR_UPDATE_COOLDOWN" or event == "SPELL_UPDATE_COOLDOWN"
 		or event == "SPELL_UPDATE_CHARGES" or event == "BAG_UPDATE_COOLDOWN" then
@@ -869,13 +963,13 @@ local EDITOR_GAP = 3;
 local EDITOR_ICON_SIZE = 32;
 local PREVIEW_SIZE = 44;
 local CONTENT_WIDTH = EDITOR_WIDTH - 42;
-local CONTENT_HEIGHT = 580;
+local CONTENT_HEIGHT = 690;
 local UNKNOWN_ICON = 134400;
 
 local HINT_TEXT = "[PH] Highlights an action button while an aura is missing or while the action is ready.";
 local EMPTY_TEXT = "[PH] No reminders added yet.";
 
-local function GetActionDisplay(entry)
+function GetActionDisplay(entry)
 	local id = entry.actionID;
 	if not IsValidID(id) then
 		return nil, nil;
@@ -994,6 +1088,11 @@ local function ShowRowTooltip(row, entry)
 	GameTooltip:AddLine(" ");
 	GameTooltip:AddLine("[PH] Click to edit", 0.5, 0.8, 1);
 	GameTooltip:AddLine("[PH] Shift-click to enable / disable", 0.5, 0.8, 1);
+
+	if IsAdvancedEntry(entry) then
+		GameTooltip:AddLine(" ");
+		GameTooltip:AddLine(ADVANCED_MODE_TEXT, 0.3, 0.7, 1.0);
+	end
 	GameTooltip:Show();
 end
 
@@ -1036,6 +1135,14 @@ local function RowInitializer(row, data)
 		soundIcon:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 3, -3);
 		soundIcon:SetAtlas("common-dropdown-icon-sound-on");
 		row.soundIcon = soundIcon;
+
+		local advancedIcon = row:CreateTexture(nil, "OVERLAY");
+		advancedIcon:SetSize(14, 14);
+		advancedIcon:SetPoint("TOPRIGHT", icon, "TOPRIGHT", 3, 3);
+		advancedIcon:SetAtlas("uitools-icon-settings");
+		advancedIcon:SetDesaturated(true);
+		advancedIcon:SetVertexColor(0.3, 0.7, 1.0);
+		row.advancedIcon = advancedIcon;
 
 		local title = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
 		title:SetPoint("TOPLEFT", icon, "TOPRIGHT", 8, 0);
@@ -1086,6 +1193,7 @@ local function RowInitializer(row, data)
 	row.icon:SetTexture(texture or UNKNOWN_ICON);
 	row.icon:SetDesaturated(entry.disabled and true or false);
 	row.soundIcon:SetShown(AuraDataAddon.Sounds ~= nil and AuraDataAddon.Sounds.HasSound(entry));
+	row.advancedIcon:SetShown(IsAdvancedEntry(entry));
 	row.title:SetText(name or "[PH] Select an action");
 	if entry.unit == READY_UNIT then
 		row.subtitle:SetText("[PH] Alerts when ready");
@@ -1230,10 +1338,54 @@ local function CreateReminderEditor(settingsFrame, owner)
 	combatCheckbox:SetPoint("TOPLEFT", sourceCheckbox, "BOTTOMLEFT", 0, -2);
 	CreateTooltipHook(combatCheckbox, "[PH] When checked, the reminder is only displayed while you are in combat.");
 
+	-- advanced mode
+	local advancedCheckbox = CreateCheckbox(content, "[PH] Advanced Mode");
+	advancedCheckbox:SetPoint("TOPLEFT", combatCheckbox, "BOTTOMLEFT", 0, -2);
+	CreateTooltipHook(advancedCheckbox, "[PH] Places this reminder anywhere on the screen instead of on an action button. It is shown even if the action is not on your bars.");
+
+	local advancedRow = CreateFrame("Frame", nil, content);
+	advancedRow:SetSize(CONTENT_WIDTH - 4, 52);
+	advancedRow:SetPoint("TOPLEFT", advancedCheckbox, "BOTTOMLEFT", 6, -4);
+	advancedRow:Hide();
+
+	local moveButton = CreateFrame("Button", nil, advancedRow, "UIPanelButtonTemplate");
+	moveButton:SetSize(80, 22);
+	moveButton:SetPoint("TOPLEFT", advancedRow, "TOPLEFT", 0, 0);
+	moveButton:SetText("[PH] Unlock");
+	CreateTooltipHook(moveButton, "[PH] Unlock to drag, nudge or resize the reminder on screen, then lock it again.");
+
+	local function CreateOffsetEditBox(labelText, anchorTo, gap, width, maxLetters, tooltip)
+		local label = CreateLabel(advancedRow, labelText);
+		label:SetPoint("LEFT", anchorTo, "RIGHT", gap, 0);
+		local editBox = CreateFrame("EditBox", nil, advancedRow, "InputBoxTemplate");
+		editBox:SetSize(width, 20);
+		editBox:SetPoint("LEFT", label, "RIGHT", 8, 0);
+		editBox:SetAutoFocus(false);
+		editBox:SetMaxLetters(maxLetters);
+		CreateTooltipHook(editBox, tooltip);
+		return label, editBox;
+	end
+
+	local _, advancedXEdit = CreateOffsetEditBox("X", moveButton, 12, 48, 8, "[PH] Offset from the center of the screen.");
+	local _, advancedYEdit = CreateOffsetEditBox("Y", advancedXEdit, 12, 48, 8, "[PH] Offset from the center of the screen.");
+
+	local scaleLabel = CreateLabel(advancedRow, "[PH] Scale");
+	scaleLabel:SetPoint("BOTTOMLEFT", advancedRow, "BOTTOMLEFT", 0, 4);
+	local advancedScaleEdit = CreateFrame("EditBox", nil, advancedRow, "InputBoxTemplate");
+	advancedScaleEdit:SetSize(44, 20);
+	advancedScaleEdit:SetPoint("LEFT", scaleLabel, "RIGHT", 10, 0);
+	advancedScaleEdit:SetAutoFocus(false);
+	advancedScaleEdit:SetMaxLetters(6);
+	CreateTooltipHook(advancedScaleEdit, "[PH] Size multiplier for this reminder (0.25 - 5). You can also drag the corner of the unlocked reminder.");
+
+	local advancedIconCheckbox = CreateCheckbox(advancedRow, "[PH] Show Icon");
+	advancedIconCheckbox:SetPoint("LEFT", advancedScaleEdit, "RIGHT", 12, 0);
+	CreateTooltipHook(advancedIconCheckbox, "[PH] Draws the action's icon underneath the alert.");
+
 	-- separator
 	local separator = CreateFrame("Frame", nil, content);
 	separator:SetHeight(1);
-	separator:SetPoint("TOPLEFT", combatCheckbox, "BOTTOMLEFT", 6, -10);
+	separator:SetPoint("TOPLEFT", advancedCheckbox, "BOTTOMLEFT", 6, -10);
 	separator:SetPoint("RIGHT", content, "RIGHT", -4, 0);
 	separator.Line = separator:CreateTexture(nil, "ARTWORK");
 	separator.Line:SetAllPoints();
@@ -1360,6 +1512,41 @@ local function CreateReminderEditor(settingsFrame, owner)
 		self.suppress = wasSuppressed;
 	end
 
+	function editor:RefreshAdvancedControls()
+		local entry = self.entry;
+		local enabled = entry ~= nil and IsAdvancedEntry(entry);
+
+		advancedCheckbox:SetChecked(enabled);
+		advancedRow:SetShown(enabled);
+		separator:ClearAllPoints();
+		if enabled then
+			separator:SetPoint("TOPLEFT", advancedRow, "BOTTOMLEFT", 0, -10);
+		else
+			separator:SetPoint("TOPLEFT", advancedCheckbox, "BOTTOMLEFT", 6, -10);
+		end
+		separator:SetPoint("RIGHT", content, "RIGHT", -4, 0);
+		if not enabled then
+			return;
+		end
+
+		local isUnlocked = AuraDataAddon.GetAdvancedUnlocked() == entry;
+		moveButton:SetText(isUnlocked and "[PH] Lock" or "[PH] Unlock");
+		moveButton:SetEnabled(not AuraDataAddon.AreRestrictionsActive());
+		if not advancedXEdit:HasFocus() then
+			advancedXEdit:SetText(string.format("%g", entry.advX or 0));
+			advancedXEdit:SetCursorPosition(0);
+		end
+		if not advancedYEdit:HasFocus() then
+			advancedYEdit:SetText(string.format("%g", entry.advY or 0));
+			advancedYEdit:SetCursorPosition(0);
+		end
+		if not advancedScaleEdit:HasFocus() then
+			advancedScaleEdit:SetText(string.format("%g", AuraDataAddon.GetAdvancedScale(entry)));
+			advancedScaleEdit:SetCursorPosition(0);
+		end
+		advancedIconCheckbox:SetChecked(entry.advIcon == true);
+	end
+
 	function editor:RefreshModeControls()
 		local entry = self.entry;
 		if not entry then
@@ -1397,6 +1584,12 @@ local function CreateReminderEditor(settingsFrame, owner)
 		self:RefreshHeader();
 		self:RefreshPreview();
 		self:RefreshModeControls();
+
+		local unlocked = AuraDataAddon.GetAdvancedUnlocked();
+		if unlocked and unlocked ~= entry then
+			AuraDataAddon.SetAdvancedUnlocked(nil);
+		end
+		self:RefreshAdvancedControls();
 
 		self.suppress = false;
 	end
@@ -1673,9 +1866,98 @@ local function CreateReminderEditor(settingsFrame, owner)
 		Changed();
 	end);
 
+	advancedCheckbox:SetScript("OnClick", function(self)
+		local entry = editor.entry;
+		if editor.suppress or not entry then
+			return;
+		end
+		if self:GetChecked() then
+			entry.advanced = true;
+			entry.advX = entry.advX or 0;
+			entry.advY = entry.advY or 0;
+		else
+			AuraDataAddon.SetAdvancedUnlocked(nil);
+			entry.advanced = nil;
+		end
+		editor:RefreshAdvancedControls();
+		Changed();
+	end);
+
+	moveButton:SetScript("OnClick", function()
+		local entry = editor.entry;
+		if not entry or not IsAdvancedEntry(entry) then
+			return;
+		end
+		if AuraDataAddon.GetAdvancedUnlocked() == entry then
+			AuraDataAddon.SetAdvancedUnlocked(nil);
+		else
+			AuraDataAddon.SetAdvancedUnlocked(entry);
+		end
+	end);
+
+	local MAX_ADVANCED_OFFSET = 5000;
+	local function ApplyAdvancedPosition()
+		local entry = editor.entry;
+		if editor.suppress or not entry or not IsAdvancedEntry(entry) then
+			return;
+		end
+		local x = tonumber(advancedXEdit:GetText());
+		local y = tonumber(advancedYEdit:GetText());
+		x = x and Clamp(x, -MAX_ADVANCED_OFFSET, MAX_ADVANCED_OFFSET) or entry.advX or 0;
+		y = y and Clamp(y, -MAX_ADVANCED_OFFSET, MAX_ADVANCED_OFFSET) or entry.advY or 0;
+		AuraDataAddon.SetAdvancedPosition(entry, x, y);
+		editor:RefreshAdvancedControls();
+	end
+	for _, editBox in ipairs({ advancedXEdit, advancedYEdit }) do
+		editBox:SetScript("OnEnterPressed", function(eb)
+			ApplyAdvancedPosition();
+			eb:ClearFocus();
+		end);
+		editBox:SetScript("OnEditFocusLost", ApplyAdvancedPosition);
+		editBox:SetScript("OnEscapePressed", function(eb)
+			eb:ClearFocus();
+		end);
+	end
+
+	local function ApplyAdvancedScale()
+		local entry = editor.entry;
+		if editor.suppress or not entry or not IsAdvancedEntry(entry) then
+			return;
+		end
+		local scale = tonumber(advancedScaleEdit:GetText()) or AuraDataAddon.GetAdvancedScale(entry);
+		AuraDataAddon.SetAdvancedScale(entry, scale);
+		editor:RefreshAdvancedControls();
+	end
+	advancedScaleEdit:SetScript("OnEnterPressed", function(eb)
+		ApplyAdvancedScale();
+		eb:ClearFocus();
+	end);
+	advancedScaleEdit:SetScript("OnEditFocusLost", ApplyAdvancedScale);
+	advancedScaleEdit:SetScript("OnEscapePressed", function(eb)
+		eb:ClearFocus();
+	end);
+
+	advancedIconCheckbox:SetScript("OnClick", function(self)
+		if editor.suppress or not editor.entry then
+			return;
+		end
+		editor.entry.advIcon = self:GetChecked() and true or nil;
+		QueueApply();
+	end);
+
+	AuraDataAddon.RegisterAdvancedListener(function()
+		if editor:IsShown() and editor.entry then
+			editor:RefreshAdvancedControls();
+		end
+	end);
+
 	editor:SetScript("OnHide", function()
 		actionEdit:ClearFocus();
 		auraEdit:ClearFocus();
+		advancedXEdit:ClearFocus();
+		advancedYEdit:ClearFocus();
+		advancedScaleEdit:ClearFocus();
+		AuraDataAddon.SetAdvancedUnlocked(nil);
 	end);
 
 	return editor;
