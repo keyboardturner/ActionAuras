@@ -36,6 +36,10 @@ for _, style in ipairs(ALERT_STYLES) do
 	ALERT_STYLE_BY_KEY[style.key] = style;
 end
 
+local function GetAssetStyle(key)
+	return AuraDataAddon.GetAssetAlertStyle and AuraDataAddon.GetAssetAlertStyle(key) or nil;
+end
+
 local EXTRA_ANIMATIONS = {
 	{ key = "None", name = "[PH] None" },
 	{
@@ -178,7 +182,15 @@ local function CreateReminderEntry()
 end
 
 local function NormalizeAlertKey(key)
-	if ALERT_NAMES[key] then
+	if ALERT_NAMES[key] or GetAssetStyle(key) then
+		return key;
+	end
+	return DEFAULT_ALERT;
+end
+
+local function GetSelectedAlertKey(entry)
+	local key = entry.alert;
+	if ALERT_NAMES[key] or (AuraDataAddon.IsAssetKnown and AuraDataAddon.IsAssetKnown(key)) then
 		return key;
 	end
 	return DEFAULT_ALERT;
@@ -239,7 +251,7 @@ local function BuildPresenceConfig(entry)
 end
 
 local function GetStyle(key)
-	return ALERT_STYLE_BY_KEY[key] or ALERT_STYLE_BY_KEY[DEFAULT_ALERT];
+	return ALERT_STYLE_BY_KEY[key] or GetAssetStyle(key) or ALERT_STYLE_BY_KEY[DEFAULT_ALERT];
 end
 
 local function GetEntryColor(entry)
@@ -268,8 +280,9 @@ end
 
 local function GetAlertSignature(entry)
 	local r, g, b = GetEntryColor(entry);
-	return string.format("%s|%.3f,%.3f,%.3f|%s|%d|%s",
-		NormalizeAlertKey(entry.alert), r, g, b, tostring(IsEntryDesaturated(entry)), GetEntryScale(entry), NormalizeExtraKey(entry.alertAnimation));
+	local alertKey = NormalizeAlertKey(entry.alert);
+	return string.format("%s|%s|%.3f,%.3f,%.3f|%s|%d|%s",
+		alertKey, tostring(GetStyle(alertKey)), r, g, b, tostring(IsEntryDesaturated(entry)), GetEntryScale(entry), NormalizeExtraKey(entry.alertAnimation));
 end
 
 local function LayoutEffect(effect)
@@ -277,8 +290,51 @@ local function LayoutEffect(effect)
 	effect.texture:SetSize((width + ALERT_PADDING) * effect.scale, (height + ALERT_PADDING) * effect.scale);
 end
 
-local function CreateAlertEffect(parent, key)
-	local style = GetStyle(key);
+local function ApplyStyleToEffect(effect, style)
+	if effect.style == style then
+		return;
+	end
+	effect.style = style;
+
+	local texture = effect.texture;
+	if style.atlas then
+		texture:SetAtlas(style.atlas, false);
+	else
+		texture:SetTexture(style.texture);
+		texture:SetTexCoord(0, 1, 0, 1);
+	end
+
+	if style.static then
+		if effect.flipbookGroup then
+			effect.flipbookGroup:Stop();
+		end
+		effect.animation = nil;
+		return;
+	end
+
+	local group = effect.flipbookGroup;
+	if not group then
+		group = texture:CreateAnimationGroup();
+		group:SetLooping("REPEAT");
+		local flipbook = group:CreateAnimation("FlipBook");
+		flipbook:SetOrder(1);
+		flipbook:SetFlipBookFrameWidth(0);
+		flipbook:SetFlipBookFrameHeight(0);
+		effect.flipbookGroup = group;
+		effect.flipbook = flipbook;
+	else
+		group:Stop();
+	end
+
+	local flipbook = effect.flipbook;
+	flipbook:SetDuration(style.duration);
+	flipbook:SetFlipBookRows(style.rows);
+	flipbook:SetFlipBookColumns(style.columns);
+	flipbook:SetFlipBookFrames(style.frames);
+	effect.animation = group;
+end
+
+local function CreateAlertEffect(parent)
 
 	local frame = CreateFrame("Frame", nil, parent);
 	frame:EnableMouse(false);
@@ -286,22 +342,7 @@ local function CreateAlertEffect(parent, key)
 
 	local texture = frame:CreateTexture(nil, "ARTWORK");
 	texture:SetPoint("CENTER", frame, "CENTER");
-	texture:SetAtlas(style.atlas, false);
 	frame.texture = texture;
-
-	if not style.static then
-		local group = texture:CreateAnimationGroup();
-		group:SetLooping("REPEAT");
-		local flipbook = group:CreateAnimation("FlipBook");
-		flipbook:SetOrder(1);
-		flipbook:SetDuration(style.duration);
-		flipbook:SetFlipBookRows(style.rows);
-		flipbook:SetFlipBookColumns(style.columns);
-		flipbook:SetFlipBookFrames(style.frames);
-		flipbook:SetFlipBookFrameWidth(0);
-		flipbook:SetFlipBookFrameHeight(0);
-		frame.animation = group;
-	end
 
 	frame:SetScript("OnSizeChanged", LayoutEffect);
 	return frame;
@@ -366,9 +407,10 @@ local function ApplyAlertStyle(parent, cache, entry, anchorTo)
 	local key = NormalizeAlertKey(entry.alert);
 	local effect = cache[key];
 	if not effect then
-		effect = CreateAlertEffect(parent, key);
+		effect = CreateAlertEffect(parent);
 		cache[key] = effect;
 	end
+	ApplyStyleToEffect(effect, GetStyle(key));
 
 	effect:ClearAllPoints();
 	effect:SetPoint("TOPLEFT", anchorTo, "TOPLEFT");
@@ -1678,22 +1720,66 @@ local function CreateReminderEditor(settingsFrame, owner)
 		end
 	end);
 
+	local function GetAlertDropdownText()
+		local entry = editor.entry;
+		local key = entry and GetSelectedAlertKey(entry) or DEFAULT_ALERT;
+		if ALERT_NAMES[key] then
+			return ALERT_NAMES[key];
+		end
+		local name, missing = nil, false;
+		if AuraDataAddon.GetAssetDisplayName then
+			name, missing = AuraDataAddon.GetAssetDisplayName(key);
+		end
+		if not name then
+			return ALERT_NAMES[DEFAULT_ALERT];
+		end
+		return missing and RED_FONT_COLOR:WrapTextInColorCode(name) or name;
+	end
+
+	local function IsAlertSelected(key)
+		return editor.entry ~= nil and GetSelectedAlertKey(editor.entry) == key;
+	end
+
+	local function SelectAlert(key)
+		if editor.entry then
+			editor.entry.alert = key;
+			editor:RefreshAlertControls();
+			editor:RefreshPreview();
+			Changed();
+		end
+	end
+
 	alertDropdown:SetupMenu(function(_, root)
 		root:SetScrollMode(300);
 		for _, style in ipairs(ALERT_STYLES) do
-			root:CreateRadio(style.name,
-				function() return editor.entry and NormalizeAlertKey(editor.entry.alert) == style.key; end,
-				function()
-					if editor.entry then
-						editor.entry.alert = style.key;
-						editor:RefreshAlertControls();
-						editor:RefreshPreview();
-						Changed();
-					end
-				end
+			local radio = root:CreateRadio(style.name,
+				function() return IsAlertSelected(style.key); end,
+				function() SelectAlert(style.key); end,
+				style.key
 			);
+			radio:SetTooltip(function(tooltip)
+				if not AuraDataAddon.FillPreviewTooltip then
+					tooltip:SetText(style.name, 1, 1, 1);
+					return;
+				end
+				AuraDataAddon.FillPreviewTooltip(tooltip, {
+					name = style.name,
+					atlas = style.atlas,
+					flipbook = (not style.static) and {
+						rows = style.rows, columns = style.columns, frames = style.frames, duration = style.duration,
+					} or nil,
+				});
+			end);
+		end
+
+		if AuraDataAddon.PopulateAssetsMenu then
+			AuraDataAddon.PopulateAssetsMenu(root, {
+				isSelected = IsAlertSelected,
+				onSelect = SelectAlert,
+			});
 		end
 	end);
+	alertDropdown:SetSelectionText(GetAlertDropdownText);
 
 	local function AlertAppearanceChanged()
 		editor:RefreshAlertControls();

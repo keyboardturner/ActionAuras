@@ -1,29 +1,40 @@
 local AddonName, AuraDataAddon = ...;
 
 local ROW_HEIGHT = 30;
+local HEADER_HEIGHT = 24;
 local ROW_ICON_SIZE = 22;
 local TOOLTIP_PREVIEW_SIZE = 128;
+local TOOLTIP_FLIPBOOK_SIZE = 200;
+local TOOLTIP_PATH_CHARS = 36;
 local CUSTOM_KEY_PREFIX = "custom:";
+local EXTERNAL_KEY_PREFIX = "ext:";
+local CUSTOM_GROUP_ID = "custom";
 local MAX_PATH_LENGTH = 260;
 local UNKNOWN_ICON = 134400;
-
 local HINT_TEXT = "[PH] Enter a texture file path or file ID, then press Enter.";
 local EMPTY_TEXT = "[PH] No custom assets added yet.";
 local ERROR_INVALID = "[PH] Invalid file path or file ID.";
 local ERROR_DUPLICATE = "[PH] That asset is already in the list.";
 local ERROR_UNKNOWN = "[PH] File not found. Files added while the game is running require a /reload.";
 
-local API_VERSION = 1;
-local EXTERNAL_KEY_PREFIX = "ext:";
-local MAX_PATH_LENGTH = 260;
+local CUSTOM_TITLE = "[PH] Custom";
+local ASSETS_MENU_TITLE = "[PH] Assets";
+local FLIPBOOK_SUFFIX = "[PH] Flipbook";
+local REMOVE_TEXT = "[PH] Remove";
+local FORGET_TEXT = "[PH] Forget";
+local HOLD_SHIFT_TEXT = "[PH] Hold Shift to delete";
+
+local API_VERSION = 2;
 
 local API = {};
 _G.ActionAurasAPI = API;
 API.version = API_VERSION;
+API.supportsFlipbooks = true;
 
--- [key] = config
+local registry = {};
 local externalConfigs = {};
 local refreshQueued = false;
+local dbReady = false;
 
 local function GetAssetList()
 	ActionAuras_DB = ActionAuras_DB or {};
@@ -33,8 +44,43 @@ local function GetAssetList()
 	return ActionAuras_DB.customAssets;
 end
 
+-- every asset an addon has ever registered, so one that goes missing can still be shown (in red) instead of silently vanishing
+-- [key] = { source, id, name, texture, flipbook }
+local function GetKnownAssets()
+	ActionAuras_DB = ActionAuras_DB or {};
+	if type(ActionAuras_DB.knownAssets) ~= "table" then
+		ActionAuras_DB.knownAssets = {};
+	end
+	return ActionAuras_DB.knownAssets;
+end
+
+local function RememberExternal(config)
+	if not dbReady then
+		return;
+	end
+	GetKnownAssets()[config.key] = {
+		source = config.source,
+		id = config.id,
+		name = config.name,
+		texture = config.texture,
+		flipbook = config.flipbook and CopyTable(config.flipbook) or nil,
+	};
+end
+
+local function IsValidRecord(record)
+	return type(record) == "table" and type(record.source) == "string" and (type(record.texture) == "string" or type(record.texture) == "number");
+end
+
 local function GetAssetKey(asset)
 	return CUSTOM_KEY_PREFIX .. tostring(asset):lower();
+end
+
+local function BuildKey(source, id)
+	return EXTERNAL_KEY_PREFIX .. source:lower() .. ":" .. id:lower();
+end
+
+local function IsAssetKey(key)
+	return type(key) == "string" and (key:find("^" .. CUSTOM_KEY_PREFIX) ~= nil or key:find("^" .. EXTERNAL_KEY_PREFIX) ~= nil);
 end
 
 local function GetAssetName(asset)
@@ -67,6 +113,153 @@ local function NormalizeAsset(text)
 	return (text:gsub("/", "\\"));
 end
 
+local function IsFileMissing(texture)
+	return texture == nil or not C_UIFileAsset.IsKnownFile(texture);
+end
+
+local function ColorMissing(text)
+	return RED_FONT_COLOR:WrapTextInColorCode(text);
+end
+
+local function SortByName(a, b)
+	local result = strcmputf8i(a.name or "", b.name or "");
+	if result ~= 0 then
+		return result < 0;
+	end
+	return tostring(a.key) < tostring(b.key);
+end
+
+--- splits long paths into several short lines
+local function SplitPath(text, limit)
+	local lines, current = {}, "";
+
+	local function Push()
+		if current ~= "" then
+			table.insert(lines, current);
+			current = "";
+		end
+	end
+	for piece in text:gmatch("[^\\]+\\?") do
+		local segment = piece;
+		while #segment > limit do
+			Push();
+			local cut = limit;
+			while cut > 1 do
+				local nextByte = segment:byte(cut + 1);
+				if nextByte and nextByte >= 0x80 and nextByte < 0xC0 then
+					cut = cut - 1;
+				else
+					break;
+				end
+			end
+			table.insert(lines, segment:sub(1, cut));
+			segment = segment:sub(cut + 1);
+		end
+		if current ~= "" and #current + #segment > limit then
+			Push();
+		end
+		current = current .. segment;
+	end
+	Push();
+
+	if #lines == 0 then
+		lines[1] = text;
+	end
+	return lines;
+end
+
+local function AddPathLines(tooltip, text, r, g, b)
+	for _, line in ipairs(SplitPath(text, TOOLTIP_PATH_CHARS)) do
+		tooltip:AddLine(line, r, g, b);
+	end
+end
+
+local function ToPositiveInteger(value, maxValue)
+	value = tonumber(value);
+	if value and value >= 1 and value == math.floor(value) and value <= maxValue then
+		return value;
+	end
+	return nil;
+end
+
+--- { rows, columns, frames (optional), duration (optional) }
+local function NormalizeFlipbook(flipbook)
+	if type(flipbook) ~= "table" then
+		return nil, "flipbook must be a table";
+	end
+	local rows = ToPositiveInteger(flipbook.rows, 64);
+	local columns = ToPositiveInteger(flipbook.columns, 64);
+	if not rows or not columns then
+		return nil, "flipbook.rows and flipbook.columns must be whole numbers between 1 and 64";
+	end
+
+	local frames = rows * columns;
+	if flipbook.frames ~= nil then
+		frames = ToPositiveInteger(flipbook.frames, rows * columns);
+		if not frames then
+			return nil, "flipbook.frames must be a whole number between 1 and rows * columns";
+		end
+	end
+
+	local duration = 1;
+	if flipbook.duration ~= nil then
+		duration = tonumber(flipbook.duration);
+		if not duration or duration <= 0 or duration > 60 then
+			return nil, "flipbook.duration must be a number of seconds greater than 0 and at most 60";
+		end
+	end
+
+	return { rows = rows, columns = columns, frames = frames, duration = duration };
+end
+
+local function AddToTextureList(config)
+	local textures = AuraDataAddon.Cooldown_Textures;
+	for _, existing in ipairs(textures) do
+		if existing == config then
+			return;
+		end
+	end
+	table.insert(textures, config);
+end
+
+local function RemoveFromTextureList(key)
+	local textures = AuraDataAddon.Cooldown_Textures;
+	for i = #textures, 1, -1 do
+		if textures[i].key == key then
+			table.remove(textures, i);
+		end
+	end
+end
+
+local function SyncTextureList(config)
+	if config.flipbook then
+		RemoveFromTextureList(config.key);
+	else
+		AddToTextureList(config);
+	end
+end
+
+local function RegisterCustom(asset)
+	local key = GetAssetKey(asset);
+	if registry[key] then
+		return;
+	end
+	local config = {
+		key = key,
+		name = GetAssetName(asset),
+		texture = asset,
+		isCustom = true,
+	};
+	registry[key] = config;
+	SyncTextureList(config);
+end
+
+local function UnregisterCustom(asset)
+	local key = GetAssetKey(asset);
+	registry[key] = nil;
+	RemoveFromTextureList(key);
+end
+
 local function IsDuplicateAsset(asset)
 	local needle = tostring(asset):lower();
 	for _, config in ipairs(AuraDataAddon.Cooldown_Textures) do
@@ -74,32 +267,12 @@ local function IsDuplicateAsset(asset)
 			return true;
 		end
 	end
+	for _, config in pairs(registry) do
+		if config.texture ~= nil and tostring(config.texture):lower() == needle then
+			return true;
+		end
+	end
 	return false;
-end
-
-local function RegisterTexture(asset)
-	local key = GetAssetKey(asset);
-	for _, config in ipairs(AuraDataAddon.Cooldown_Textures) do
-		if config.key == key then
-			return;
-		end
-	end
-	table.insert(AuraDataAddon.Cooldown_Textures, {
-		key = key,
-		name = GetAssetName(asset),
-		texture = asset,
-		isCustom = true,
-	});
-end
-
-local function UnregisterTexture(asset)
-	local key = GetAssetKey(asset);
-	local textures = AuraDataAddon.Cooldown_Textures;
-	for i = #textures, 1, -1 do
-		if textures[i].key == key then
-			table.remove(textures, i);
-		end
-	end
 end
 
 local function LoadCustomTextures()
@@ -111,12 +284,309 @@ local function LoadCustomTextures()
 		end
 	end
 	for _, asset in ipairs(list) do
-		RegisterTexture(asset);
+		RegisterCustom(asset);
+	end
+
+	dbReady = true;
+	local known = GetKnownAssets();
+	for key, record in pairs(known) do
+		if not IsValidRecord(record) then
+			known[key] = nil;
+		end
+	end
+	for _, config in pairs(externalConfigs) do
+		RememberExternal(config);
 	end
 
 	if AuraDataAddon.RefreshTexture then
 		AuraDataAddon.RefreshTexture();
 	end
+end
+
+
+local function MakeEntry(config, remembered, customIndex)
+	local flipbook = config.flipbook;
+	local fileMissing = IsFileMissing(config.texture);
+	return {
+		key = config.key,
+		name = config.name,
+		texture = config.texture,
+		flipbook = flipbook,
+		kind = flipbook and "flipbook" or "texture",
+		source = config.source,
+		isCustom = config.isCustom == true,
+		customIndex = customIndex,
+		remembered = remembered,
+		fileMissing = fileMissing,
+		missing = remembered or fileMissing,
+	};
+end
+
+function AuraDataAddon.GetAsset(key)
+	return registry[key];
+end
+
+function AuraDataAddon.IsAssetKnown(key)
+	if registry[key] then
+		return true;
+	end
+	local known = ActionAuras_DB and ActionAuras_DB.knownAssets;
+	return type(known) == "table" and IsValidRecord(known[key]);
+end
+
+AuraDataAddon.IsAssetKey = IsAssetKey;
+
+function AuraDataAddon.GetAssetDisplayName(key)
+	local config = registry[key];
+	if config then
+		return config.name, IsFileMissing(config.texture);
+	end
+	local known = ActionAuras_DB and ActionAuras_DB.knownAssets;
+	local record = type(known) == "table" and known[key];
+	if IsValidRecord(record) then
+		return record.name or record.id or key, true;
+	end
+	return nil, true;
+end
+
+function AuraDataAddon.GetTextureDisplayText(key)
+	for _, config in ipairs(AuraDataAddon.Cooldown_Textures) do
+		if config.key == key and not config.isCustom and not config.isExternal then
+			return config.name;
+		end
+	end
+	local name, missing = AuraDataAddon.GetAssetDisplayName(key);
+	if name then
+		return missing and ColorMissing(name) or name;
+	end
+	return key;
+end
+
+function AuraDataAddon.GetAssetAlertStyle(key)
+	local config = registry[key];
+	if not config then
+		return nil;
+	end
+	if not config.alertStyle then
+		local flipbook = config.flipbook;
+		config.alertStyle = {
+			key = key,
+			name = config.name,
+			texture = config.texture,
+			static = flipbook == nil,
+			rows = flipbook and flipbook.rows,
+			columns = flipbook and flipbook.columns,
+			frames = flipbook and flipbook.frames,
+			duration = flipbook and flipbook.duration,
+		};
+	end
+	return config.alertStyle;
+end
+
+function AuraDataAddon.GetAssetGroups(kind)
+	local groups, byID = {}, {};
+
+	local function GetGroup(id, title, isCustom)
+		local group = byID[id];
+		if not group then
+			group = { id = id, title = title, isCustom = isCustom, entries = {} };
+			byID[id] = group;
+			table.insert(groups, group);
+		end
+		return group;
+	end
+
+	local customIndexByKey = {};
+	for index, asset in ipairs(GetAssetList()) do
+		customIndexByKey[GetAssetKey(asset)] = index;
+	end
+
+	for key, config in pairs(registry) do
+		if not kind or (config.flipbook and "flipbook" or "texture") == kind then
+			local group;
+			if config.isCustom then
+				group = GetGroup(CUSTOM_GROUP_ID, CUSTOM_TITLE, true);
+			else
+				group = GetGroup(config.source:lower(), config.source, false);
+			end
+			table.insert(group.entries, MakeEntry(config, false, customIndexByKey[key]));
+		end
+	end
+
+	local known = ActionAuras_DB and ActionAuras_DB.knownAssets;
+	if type(known) == "table" then
+		for key, record in pairs(known) do
+			if not registry[key] and IsValidRecord(record) and (not kind or (record.flipbook and "flipbook" or "texture") == kind) then
+				local group = GetGroup(record.source:lower(), record.source, false);
+				table.insert(group.entries, MakeEntry({
+					key = key,
+					name = record.name or record.id or key,
+					texture = record.texture,
+					flipbook = record.flipbook,
+					source = record.source,
+				}, true));
+			end
+		end
+	end
+
+	for _, group in ipairs(groups) do
+		table.sort(group.entries, SortByName);
+	end
+	table.sort(groups, function(a, b)
+		if a.isCustom ~= b.isCustom then
+			return a.isCustom;
+		end
+		local result = strcmputf8i(a.title, b.title);
+		if result ~= 0 then
+			return result < 0;
+		end
+		return a.id < b.id;
+	end);
+	return groups;
+end
+
+function AuraDataAddon.ForgetAsset(key)
+	if registry[key] then
+		return false;
+	end
+	local known = GetKnownAssets();
+	if known[key] == nil then
+		return false;
+	end
+	known[key] = nil;
+	if AuraDataAddon.RefreshAssetsUI then
+		AuraDataAddon.RefreshAssetsUI();
+	end
+	return true;
+end
+
+local function BuildPreviewMarkup(spec, size)
+	if spec.atlas then
+		local info = C_Texture.GetAtlasInfo(spec.atlas);
+		local width, height = size, size;
+		if info and info.width and info.height and info.width > 0 and info.height > 0 then
+			local scale = size / math.max(info.width, info.height);
+			width, height = math.max(1, math.floor(info.width * scale + 0.5)), math.max(1, math.floor(info.height * scale + 0.5));
+		end
+		return string.format("|A:%s:%d:%d|a", spec.atlas, height, width);
+	end
+	if spec.texture ~= nil then
+		return string.format("|T%s:%d|t", tostring(spec.texture), size);
+	end
+	return nil;
+end
+
+--- { name, source, isCustom, texture, atlas, flipbook, showPath, notLoaded, fileMissing }
+function AuraDataAddon.FillPreviewTooltip(tooltip, spec)
+	tooltip:SetText(spec.name or "", 1, 1, 1, 1, true);
+
+	if spec.isCustom then
+		tooltip:AddLine("[PH] Custom asset", 0.7, 0.7, 0.7, true);
+	elseif spec.source then
+		tooltip:AddLine(string.format("[PH] Registered by: %s", spec.source), 0.7, 0.7, 0.7, true);
+	end
+
+	if spec.showPath and spec.texture ~= nil then
+		AddPathLines(tooltip, tostring(spec.texture), 0.7, 0.7, 0.7);
+	end
+
+	local flipbook = spec.flipbook;
+	if flipbook then
+		tooltip:AddLine(string.format("[PH] Flipbook: %d rows x %d columns, %d frames, %.1fs",
+			flipbook.rows, flipbook.columns, flipbook.frames, flipbook.duration), 0.7, 0.7, 0.7, true);
+	end
+
+	if spec.notLoaded then
+		tooltip:AddLine("[PH] The addon that registered this asset is not loaded.", RED_FONT_COLOR:GetRGB());
+	end
+
+	if spec.fileMissing then
+		tooltip:AddLine("[PH] File not found.", RED_FONT_COLOR:GetRGB());
+	else
+		local markup = BuildPreviewMarkup(spec, flipbook and TOOLTIP_FLIPBOOK_SIZE or TOOLTIP_PREVIEW_SIZE);
+		if markup then
+			tooltip:AddLine(" ");
+			tooltip:AddLine(markup);
+			if flipbook then
+				tooltip:AddLine("[PH] Showing the full flipbook sheet.", 0.5, 0.5, 0.5, true);
+			end
+		end
+	end
+end
+
+local function EntryToSpec(entry)
+	return {
+		name = entry.name,
+		source = entry.source,
+		isCustom = entry.isCustom,
+		texture = entry.texture,
+		flipbook = entry.flipbook,
+		showPath = true,
+		notLoaded = entry.remembered,
+		fileMissing = entry.fileMissing,
+	};
+end
+
+local function ShowEntryTooltip(owner, entry)
+	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT");
+	AuraDataAddon.FillPreviewTooltip(GameTooltip, EntryToSpec(entry));
+	GameTooltip:Show();
+end
+
+--- { kind = nil | "texture" | "flipbook", isSelected = function(key), onSelect = function(key), title = optional }
+function AuraDataAddon.PopulateAssetsMenu(parent, options)
+	local groups = AuraDataAddon.GetAssetGroups(options.kind);
+	if #groups == 0 then
+		return;
+	end
+
+	parent:CreateDivider();
+	local assetsMenu = parent:CreateButton(options.title or ASSETS_MENU_TITLE);
+	for _, group in ipairs(groups) do
+		local submenu = assetsMenu:CreateButton(group.title);
+		submenu:SetScrollMode(300);
+
+		for _, entry in ipairs(group.entries) do
+			local key = entry.key;
+			local label = entry.missing and ColorMissing(entry.name) or entry.name;
+			local radio = submenu:CreateRadio(label,
+				function() return options.isSelected(key); end,
+				function() options.onSelect(key); end,
+				key
+			);
+			if entry.missing then
+				radio:SetEnabled(false);
+			end
+			radio:SetTooltip(function(tooltip)
+				AuraDataAddon.FillPreviewTooltip(tooltip, EntryToSpec(entry));
+			end);
+		end
+	end
+end
+
+function AuraDataAddon.PopulateTextureMenu(root, isSelected, onSelect)
+	for _, config in ipairs(AuraDataAddon.Cooldown_Textures) do
+		if not config.isCustom and not config.isExternal then
+			local radio = root:CreateRadio(config.name,
+				function() return isSelected(config.key); end,
+				function() onSelect(config.key); end,
+				config.key
+			);
+			radio:SetTooltip(function(tooltip)
+				AuraDataAddon.FillPreviewTooltip(tooltip, {
+					name = config.name,
+					texture = config.texture,
+					atlas = config.atlas,
+				});
+			end);
+		end
+	end
+
+	AuraDataAddon.PopulateAssetsMenu(root, {
+		kind = "texture",
+		isSelected = isSelected,
+		onSelect = onSelect,
+	});
 end
 
 function AuraDataAddon.AddCustomAsset(text)
@@ -132,7 +602,7 @@ function AuraDataAddon.AddCustomAsset(text)
 	end
 
 	table.insert(GetAssetList(), asset);
-	RegisterTexture(asset);
+	RegisterCustom(asset);
 
 	if AuraDataAddon.RefreshAppearanceUI then
 		AuraDataAddon.RefreshAppearanceUI();
@@ -148,7 +618,7 @@ function AuraDataAddon.RemoveCustomAsset(index)
 	end
 
 	table.remove(list, index);
-	UnregisterTexture(asset);
+	UnregisterCustom(asset);
 
 	local key = GetAssetKey(asset);
 	local fallback = (AuraDataAddon.Defaults and AuraDataAddon.Defaults.textureKey) or AuraDataAddon.Cooldown_Textures[1].key;
@@ -169,17 +639,40 @@ function AuraDataAddon.RemoveCustomAsset(index)
 		end
 	end
 
+	local remindersChanged = false;
+	if type(ActionAuras_DB.reminders) == "table" then
+		for _, entry in ipairs(ActionAuras_DB.reminders) do
+			if type(entry) == "table" and entry.alert == key then
+				entry.alert = nil;
+				remindersChanged = true;
+			end
+		end
+	end
+
 	if changed and AuraDataAddon.RefreshTexture then
 		AuraDataAddon.RefreshTexture();
 	end
 	if AuraDataAddon.RefreshAppearanceUI then
 		AuraDataAddon.RefreshAppearanceUI();
 	end
+
+	if remindersChanged then
+		if AuraDataAddon.RefreshReminders then
+			AuraDataAddon.RefreshReminders();
+		end
+		if AuraDataAddon.RefreshRemindersUI then
+			AuraDataAddon.RefreshRemindersUI();
+		end
+	end
 end
 
-local HOLD_SHIFT_TEXT = "[PH] Hold Shift to delete";
-
 local function SetupShiftDelete(button, label, onDelete, disableWhenIdle)
+	local function GetLabel()
+		if type(label) == "function" then
+			return label();
+		end
+		return label;
+	end
 	local function Update()
 		local shift = IsShiftKeyDown();
 		if disableWhenIdle then
@@ -195,7 +688,7 @@ local function SetupShiftDelete(button, label, onDelete, disableWhenIdle)
 
 	local function ShowTooltip()
 		GameTooltip:SetOwner(button, "ANCHOR_RIGHT");
-		GameTooltip:SetText(label, 1, 1, 1);
+		GameTooltip:SetText(GetLabel(), 1, 1, 1);
 		if IsShiftKeyDown() then
 			GameTooltip:AddLine(HOLD_SHIFT_TEXT, GREEN_FONT_COLOR:GetRGB());
 		else
@@ -224,18 +717,40 @@ local function SetupShiftDelete(button, label, onDelete, disableWhenIdle)
 	Update();
 end
 
-local function ShowAssetTooltip(owner, asset)
-	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT");
-	GameTooltip:SetText(GetAssetName(asset), 1, 1, 1);
-	GameTooltip:AddLine(tostring(asset), 0.7, 0.7, 0.7, true);
-
-	if C_UIFileAsset.IsKnownFile(asset) then
-		GameTooltip:AddLine(" ");
-		GameTooltip:AddLine(string.format("|T%s:%d|t", tostring(asset), TOOLTIP_PREVIEW_SIZE));
-	else
-		GameTooltip:AddLine("[PH] File not found.", RED_FONT_COLOR:GetRGB());
+local function BuildRows(owner)
+	local rows = {};
+	for _, group in ipairs(AuraDataAddon.GetAssetGroups()) do
+		table.insert(rows, { isHeader = true, title = group.title, count = #group.entries });
+		for _, entry in ipairs(group.entries) do
+			table.insert(rows, { entry = entry, owner = owner });
+		end
 	end
-	GameTooltip:Show();
+	return rows;
+end
+
+local function HeaderInitializer(header, data)
+	if not header.initialized then
+		header.initialized = true;
+
+		local label = header:CreateFontString(nil, "OVERLAY", "GameFontNormal");
+		label:SetPoint("LEFT", header, "LEFT", 10, -2);
+		header.label = label;
+
+		local line = header:CreateTexture(nil, "ARTWORK");
+		line:SetColorTexture(1, 1, 1, 0.15);
+		line:SetHeight(1);
+		line:SetPoint("BOTTOMLEFT", header, "BOTTOMLEFT", 8, 1);
+		line:SetPoint("BOTTOMRIGHT", header, "BOTTOMRIGHT", -8, 1);
+	end
+	header.label:SetText(string.format("%s (%d)", data.title, data.count));
+end
+
+local function GetDeleteLabel(row)
+	local entry = row.data and row.data.entry;
+	if entry and not entry.isCustom then
+		return FORGET_TEXT;
+	end
+	return REMOVE_TEXT;
 end
 
 local function AssetRowInitializer(row, data)
@@ -253,14 +768,20 @@ local function AssetRowInitializer(row, data)
 		deleteButton:SetPushedAtlas("common-search-clearbutton");
 		deleteButton:SetHighlightAtlas("common-search-clearbutton");
 		deleteButton:GetHighlightTexture():SetAlpha(0.5);
-		SetupShiftDelete(deleteButton, "[PH] Remove", function()
-			if row.data then
-				PlaySound(13828);
-				GameTooltip:Hide();
-				AuraDataAddon.RemoveCustomAsset(row.data.index);
-				if row.owner then
-					row.owner.Refresh();
-				end
+		SetupShiftDelete(deleteButton, function() return GetDeleteLabel(row); end, function()
+			local entry = row.data and row.data.entry;
+			if not entry then
+				return;
+			end
+			PlaySound(13828);
+			GameTooltip:Hide();
+			if entry.isCustom then
+				AuraDataAddon.RemoveCustomAsset(entry.customIndex);
+			else
+				AuraDataAddon.ForgetAsset(entry.key);
+			end
+			if row.owner then
+				row.owner.Refresh();
 			end
 		end);
 		row.deleteButton = deleteButton;
@@ -271,15 +792,13 @@ local function AssetRowInitializer(row, data)
 		row.icon = icon;
 
 		local label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
-		label:SetPoint("LEFT", icon, "RIGHT", 8, 0);
-		label:SetPoint("RIGHT", deleteButton, "LEFT", -8, 0);
 		label:SetJustifyH("LEFT");
 		label:SetWordWrap(false);
 		row.label = label;
 
 		row:SetScript("OnEnter", function(self)
-			if self.data then
-				ShowAssetTooltip(self, self.data.asset);
+			if self.data and self.data.entry then
+				ShowEntryTooltip(self, self.data.entry);
 			end
 		end);
 		row:SetScript("OnLeave", function()
@@ -290,13 +809,29 @@ local function AssetRowInitializer(row, data)
 	row.data = data;
 	row.owner = data.owner;
 
-	local known = C_UIFileAsset.IsKnownFile(data.asset);
-	row.icon:SetTexture(known and data.asset or UNKNOWN_ICON);
-	row.label:SetText(GetAssetName(data.asset));
-	if known then
-		row.label:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB());
+	local entry = data.entry;
+
+	local canDelete = entry.isCustom or entry.remembered;
+	row.deleteButton:SetShown(canDelete);
+	row.label:ClearAllPoints();
+	row.label:SetPoint("LEFT", row.icon, "RIGHT", 8, 0);
+	if canDelete then
+		row.label:SetPoint("RIGHT", row.deleteButton, "LEFT", -8, 0);
 	else
+		row.label:SetPoint("RIGHT", row, "RIGHT", -8, 0);
+	end
+
+	row.icon:SetTexture(entry.fileMissing and UNKNOWN_ICON or entry.texture);
+
+	local text = entry.name;
+	if entry.flipbook then
+		text = text .. GRAY_FONT_COLOR:WrapTextInColorCode(" - " .. FLIPBOOK_SUFFIX);
+	end
+	row.label:SetText(text);
+	if entry.missing then
 		row.label:SetTextColor(RED_FONT_COLOR:GetRGB());
+	else
+		row.label:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB());
 	end
 end
 
@@ -353,15 +888,20 @@ local function CreateAssetsContainer(parent)
 
 	local scrollView = CreateScrollBoxListLinearView();
 	ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, scrollView);
-	scrollView:SetElementInitializer("Button", AssetRowInitializer);
-	scrollView:SetElementExtent(ROW_HEIGHT);
+	scrollView:SetElementFactory(function(factory, elementData)
+		if elementData.isHeader then
+			factory("Frame", HeaderInitializer);
+		else
+			factory("Button", AssetRowInitializer);
+		end
+	end);
+	scrollView:SetElementExtentCalculator(function(_, elementData)
+		return elementData.isHeader and HEADER_HEIGHT or ROW_HEIGHT;
+	end);
 	scrollView:SetPadding(5, 5, 5, 5, 0);
 
 	function container.Refresh()
-		local rows = {};
-		for index, asset in ipairs(GetAssetList()) do
-			table.insert(rows, { index = index, asset = asset, owner = container });
-		end
+		local rows = BuildRows(container);
 		scrollView:SetDataProvider(CreateDataProvider(rows), ScrollBoxConstants.RetainScrollPosition);
 		emptyText:SetShown(#rows == 0);
 	end
@@ -393,7 +933,11 @@ local function CreateAssetsContainer(parent)
 	end);
 	editBox:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Example: Interface\\Textures\\CoolTexture.blp or Interface\\AddOns\\MyAddon\\Texture\\Border.png", 1, 1, 1, 1, true);
+		GameTooltip:SetText("[PH] Examples:", 1, 1, 1);
+		AddPathLines(GameTooltip, "Interface\\Textures\\CoolTexture.blp", 1, 1, 1);
+		GameTooltip:AddLine(" ");
+		AddPathLines(GameTooltip, "Interface\\AddOns\\MyAddon\\Texture\\Border.png", 1, 1, 1);
+		GameTooltip:AddLine(" ");
 		GameTooltip:AddLine("[PH] A numeric file ID also works.", 0.7, 0.7, 0.7, true);
 		GameTooltip:Show();
 	end);
@@ -407,6 +951,12 @@ local function CreateAssetsContainer(parent)
 	container:SetScript("OnHide", function()
 		editBox:ClearFocus();
 	end);
+
+	AuraDataAddon.RefreshAssetsUI = function()
+		if container:IsShown() then
+			container.Refresh();
+		end
+	end;
 
 	container.Refresh();
 	return container;
@@ -426,11 +976,6 @@ end);
 
 
 --global API stuff
-
-
-local function BuildKey(source, id)
-	return EXTERNAL_KEY_PREFIX .. source:lower() .. ":" .. id:lower();
-end
 
 local function IsValidTexture(texture)
 	if type(texture) == "number" then
@@ -456,10 +1001,24 @@ local function QueueRefresh()
 		if AuraDataAddon.RefreshAppearanceUI then
 			AuraDataAddon.RefreshAppearanceUI();
 		end
+		if AuraDataAddon.RefreshAssetsUI then
+			AuraDataAddon.RefreshAssetsUI();
+		end
+		if AuraDataAddon.RefreshReminders then
+			AuraDataAddon.RefreshReminders();
+		end
+		if AuraDataAddon.RefreshRemindersUI then
+			AuraDataAddon.RefreshRemindersUI();
+		end
 	end);
 end
 
-function API.RegisterTexture(source, id, name, texture)
+--[[ Registers a texture. Pass a flipbook table to register a flipbook sheet instead of a static texture:
+	{ rows = 6, columns = 5, frames = 30 (optional, defaults to rows * columns), duration = 1 (optional, seconds) }
+	Flipbooks can only be used for reminder alerts
+	Registering the same source + id again updates the existing entry
+--]]
+function API.RegisterTexture(source, id, name, texture, flipbook)
 	if type(source) ~= "string" or source == "" or source:find(":", 1, true) then
 		return false, "source must be a non-empty string without ':'";
 	end
@@ -469,6 +1028,14 @@ function API.RegisterTexture(source, id, name, texture)
 	if not IsValidTexture(texture) then
 		return false, "texture must be a file path or file ID";
 	end
+	local normalizedFlipbook;
+	if flipbook ~= nil then
+		local err;
+		normalizedFlipbook, err = NormalizeFlipbook(flipbook);
+		if not normalizedFlipbook then
+			return false, err;
+		end
+	end
 	if type(name) ~= "string" or name == "" then
 		name = id;
 	end
@@ -476,8 +1043,7 @@ function API.RegisterTexture(source, id, name, texture)
 		texture = texture:gsub("/", "\\");
 	end
 
-	local textures = AuraDataAddon.Cooldown_Textures;
-	if not textures then
+	if not AuraDataAddon.Cooldown_Textures then
 		return false, "ActionAuras is not initialized yet";
 	end
 
@@ -487,17 +1053,24 @@ function API.RegisterTexture(source, id, name, texture)
 	if config then
 		config.name = name;
 		config.texture = texture;
+		config.flipbook = normalizedFlipbook;
+		config.alertStyle = nil;
 	else
 		config = {
 			key = key,
 			name = name,
 			texture = texture,
+			flipbook = normalizedFlipbook,
 			isExternal = true,
 			source = source,
+			id = id,
 		};
 		externalConfigs[key] = config;
-		table.insert(textures, config);
+		registry[key] = config;
 	end
+
+	SyncTextureList(config);
+	RememberExternal(config);
 
 	QueueRefresh();
 	return true, key;
@@ -514,12 +1087,8 @@ function API.UnregisterTexture(source, id)
 	end
 	externalConfigs[key] = nil;
 
-	local textures = AuraDataAddon.Cooldown_Textures;
-	for i = #textures, 1, -1 do
-		if textures[i].key == key then
-			table.remove(textures, i);
-		end
-	end
+	registry[key] = nil;
+	RemoveFromTextureList(key);
 
 	QueueRefresh();
 	return true;

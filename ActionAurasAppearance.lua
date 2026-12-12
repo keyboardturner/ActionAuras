@@ -428,13 +428,23 @@ local function InitializeAppearanceDropdown(button, data)
 		return data.getValue and data.getValue() or data.defaultValue;
 	end
 
-	local function UpdateDropdownText()
+	local function GetDisplayText()
+		if data.getText then
+			return data.getText();
+		end
 		local currentVal = GetCurrentValue();
 		for _, opt in ipairs(GetOptions()) do
 			if opt.value == currentVal then
-				button.dropdown.Text:SetText(opt.text);
-				break;
+				return opt.text;
 			end
+		end
+		return nil;
+	end
+
+	local function UpdateDropdownText()
+		local text = GetDisplayText();
+		if text then
+			button.dropdown.Text:SetText(text);
 		end
 	end
 
@@ -449,16 +459,30 @@ local function InitializeAppearanceDropdown(button, data)
 	end
 	UpdateEnabledState();
 
+	local function SelectValue(value)
+		if data.setValue then
+			data.setValue(value);
+		end
+		UpdateDropdownText();
+		if data.callback then
+			data.callback(value);
+		end
+	end
+
 	button.dropdown:SetupMenu(function(dropdown, rootDescription)
 		rootDescription:SetScrollMode(300);
+		if data.menuGenerator then
+			data.menuGenerator(rootDescription, function(value) return GetCurrentValue() == value; end, SelectValue);
+			return;
+		end
 		for _, option in ipairs(GetOptions()) do
 			rootDescription:CreateRadio(option.text, function() return GetCurrentValue() == option.value; end, function()
-				if data.setValue then data.setValue(option.value); end
-				UpdateDropdownText();
-				if data.callback then data.callback(option.value); end
+				SelectValue(option.value);
 			end, option.value);
 		end
 	end);
+
+	button.dropdown:SetSelectionText(GetDisplayText);
 	UpdateDropdownText();
 end
 
@@ -721,6 +745,21 @@ local function CreateAppearanceOptionsContainer(parent)
 					table.insert(opts, { text = t.name, value = t.key });
 				end
 				return opts;
+			end,
+			menuGenerator = function(rootDescription, isSelected, onSelect)
+				if AuraDataAddon.PopulateTextureMenu then
+					AuraDataAddon.PopulateTextureMenu(rootDescription, isSelected, onSelect);
+					return;
+				end
+				for _, t in ipairs(AuraDataAddon.Cooldown_Textures) do
+					rootDescription:CreateRadio(t.name, function() return isSelected(t.key); end, function() onSelect(t.key); end, t.key);
+				end
+			end,
+			getText = function()
+				if AuraDataAddon.GetTextureDisplayText then
+					return AuraDataAddon.GetTextureDisplayText(AuraDataAddon.textureKey);
+				end
+				return AuraDataAddon.GetCurrentTextureConfig().name;
 			end,
 			getValue = function() return AuraDataAddon.textureKey; end,
 			setValue = function(val)
