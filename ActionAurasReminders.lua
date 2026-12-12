@@ -1017,6 +1017,7 @@ local UNKNOWN_ICON = 134400;
 
 local HINT_TEXT = "[PH] Highlights an action button while an aura is missing or while the action is ready.";
 local EMPTY_TEXT = "[PH] No reminders added yet.";
+local NO_RESULTS_TEXT = "[PH] No results found.";
 
 function GetActionDisplay(entry)
 	local id = entry.actionID;
@@ -1052,6 +1053,21 @@ local function JoinIDs(list)
 	return table.concat(list or {}, ", ");
 end
 
+local function EntryMatchesQuery(entry, name, query)
+	if name and name:lower():find(query, 1, true) then
+		return true;
+	end
+	for _, auraName in ipairs(GetAuraNames(entry)) do
+		if auraName:lower():find(query, 1, true) then
+			return true;
+		end
+	end
+	if IsValidID(entry.actionID) and tostring(entry.actionID):find(query, 1, true) then
+		return true;
+	end
+	return false;
+end
+
 local HEADER_HEIGHT = 24;
 
 local CATEGORIES = {
@@ -1076,14 +1092,17 @@ local function BuildRows(owner)
 		buckets[category.key] = {};
 	end
 
+	local query = owner.SearchBox and owner.SearchBox:GetQuery() or "";
 	for index, entry in ipairs(GetReminderList()) do
 		local name = GetActionDisplay(entry);
-		table.insert(buckets[GetEntryCategory(entry)], {
-			entry = entry,
-			owner = owner,
-			sortName = name or "",
-			index = index,
-		});
+		if query == "" or EntryMatchesQuery(entry, name, query) then
+			table.insert(buckets[GetEntryCategory(entry)], {
+				entry = entry,
+				owner = owner,
+				sortName = name or "",
+				index = index,
+			});
+		end
 	end
 
 	local rows = {};
@@ -2218,23 +2237,29 @@ local function CreateRemindersContainer(parent)
 	container:SetAllPoints(parent.Inset);
 	container:Hide();
 
+	local bar = AuraDataAddon.TabBar;
+
 	local addButton = CreateFrame("Button", nil, container, "UIPanelButtonTemplate");
 	addButton:SetSize(110, 22);
-	addButton:SetPoint("TOPRIGHT", container, "TOPRIGHT", -8, -4);
+	addButton:SetPoint("TOPRIGHT", parent, "TOPRIGHT", bar.RIGHT, bar.TOP + 1);
 	addButton:SetText("[PH] Add Reminder");
 	container.AddButton = addButton;
+	addButton:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText(HINT_TEXT, 1, 1, 1, 1, true);
+		GameTooltip:Show();
+	end);
+	addButton:SetScript("OnLeave", function()
+		GameTooltip:Hide();
+	end);
 
-	local hint = container:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
-	hint:SetPoint("TOPLEFT", container, "TOPLEFT", 12, -6);
-	hint:SetPoint("RIGHT", addButton, "LEFT", -6, 0);
-	hint:SetJustifyH("LEFT");
-	hint:SetWordWrap(true);
-	hint:SetTextColor(GRAY_FONT_COLOR:GetRGB());
-	hint:SetText(HINT_TEXT);
+	local searchBox = AuraDataAddon.CreateTabSearchBox(parent, container);
+	searchBox:SetPoint("TOPRIGHT", addButton, "TOPLEFT", -8, -1);
+	container.SearchBox = searchBox;
 
 	local scrollBox = CreateFrame("Frame", nil, container, "WowScrollBoxList");
-	scrollBox:SetPoint("TOPLEFT", 5, -34);
-	scrollBox:SetPoint("BOTTOMRIGHT", -20, 5);
+	scrollBox:SetPoint("TOPLEFT", 6, -6);
+	scrollBox:SetPoint("BOTTOMRIGHT", -20, 6);
 
 	local scrollBar = CreateFrame("EventFrame", nil, container, "MinimalScrollBar");
 	scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 10, 0);
@@ -2249,7 +2274,9 @@ local function CreateRemindersContainer(parent)
 
 	local emptyText = container:CreateFontString(nil, "OVERLAY", "GameFontDisable");
 	emptyText:SetPoint("CENTER", scrollBox, "CENTER", 0, 0);
-	emptyText:SetText(EMPTY_TEXT);
+	emptyText:SetWidth(240);
+	emptyText:SetJustifyH("CENTER");
+	emptyText:SetText(EMPTY_TEXT .. "\n\n" .. HINT_TEXT);
 
 	local scrollView = CreateScrollBoxListLinearView();
 	ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, scrollView);
@@ -2270,8 +2297,17 @@ local function CreateRemindersContainer(parent)
 	function container.Refresh()
 		local rows = BuildRows(container);
 		scrollView:SetDataProvider(CreateDataProvider(rows), ScrollBoxConstants.RetainScrollPosition);
+		if searchBox:GetQuery() ~= "" then
+			emptyText:SetText(NO_RESULTS_TEXT);
+		else
+			emptyText:SetText(EMPTY_TEXT .. "\n\n" .. HINT_TEXT);
+		end
 		emptyText:SetShown(#rows == 0);
 	end
+
+	searchBox:SetQueryHandler(function()
+		container.Refresh();
+	end);
 
 	function container.Changed()
 		container.Refresh();
@@ -2313,6 +2349,9 @@ local function CreateRemindersContainer(parent)
 	end
 
 	addButton:SetScript("OnClick", function()
+		if searchBox:GetQuery() ~= "" then
+			searchBox:SetText("");
+		end
 		local entry = CreateReminderEntry();
 		table.insert(GetReminderList(), entry);
 		PlaySoundFile(567487);

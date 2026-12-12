@@ -701,16 +701,13 @@ local function CreateAppearanceOptionsContainer(parent)
 	container:SetAllPoints(parent.Inset);
 	container:Hide();
 
-	local searchBox = CreateFrame("EditBox", nil, container, "SearchBoxTemplate");
-	searchBox:SetPoint("TOPLEFT", container, "TOPLEFT", 65, 0);
-	searchBox:SetPoint("TOPRIGHT", container, "TOPRIGHT", -25, 0);
-	searchBox:SetHeight(20);
-	searchBox:SetAutoFocus(false);
+	local searchBox = AuraDataAddon.CreateTabSearchBox(parent, container);
+	searchBox:SetPoint("TOPRIGHT", parent, "TOPRIGHT", AuraDataAddon.TabBar.RIGHT, AuraDataAddon.TabBar.TOP);
 	container.SearchBox = searchBox;
 
 	local scrollBox = CreateFrame("Frame", nil, container, "WowScrollBoxList");
-	scrollBox:SetPoint("TOPLEFT", 5, -25);
-	scrollBox:SetPoint("BOTTOMRIGHT", -20, 5);
+	scrollBox:SetPoint("TOPLEFT", 6, -6);
+	scrollBox:SetPoint("BOTTOMRIGHT", -20, 6);
 
 	local scrollBar = CreateFrame("EventFrame", nil, container, "MinimalScrollBar");
 	scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 10, 0);
@@ -983,17 +980,7 @@ local function CreateAppearanceOptionsContainer(parent)
 		scrollView:SetDataProvider(CreateDataProvider(filtered));
 	end
 
-	searchBox:HookScript("OnTextChanged", function(self)
-		self.t = 0;
-		self:SetScript("OnUpdate", function(self, elapsed)
-			self.t = self.t + elapsed;
-			if self.t >= 0.2 then
-				self.t = 0;
-				self:SetScript("OnUpdate", nil);
-				FilterAppearanceSettings();
-			end
-		end);
-	end);
+	searchBox:SetQueryHandler(FilterAppearanceSettings);
 
 	container.Refresh = FilterAppearanceSettings;
 	FilterAppearanceSettings();
@@ -1012,6 +999,10 @@ local function InitializeAppearanceTab(settingsFrame)
 	end
 	if settingsFrame.FilterDropdown then
 		settingsFrame.FilterDropdown:SetParent(aurasContentContainer);
+	end
+
+	if settingsFrame.SearchBox then
+		settingsFrame.SearchBox:SetParent(aurasContentContainer);
 	end
 
 	AppearancePreviewFrame = CreateAppearancePreviewFrame(settingsFrame);

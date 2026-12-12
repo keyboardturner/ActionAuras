@@ -465,7 +465,7 @@ end
 function AuraSettingsCategoryMixin:BeginEntries(entries)
 	self.entries = entries;
 
-	local totalButtons = #entries + (self.newEntry and 1 or 0);
+	local totalButtons = #entries + ((self.newEntry and not self.searching) and 1 or 0);
 	local numRows = math.ceil(totalButtons / ICONS_PER_ROW);
 	local contentHeight = (numRows > 0) and (numRows * (ICON_SIZE + ICON_PADDING) - ICON_PADDING) or 0;
 	self.Content:SetHeight(math.max(contentHeight, 1));
@@ -514,10 +514,19 @@ function AuraSettingsCategoryMixin:TrimButtons(count)
 	end
 end
 
-function AuraSettingsCategoryMixin:SetCollapsed(collapsed)
-	self.collapsed = collapsed;
+function AuraSettingsCategoryMixin:IsCollapsedForDisplay()
+	return self.collapsed and not self.searching;
+end
+
+function AuraSettingsCategoryMixin:UpdateCollapsedDisplay()
+	local collapsed = self:IsCollapsedForDisplay();
 	self.Header:UpdateCollapsedState(collapsed);
 	self.Content:SetShown(not collapsed);
+end
+
+function AuraSettingsCategoryMixin:SetCollapsed(collapsed)
+	self.collapsed = collapsed;
+	self:UpdateCollapsedDisplay();
 
 	if self.owner then
 		self.owner:Layout();
@@ -528,7 +537,7 @@ function AuraSettingsCategoryMixin:SetCollapsed(collapsed)
 end
 
 function AuraSettingsCategoryMixin:GetSectionHeight()
-	if self.collapsed then
+	if self:IsCollapsedForDisplay() then
 		return self.Header:GetHeight();
 	end
 	return self.Header:GetHeight() + CONTENT_TOP_PADDING + self.Content:GetHeight();
@@ -2042,8 +2051,35 @@ function AuraBuildTask:AddDataPhases()
 	end);
 end
 
+local function EntryMatchesQuery(entry, query)
+	if entry.name and entry.name:lower():find(query, 1, true) then
+		return true;
+	end
+	if entry.auraName and entry.auraName:lower():find(query, 1, true) then
+		return true;
+	end
+	for _, id in ipairs({ entry.spellID or 0, entry.itemID or 0, entry.auraID or 0 }) do
+		if type(id) == "number" and id > 0 and tostring(id):find(query, 1, true) then
+			return true;
+		end
+	end
+	return false;
+end
+
+local function FilterEntriesByQuery(entries, query)
+	local filtered = {};
+	for _, entry in ipairs(entries) do
+		if EntryMatchesQuery(entry, query) then
+			table.insert(filtered, entry);
+		end
+	end
+	return filtered;
+end
+
 function AuraBuildTask:AddPlacementPhase(categoryData)
 	local frame = self.frame;
+	local query = frame.searchQuery or "";
+	local searching = query ~= "";
 
 	local entriesByKey = {};
 	for _, def in ipairs(categoryData) do
@@ -2054,13 +2090,17 @@ function AuraBuildTask:AddPlacementPhase(categoryData)
 	local jobs = {};
 	for _, category in ipairs(frame.categories) do
 		local entries = entriesByKey[category.key] or {};
-		local shouldBuild = not category.collapsed or (selectedEntry ~= nil and selectedEntry.categoryKey == category.key);
+		if searching then
+			entries = FilterEntriesByQuery(entries, query);
+		end
+		local searchHidden = searching and #entries == 0;
+		local shouldBuild = not searchHidden and (searching or not category.collapsed or (selectedEntry ~= nil and selectedEntry.categoryKey == category.key));
 
-		table.insert(jobs, { op = "begin", category = category, entries = entries });
+		table.insert(jobs, { op = "begin", category = category, entries = entries, searching = searching, searchHidden = searchHidden });
 
 		local slot = 0;
 		if shouldBuild then
-			if category.newEntry then
+			if category.newEntry and not searching then
 				slot = slot + 1;
 				table.insert(jobs, { op = "place", category = category, slot = slot, entry = category.newEntry });
 			end
@@ -2078,7 +2118,10 @@ function AuraBuildTask:AddPlacementPhase(categoryData)
 		if job.op == "place" then
 			category:PlaceEntry(job.slot, job.entry);
 		elseif job.op == "begin" then
+			category.searching = job.searching;
+			category.searchHidden = job.searchHidden;
 			category:BeginEntries(job.entries);
+			category:UpdateCollapsedDisplay();
 		else
 			category:TrimButtons(job.slot);
 			category.built = job.built;
@@ -2257,6 +2300,17 @@ end
 function AuraSettingsFrameMixin:FinishBuild()
 	self:Layout();
 	self:RestoreSelection();
+
+	if self.NoResultsText then
+		local anyVisible = false;
+		for _, category in ipairs(self.categories) do
+			if not category.searchHidden then
+				anyVisible = true;
+				break;
+			end
+		end
+		self.NoResultsText:SetShown(not anyVisible);
+	end
 
 	local callbacks = self.buildCallbacks;
 	self.buildCallbacks = {};
@@ -2472,29 +2526,75 @@ function AuraSettingsFrameMixin:ClearSelection()
 	end
 end
 
+local LIST_PADDING = 5;
+
 function AuraSettingsFrameMixin:Layout()
 	local scrollChild = self.ScrollFrame.ScrollChild;
 	local previous;
 	local totalHeight = 0;
 
 	for _, category in ipairs(self.categories) do
-		category:ClearAllPoints();
-		if previous then
-			category:SetPoint("TOPLEFT", previous, "BOTTOMLEFT", 0, -SECTION_SPACING);
-			category:SetPoint("TOPRIGHT", previous, "BOTTOMRIGHT", 0, -SECTION_SPACING);
+		if category.searchHidden then
+			category:Hide();
 		else
-			category:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, 0);
-			category:SetPoint("TOPRIGHT", scrollChild, "TOPRIGHT", 0, 0);
+			category:Show();
+			category:ClearAllPoints();
+			if previous then
+				category:SetPoint("TOPLEFT", previous, "BOTTOMLEFT", 0, -SECTION_SPACING);
+				category:SetPoint("TOPRIGHT", previous, "BOTTOMRIGHT", 0, -SECTION_SPACING);
+			else
+				category:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", LIST_PADDING, -LIST_PADDING);
+				category:SetPoint("TOPRIGHT", scrollChild, "TOPRIGHT", -LIST_PADDING, -LIST_PADDING);
+			end
+
+			local sectionHeight = category:GetSectionHeight();
+			category:SetHeight(sectionHeight);
+
+			totalHeight = totalHeight + sectionHeight + SECTION_SPACING;
+			previous = category;
 		end
-
-		local sectionHeight = category:GetSectionHeight();
-		category:SetHeight(sectionHeight);
-
-		totalHeight = totalHeight + sectionHeight + SECTION_SPACING;
-		previous = category;
 	end
 
-	scrollChild:SetHeight(math.max(totalHeight, 1));
+	scrollChild:SetHeight(math.max(totalHeight + LIST_PADDING, 1));
+end
+
+AuraDataAddon.TabBar = {
+	LEFT = 68,
+	TOP = -33,
+	RIGHT = -14,
+	SEARCH_WIDTH = 110,
+};
+local SEARCH_DEBOUNCE = 0.2;
+
+function AuraDataAddon.CreateTabSearchBox(settingsFrame, parent)
+	local bar = AuraDataAddon.TabBar;
+	local searchBox = CreateFrame("EditBox", nil, parent, "SearchBoxTemplate");
+	searchBox:SetPoint("TOPLEFT", settingsFrame, "TOPLEFT", bar.LEFT, bar.TOP);
+	searchBox:SetHeight(20);
+	searchBox:SetAutoFocus(false);
+
+	function searchBox:GetQuery()
+		return strtrim(self:GetText()):lower();
+	end
+
+	function searchBox:SetQueryHandler(handler)
+		self.queryHandler = handler;
+	end
+
+	searchBox:HookScript("OnTextChanged", function(self)
+		self.debounce = 0;
+		self:SetScript("OnUpdate", function(box, elapsed)
+			box.debounce = box.debounce + elapsed;
+			if box.debounce >= SEARCH_DEBOUNCE then
+				box:SetScript("OnUpdate", nil);
+				if box.queryHandler then
+					box.queryHandler(box:GetQuery());
+				end
+			end
+		end);
+	end);
+
+	return searchBox;
 end
 
 AuraSettingsFrame = CreateFrame("Frame", "ActionAurasSettingsFrame", UIParent, "PortraitFrameTemplate");
@@ -2522,10 +2622,30 @@ inset:SetPoint("TOPLEFT", AuraSettingsFrame, "TOPLEFT", 8, -60);
 inset:SetPoint("BOTTOMRIGHT", AuraSettingsFrame, "BOTTOMRIGHT", -8, 8);
 AuraSettingsFrame.Inset = inset;
 
+if inset.Bg then
+	inset.Bg:Hide();
+end
+if inset.NineSlice then
+	inset.NineSlice:Hide();
+end
+
+local noResultsText = inset:CreateFontString(nil, "OVERLAY", "GameFontDisable");
+noResultsText:SetPoint("CENTER", inset, "CENTER", 0, 0);
+noResultsText:SetText("[PH] No results found.");
+noResultsText:Hide();
+AuraSettingsFrame.NoResultsText = noResultsText;
+
 local scrollFrame = CreateFrame("ScrollFrame", nil, inset);
-scrollFrame:SetPoint("TOPLEFT", inset, "TOPLEFT", 4, -4);
-scrollFrame:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -26, 4);
+scrollFrame:SetPoint("TOPLEFT", inset, "TOPLEFT", 6, -6);
+scrollFrame:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -20, 6);
 AuraSettingsFrame.ScrollFrame = scrollFrame;
+
+local scrollBackground = inset:CreateTexture(nil, "BACKGROUND", nil, -2);
+scrollBackground:SetPoint("TOPLEFT", scrollFrame, "TOPLEFT", -2, 2);
+scrollBackground:SetPoint("BOTTOMRIGHT", scrollFrame, "BOTTOMRIGHT", 2, -2);
+scrollBackground:SetAtlas("GO-bg-Group");
+scrollBackground:SetTextureSliceMargins(10, 10, 10, 10);
+scrollBackground:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched);
 
 local scrollChild = CreateFrame("Frame", nil, scrollFrame);
 scrollChild:SetSize(1, 1);
@@ -2533,8 +2653,8 @@ scrollFrame:SetScrollChild(scrollChild);
 scrollFrame.ScrollChild = scrollChild;
 
 local scrollBar = CreateFrame("EventFrame", nil, AuraSettingsFrame, "MinimalScrollBar");
-scrollBar:SetPoint("TOPRIGHT", inset, "TOPRIGHT", -6, -6);
-scrollBar:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -6, 6);
+scrollBar:SetPoint("TOPLEFT", scrollFrame, "TOPRIGHT", 10, 0);
+scrollBar:SetPoint("BOTTOMLEFT", scrollFrame, "BOTTOMRIGHT", 10, 0);
 ScrollUtil.InitScrollFrameWithScrollBar(scrollFrame, scrollBar);
 AuraSettingsFrame.ScrollBar = scrollBar;
 
@@ -2594,6 +2714,14 @@ filterDropdown:SetupMenu(function(dropdown, rootDescription)
 end);
 
 AuraSettingsFrame.FilterDropdown = filterDropdown;
+
+local auraSearchBox = AuraDataAddon.CreateTabSearchBox(AuraSettingsFrame, AuraSettingsFrame);
+auraSearchBox:SetPoint("TOPRIGHT", filterDropdown, "TOPLEFT", -8, -1);
+auraSearchBox:SetQueryHandler(function(query)
+	AuraSettingsFrame.searchQuery = query;
+	AuraSettingsFrame:RebuildList(nil, true);
+end);
+AuraSettingsFrame.SearchBox = auraSearchBox;
 
 AuraSettingsFrame:SetMovable(true);
 AuraSettingsFrame:EnableMouse(true);

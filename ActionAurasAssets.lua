@@ -13,6 +13,8 @@ local MAX_PATH_LENGTH = 260;
 local UNKNOWN_ICON = 134400;
 local HINT_TEXT = "[PH] Enter a texture file path or file ID, then press Enter.";
 local EMPTY_TEXT = "[PH] No custom assets added yet.";
+local NO_RESULTS_TEXT = "[PH] No results found.";
+local STATUS_DURATION = 6;
 local ERROR_INVALID = "[PH] Invalid file path or file ID.";
 local ERROR_DUPLICATE = "[PH] That asset is already in the list.";
 local ERROR_UNKNOWN = "[PH] File not found. Files added while the game is running require a /reload.";
@@ -717,12 +719,34 @@ local function SetupShiftDelete(button, label, onDelete, disableWhenIdle)
 	Update();
 end
 
+local function EntryMatchesQuery(entry, query)
+	if entry.name and tostring(entry.name):lower():find(query, 1, true) then
+		return true;
+	end
+	if entry.texture and tostring(entry.texture):lower():find(query, 1, true) then
+		return true;
+	end
+	return false;
+end
+
 local function BuildRows(owner)
+	local query = owner.SearchBox and owner.SearchBox:GetQuery() or "";
 	local rows = {};
 	for _, group in ipairs(AuraDataAddon.GetAssetGroups()) do
-		table.insert(rows, { isHeader = true, title = group.title, count = #group.entries });
-		for _, entry in ipairs(group.entries) do
-			table.insert(rows, { entry = entry, owner = owner });
+		local entries = group.entries;
+		if query ~= "" then
+			entries = {};
+			for _, entry in ipairs(group.entries) do
+				if EntryMatchesQuery(entry, query) then
+					table.insert(entries, entry);
+				end
+			end
+		end
+		if query == "" or #entries > 0 then
+			table.insert(rows, { isHeader = true, title = group.title, count = #entries });
+			for _, entry in ipairs(entries) do
+				table.insert(rows, { entry = entry, owner = owner });
+			end
 		end
 	end
 	return rows;
@@ -840,36 +864,66 @@ local function CreateAssetsContainer(parent)
 	container:SetAllPoints(parent.Inset);
 	container:Hide();
 
+	local bar = AuraDataAddon.TabBar;
+
 	local addButton = CreateFrame("Button", nil, container, "UIPanelButtonTemplate");
 	addButton:SetSize(60, 22);
-	addButton:SetPoint("TOPRIGHT", container, "TOPRIGHT", -8, -4);
+	addButton:SetPoint("TOPRIGHT", parent, "TOPRIGHT", bar.RIGHT, bar.TOP + 1);
 	addButton:SetText("[PH] Add");
 	container.AddButton = addButton;
+	local searchBox = AuraDataAddon.CreateTabSearchBox(parent, container);
+	searchBox:SetWidth(bar.SEARCH_WIDTH);
+	container.SearchBox = searchBox;
 
 	local editBox = CreateFrame("EditBox", nil, container, "InputBoxTemplate");
 	editBox:SetHeight(20);
-	editBox:SetPoint("TOPLEFT", container, "TOPLEFT", 12, -5);
-	editBox:SetPoint("RIGHT", addButton, "LEFT", -6, 0);
+	editBox:SetPoint("TOPLEFT", searchBox, "TOPRIGHT", 12, 0);
+	editBox:SetPoint("TOPRIGHT", addButton, "TOPLEFT", -8, -1);
 	editBox:SetAutoFocus(false);
 	editBox:SetMaxLetters(MAX_PATH_LENGTH);
 	container.EditBox = editBox;
 
-	local statusText = container:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
-	statusText:SetPoint("TOPLEFT", container, "TOPLEFT", 12, -30);
-	statusText:SetPoint("RIGHT", container, "RIGHT", -12, 0);
+	local statusFrame = CreateFrame("Frame", nil, container);
+	statusFrame:SetFrameLevel(container:GetFrameLevel() + 20);
+	statusFrame:SetHeight(32);
+	statusFrame:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", 6, 6);
+	statusFrame:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -22, 6);
+	statusFrame:Hide();
+
+	local statusBackground = statusFrame:CreateTexture(nil, "BACKGROUND");
+	statusBackground:SetAllPoints();
+	statusBackground:SetColorTexture(0, 0, 0, 0.8);
+
+	local statusText = statusFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
+	statusText:SetPoint("LEFT", statusFrame, "LEFT", 8, 0);
+	statusText:SetPoint("RIGHT", statusFrame, "RIGHT", -8, 0);
 	statusText:SetJustifyH("LEFT");
-	statusText:SetWordWrap(false);
+	statusText:SetWordWrap(true);
+	statusText:SetMaxLines(2);
 	container.StatusText = statusText;
+	local statusTimer;
 
 	local function SetStatus(text, color)
-		statusText:SetText(text or "");
+		if statusTimer then
+			statusTimer:Cancel();
+			statusTimer = nil;
+		end
+		if not text or text == "" or text == HINT_TEXT then
+			statusFrame:Hide();
+			return;
+		end
+		statusText:SetText(text);
 		statusText:SetTextColor((color or GRAY_FONT_COLOR):GetRGB());
+		statusFrame:Show();
+		statusTimer = C_Timer.NewTimer(STATUS_DURATION, function()
+			statusTimer = nil;
+			statusFrame:Hide();
+		end);
 	end
-	SetStatus(HINT_TEXT);
 
 	local scrollBox = CreateFrame("Frame", nil, container, "WowScrollBoxList");
-	scrollBox:SetPoint("TOPLEFT", 5, -50);
-	scrollBox:SetPoint("BOTTOMRIGHT", -20, 5);
+	scrollBox:SetPoint("TOPLEFT", 6, -6);
+	scrollBox:SetPoint("BOTTOMRIGHT", -20, 6);
 
 	local scrollBar = CreateFrame("EventFrame", nil, container, "MinimalScrollBar");
 	scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 10, 0);
@@ -906,6 +960,10 @@ local function CreateAssetsContainer(parent)
 		emptyText:SetShown(#rows == 0);
 	end
 
+searchBox:SetQueryHandler(function()
+		container.Refresh();
+	end);
+
 	local function SubmitAsset()
 		local text = editBox:GetText();
 		if strtrim(text) == "" then
@@ -917,6 +975,9 @@ local function CreateAssetsContainer(parent)
 		if success then
 			PlaySoundFile(567487);
 			editBox:SetText("");
+			if searchBox:GetQuery() ~= "" then
+				searchBox:SetText("");
+			end
 			SetStatus(string.format("[PH] Added: %s", GetAssetName(result)), GREEN_FONT_COLOR);
 			container.Refresh();
 		else
@@ -939,6 +1000,8 @@ local function CreateAssetsContainer(parent)
 		AddPathLines(GameTooltip, "Interface\\AddOns\\MyAddon\\Texture\\Border.png", 1, 1, 1);
 		GameTooltip:AddLine(" ");
 		GameTooltip:AddLine("[PH] A numeric file ID also works.", 0.7, 0.7, 0.7, true);
+		GameTooltip:AddLine(" ");
+		GameTooltip:AddLine(HINT_TEXT, 0.7, 0.7, 0.7, true);
 		GameTooltip:Show();
 	end);
 	editBox:SetScript("OnLeave", function()
@@ -950,6 +1013,7 @@ local function CreateAssetsContainer(parent)
 	end);
 	container:SetScript("OnHide", function()
 		editBox:ClearFocus();
+		SetStatus(nil);
 	end);
 
 	AuraDataAddon.RefreshAssetsUI = function()
