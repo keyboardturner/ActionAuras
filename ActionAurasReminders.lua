@@ -814,14 +814,21 @@ local function IsActionKnown(entry)
 	return C_SpellBook.IsSpellKnown(entry.actionID) and true or false;
 end
 
+local function GetReminderIconTexture(entry)
+	if entry.advanced and entry.advCustomIcon and entry.advIconTexture then
+		return entry.advIconTexture;
+	end
+	local _, texture = GetActionDisplay(entry);
+	return texture or 134400;
+end
+
 local function ApplyPartIcon(part, entry, target, show)
 	if show then
 		if not part.icon then
 			part.icon = part.clip:CreateTexture(nil, "BACKGROUND");
 			part.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93);
 		end
-		local _, texture = GetActionDisplay(entry);
-		part.icon:SetTexture(texture or 134400);
+		part.icon:SetTexture(GetReminderIconTexture(entry));
 		part.icon:ClearAllPoints();
 		part.icon:SetPoint("TOPLEFT", target, "TOPLEFT");
 		part.icon:SetPoint("BOTTOMRIGHT", target, "BOTTOMRIGHT");
@@ -913,7 +920,7 @@ local function ApplyReminders()
 				if part.target ~= target or part.alertSignature ~= alertSignature then
 					ApplyAlertStyle(part.clip, part.targets, entry, target);
 				end
-				ApplyPartIcon(part, entry, target, isAdvanced and entry.advIcon == true);
+				ApplyPartIcon(part, entry, target, isAdvanced and (entry.advIcon == true or entry.advCustomIcon == true));
 
 				part.entry = entry;
 				part.button = button;
@@ -1005,7 +1012,7 @@ local EDITOR_GAP = 3;
 local EDITOR_ICON_SIZE = 32;
 local PREVIEW_SIZE = 44;
 local CONTENT_WIDTH = EDITOR_WIDTH - 42;
-local CONTENT_HEIGHT = 690;
+local CONTENT_HEIGHT = 720;
 local UNKNOWN_ICON = 134400;
 
 local HINT_TEXT = "[PH] Highlights an action button while an aura is missing or while the action is ready.";
@@ -1283,6 +1290,101 @@ local function CreateTooltipHook(frame, text)
 	end);
 end
 
+local function UseIconBrowser(popup)
+	local api = _G.LRPMediaIconBrowserAPI;
+	if not api or not api.CreateBrowser then
+		return;
+	end
+
+	local borderBox = popup.BorderBox;
+	local browser = popup.iconBrowser;
+	if not browser then
+		browser = api.CreateBrowser(borderBox);
+		browser:ClearAllPoints();
+		browser:SetPoint("TOPLEFT", borderBox.IconSelectorEditBox, "BOTTOMLEFT", -5, -10);
+		browser:SetPoint("BOTTOMRIGHT", borderBox, "BOTTOMRIGHT", -5, 40);
+		popup.iconBrowser = browser;
+	end
+
+	if not popup.IconSelector.initialized then
+		popup.IconSelector:Init();
+	end
+	popup.IconSelector:Hide();
+	borderBox.IconTypeDropdown:Hide();
+	borderBox.IconSelectionText:Hide();
+	borderBox.SelectedIconArea.SelectedIconText.SelectedIconDescription:Hide();
+	browser:SetShown(not borderBox.IconDragArea:IsShown());
+end
+
+local function CreateIconPicker(parent, onAccept, onClose)
+	local popup = CreateFrame("Frame", "ActionAurasIconPickerFrame", parent, "IconSelectorPopupFrameTemplate");
+	popup:Hide();
+	popup:SetPoint("TOPLEFT", parent, "TOPRIGHT", EDITOR_GAP, 0);
+	popup:SetFrameStrata("DIALOG");
+	popup:SetToplevel(true);
+	popup:SetClampedToScreen(true);
+
+	local borderBox = popup.BorderBox;
+	local editBox = borderBox.IconSelectorEditBox;
+	editBox:SetScript("OnTextChanged", nil);
+	editBox:Hide();
+	borderBox.EditBoxHeaderText:SetText("[PH] Choose an Icon");
+
+	local selectedButton = borderBox.SelectedIconArea.SelectedIconButton;
+
+	function popup:UpdateStateFromCursorType()
+		IconSelectorPopupFrameTemplateMixin.UpdateStateFromCursorType(self);
+		UseIconBrowser(self);
+	end
+
+	popup:SetScript("OnShow", function(self)
+		IconSelectorPopupFrameTemplateMixin.OnShow(self);
+		borderBox.OkayButton:Enable();
+
+		self.iconDataProvider = CreateAndInitFromMixin(IconDataProviderMixin, IconDataProviderExtraType.Spellbook);
+		selectedButton:SetIconTexture(self.initialIcon);
+		self:SetIconFilter(IconSelectorPopupFrameIconFilterTypes.All);
+
+		self.IconSelector:SetSelectedCallback(function(_, icon)
+			selectedButton:SetIconTexture(icon);
+			self:SetSelectedIconText();
+		end);
+		self.IconSelector:SetSelectionsDataProvider(
+			GenerateClosure(self.GetIconByIndex, self),
+			GenerateClosure(self.GetNumIcons, self));
+		self.IconSelector:SetSelectedIndex(self:GetIndexOfIcon(self.initialIcon));
+		self.IconSelector:ScrollToSelectedIndex();
+		self:SetSelectedIconText();
+	end);
+
+	popup:SetScript("OnHide", function(self)
+		IconSelectorPopupFrameTemplateMixin.OnHide(self);
+		if self.iconDataProvider then
+			self.iconDataProvider:Release();
+			self.iconDataProvider = nil;
+		end
+		self.entry = nil;
+		onClose();
+	end);
+
+	function popup:OkayButton_OnClick()
+		local entry, icon = self.entry, selectedButton:GetIconTexture();
+		if entry and icon then
+			onAccept(entry, icon);
+		end
+		self:Hide();
+	end
+
+	function popup:Open(entry)
+		self:Hide();
+		self.entry = entry;
+		self.initialIcon = entry.advIconTexture or GetReminderIconTexture(entry);
+		self:Show();
+	end
+
+	return popup;
+end
+
 local function CreateReminderEditor(settingsFrame, owner)
 	local editor = CreateFrame("Frame", "ActionAuraReminderEditFrame", settingsFrame, "DialogBorderTemplate");
 	editor:SetPoint("TOPLEFT", settingsFrame, "TOPRIGHT", EDITOR_GAP, 0);
@@ -1386,7 +1488,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 	CreateTooltipHook(advancedCheckbox, "[PH] Places this reminder anywhere on the screen instead of on an action button. It is shown even if the action is not on your bars.");
 
 	local advancedRow = CreateFrame("Frame", nil, content);
-	advancedRow:SetSize(CONTENT_WIDTH - 4, 52);
+	advancedRow:SetSize(CONTENT_WIDTH - 4, 80);
 	advancedRow:SetPoint("TOPLEFT", advancedCheckbox, "BOTTOMLEFT", 6, -4);
 	advancedRow:Hide();
 
@@ -1412,7 +1514,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 	local _, advancedYEdit = CreateOffsetEditBox("Y", advancedXEdit, 12, 48, 8, "[PH] Offset from the center of the screen.");
 
 	local scaleLabel = CreateLabel(advancedRow, "[PH] Scale");
-	scaleLabel:SetPoint("BOTTOMLEFT", advancedRow, "BOTTOMLEFT", 0, 4);
+	scaleLabel:SetPoint("LEFT", advancedRow, "TOPLEFT", 0, -40);
 	local advancedScaleEdit = CreateFrame("EditBox", nil, advancedRow, "InputBoxTemplate");
 	advancedScaleEdit:SetSize(44, 20);
 	advancedScaleEdit:SetPoint("LEFT", scaleLabel, "RIGHT", 10, 0);
@@ -1423,6 +1525,19 @@ local function CreateReminderEditor(settingsFrame, owner)
 	local advancedIconCheckbox = CreateCheckbox(advancedRow, "[PH] Show Icon");
 	advancedIconCheckbox:SetPoint("LEFT", advancedScaleEdit, "RIGHT", 12, 0);
 	CreateTooltipHook(advancedIconCheckbox, "[PH] Draws the action's icon underneath the alert.");
+
+	local customIconCheckbox = CreateCheckbox(advancedRow, "[PH] Custom Icon");
+	customIconCheckbox:SetPoint("LEFT", advancedRow, "TOPLEFT", -4, -66);
+	CreateTooltipHook(customIconCheckbox, "[PH] Draws an icon of your choice underneath the alert instead of the action's icon.");
+
+	local customIconButton = CreateFrame("Button", nil, advancedRow);
+	customIconButton:SetSize(26, 26);
+	customIconButton:SetPoint("LEFT", customIconCheckbox.Label, "RIGHT", 8, 0);
+	customIconButton.Icon = customIconButton:CreateTexture(nil, "ARTWORK");
+	customIconButton.Icon:SetAllPoints();
+	customIconButton.Icon:SetTexCoord(0.07, 0.93, 0.07, 0.93);
+	customIconButton:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD");
+	CreateTooltipHook(customIconButton, "[PH] Click to choose an icon.");
 
 	-- separator
 	local separator = CreateFrame("Frame", nil, content);
@@ -1519,7 +1634,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 		end
 		local name, texture = GetActionDisplay(entry);
 		icon:SetTexture(texture or UNKNOWN_ICON);
-		previewIcon:SetTexture(texture or UNKNOWN_ICON);
+		previewIcon:SetTexture(GetReminderIconTexture(entry));
 		nameText:SetText(name or "[PH] New Reminder");
 
 		local names = GetAuraNames(entry);
@@ -1587,6 +1702,8 @@ local function CreateReminderEditor(settingsFrame, owner)
 			advancedScaleEdit:SetCursorPosition(0);
 		end
 		advancedIconCheckbox:SetChecked(entry.advIcon == true);
+		customIconCheckbox:SetChecked(entry.advCustomIcon == true);
+		customIconButton.Icon:SetTexture(entry.advIconTexture or UNKNOWN_ICON);
 	end
 
 	function editor:RefreshModeControls()
@@ -1605,6 +1722,9 @@ local function CreateReminderEditor(settingsFrame, owner)
 	end
 
 	function editor:SetEntry(entry)
+		if self.IconPicker.entry ~= entry then
+			self.IconPicker:Hide();
+		end
 		self.entry = entry;
 		if not entry then
 			return;
@@ -1964,6 +2084,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 		else
 			AuraDataAddon.SetAdvancedUnlocked(nil);
 			entry.advanced = nil;
+			editor.IconPicker:Hide();
 		end
 		editor:RefreshAdvancedControls();
 		Changed();
@@ -2028,7 +2149,49 @@ local function CreateReminderEditor(settingsFrame, owner)
 			return;
 		end
 		editor.entry.advIcon = self:GetChecked() and true or nil;
+		if editor.entry.advIcon then
+			editor.entry.advCustomIcon = nil;
+		end
+		editor:RefreshAdvancedControls();
+		editor:RefreshHeader();
 		QueueApply();
+	end);
+
+	local function UseCustomIcon(entry, icon)
+		entry.advIconTexture = icon;
+		entry.advCustomIcon = true;
+		entry.advIcon = nil;
+		QueueApply();
+	end
+
+	local iconPicker = CreateIconPicker(editor, UseCustomIcon, function()
+		editor:RefreshAdvancedControls();
+		editor:RefreshHeader();
+	end);
+	editor.IconPicker = iconPicker;
+
+	customIconCheckbox:SetScript("OnClick", function(self)
+		local entry = editor.entry;
+		if editor.suppress or not entry then
+			return;
+		end
+		if not self:GetChecked() then
+			entry.advCustomIcon = nil;
+			iconPicker:Hide();
+		elseif entry.advIconTexture then
+			UseCustomIcon(entry, entry.advIconTexture);
+		else
+			iconPicker:Open(entry);
+		end
+		editor:RefreshAdvancedControls();
+		editor:RefreshHeader();
+		QueueApply();
+	end);
+
+	customIconButton:SetScript("OnClick", function()
+		if editor.entry then
+			iconPicker:Open(editor.entry);
+		end
 	end);
 
 	AuraDataAddon.RegisterAdvancedListener(function()
@@ -2043,6 +2206,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 		advancedXEdit:ClearFocus();
 		advancedYEdit:ClearFocus();
 		advancedScaleEdit:ClearFocus();
+		editor.IconPicker:Hide();
 		AuraDataAddon.SetAdvancedUnlocked(nil);
 	end);
 
