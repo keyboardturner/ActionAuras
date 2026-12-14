@@ -1,4 +1,5 @@
 local AddonName, AuraDataAddon = ...;
+local L = AuraDataAddon.L;
 local debugAA = false;
 AuraDataAddon.debugAA = debugAA;
 
@@ -44,42 +45,42 @@ AuraDataAddon.auraY = 0;
 local Cooldown_Textures = {
 	{
 		key = "ActionAurasDefault",
-		name = "[PH] Action Auras Default",
+		name = L["ActionAuras_Texture_Default"],
 		texture = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_White.png",
 	},
 	{
 		key = "ActionAurasRounded",
-		name = "[PH] Action Auras Rounded",
+		name = L["ActionAuras_Texture_Rounded"],
 		texture = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_Rounded.png",
 	},
 	{
 		key = "ActionAurasSquare",
-		name = "[PH] Action Auras Square",
+		name = L["ActionAuras_Texture_Square"],
 		texture = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_Square.png",
 	},
 	{
 		key = "ActionAurasCircle",
-		name = "[PH] Action Auras Circle",
+		name = L["ActionAuras_Texture_Circle"],
 		texture = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_Circle.png",
 	},
 	{
 		key = "ActionAurasOcto",
-		name = "[PH] Action Auras Octagon",
+		name = L["ActionAuras_Texture_Octagon"],
 		texture = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_Octo.png",
 	},
 	{
 		key = "SquareMask",
-		name = "[PH] SquareMask",
+		name = L["SquareMask"],
 		texture = 4733159,
 	},
 	{
 		key = "PerksSquareGoldMask",
-		name = "[PH] PerksSquareGoldMask",
+		name = L["PerksSquareGoldMask"],
 		texture = 6715404,
 	},
 	{
 		key = "CircleMask",
-		name = "[PH] CircleMask",
+		name = L["CircleMask"],
 		texture = 3528314,
 	},
 	{
@@ -839,10 +840,10 @@ Sounds.ReminderSpec = {
 
 -- some temp sound examples, will add more later
 Sounds.Presets = {
-	{ name = "[PH] None", file = false },
-	--{ name = "[PH] glyph_minorcreate", file = 567487 },
-	--{ name = "[PH] glyph_majordestroy", file = 567410 },
-	--{ name = "[PH] babymurloc_clickable_04", file = 657586 },
+	{ name = L["None"], file = false },
+	--{ name = L["glyph_minorcreate"], file = 567487 },
+	--{ name = L["glyph_majordestroy"], file = 567410 },
+	--{ name = L["babymurloc_clickable_04"], file = 657586 },
 };
 
 local soundRegistrations = {}; -- [owner] = { unit, auraIDs, entry, spec, ids, signature, dirty }
@@ -1339,8 +1340,8 @@ local function CreateNudgeButton(anchor, mover, def)
 	button:SetScript("OnHide", Release);
 	button:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Nudge", 1, 1, 1);
-		GameTooltip:AddLine("[PH] Hold Shift to move further.", 0.7, 0.7, 0.7, true);
+		GameTooltip:SetText(L["Nudge"], 1, 1, 1);
+		GameTooltip:AddLine(L["Hold Shift to move further."], 0.7, 0.7, 0.7, true);
 		GameTooltip:Show();
 	end);
 	button:SetScript("OnLeave", function()
@@ -1393,7 +1394,7 @@ local function CreateAdvancedAnchor()
 	end);
 	mover:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Drag to move", 1, 1, 1);
+		GameTooltip:SetText(L["Dragtomove"], 1, 1, 1);
 		GameTooltip:Show();
 	end);
 	mover:SetScript("OnLeave", function()
@@ -1434,7 +1435,7 @@ local function CreateAdvancedAnchor()
 	end);
 	handle:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Drag to resize", 1, 1, 1);
+		GameTooltip:SetText(L["Dragtoresize"], 1, 1, 1);
 		GameTooltip:Show();
 	end);
 	handle:SetScript("OnLeave", function()

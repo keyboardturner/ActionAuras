@@ -1,4 +1,5 @@
 local AddonName, AuraDataAddon = ...;
+local L = AuraDataAddon.L;
 
 local ROW_HEIGHT = 30;
 local HEADER_HEIGHT = 24;
@@ -11,20 +12,7 @@ local EXTERNAL_KEY_PREFIX = "ext:";
 local CUSTOM_GROUP_ID = "custom";
 local MAX_PATH_LENGTH = 260;
 local UNKNOWN_ICON = 134400;
-local HINT_TEXT = "[PH] Enter a texture file path or file ID, then press Enter.";
-local EMPTY_TEXT = "[PH] No custom assets added yet.";
-local NO_RESULTS_TEXT = "[PH] No results found.";
 local STATUS_DURATION = 6;
-local ERROR_INVALID = "[PH] Invalid file path or file ID.";
-local ERROR_DUPLICATE = "[PH] That asset is already in the list.";
-local ERROR_UNKNOWN = "[PH] File not found. Files added while the game is running require a /reload.";
-
-local CUSTOM_TITLE = "[PH] Custom";
-local ASSETS_MENU_TITLE = "[PH] Assets";
-local FLIPBOOK_SUFFIX = "[PH] Flipbook";
-local REMOVE_TEXT = "[PH] Remove";
-local FORGET_TEXT = "[PH] Forget";
-local HOLD_SHIFT_TEXT = "[PH] Hold Shift to delete";
 
 local API_VERSION = 2;
 
@@ -87,7 +75,7 @@ end
 
 local function GetAssetName(asset)
 	if type(asset) == "number" then
-		return string.format("[PH] File ID %d", asset);
+		return string.format(L["FileID_Value"], asset);
 	end
 	return asset:match("([^\\]+)$") or asset;
 end
@@ -407,7 +395,7 @@ function AuraDataAddon.GetAssetGroups(kind)
 		if not kind or (config.flipbook and "flipbook" or "texture") == kind then
 			local group;
 			if config.isCustom then
-				group = GetGroup(CUSTOM_GROUP_ID, CUSTOM_TITLE, true);
+				group = GetGroup(CUSTOM_GROUP_ID, L["Custom"], true);
 			else
 				group = GetGroup(config.source:lower(), config.source, false);
 			end
@@ -483,9 +471,9 @@ function AuraDataAddon.FillPreviewTooltip(tooltip, spec)
 	tooltip:SetText(spec.name or "", 1, 1, 1, 1, true);
 
 	if spec.isCustom then
-		tooltip:AddLine("[PH] Custom asset", 0.7, 0.7, 0.7, true);
+		tooltip:AddLine(L["CustomAsset"], 0.7, 0.7, 0.7, true);
 	elseif spec.source then
-		tooltip:AddLine(string.format("[PH] Registered by: %s", spec.source), 0.7, 0.7, 0.7, true);
+		tooltip:AddLine(string.format(L["RegisteredBy_Value"], spec.source), 0.7, 0.7, 0.7, true);
 	end
 
 	if spec.showPath and spec.texture ~= nil then
@@ -494,23 +482,23 @@ function AuraDataAddon.FillPreviewTooltip(tooltip, spec)
 
 	local flipbook = spec.flipbook;
 	if flipbook then
-		tooltip:AddLine(string.format("[PH] Flipbook: %d rows x %d columns, %d frames, %.1fs",
+		tooltip:AddLine(string.format(L["Flipbook_RowsColumnsFramesTime"],
 			flipbook.rows, flipbook.columns, flipbook.frames, flipbook.duration), 0.7, 0.7, 0.7, true);
 	end
 
 	if spec.notLoaded then
-		tooltip:AddLine("[PH] The addon that registered this asset is not loaded.", RED_FONT_COLOR:GetRGB());
+		tooltip:AddLine(L["AddonNotLoaded"], RED_FONT_COLOR:GetRGB());
 	end
 
 	if spec.fileMissing then
-		tooltip:AddLine("[PH] File not found.", RED_FONT_COLOR:GetRGB());
+		tooltip:AddLine(L["FileNotFound"], RED_FONT_COLOR:GetRGB());
 	else
 		local markup = BuildPreviewMarkup(spec, flipbook and TOOLTIP_FLIPBOOK_SIZE or TOOLTIP_PREVIEW_SIZE);
 		if markup then
 			tooltip:AddLine(" ");
 			tooltip:AddLine(markup);
 			if flipbook then
-				tooltip:AddLine("[PH] Showing the full flipbook sheet.", 0.5, 0.5, 0.5, true);
+				tooltip:AddLine(L["FullFlipbookSheet"], 0.5, 0.5, 0.5, true);
 			end
 		end
 	end
@@ -543,7 +531,7 @@ function AuraDataAddon.PopulateAssetsMenu(parent, options)
 	end
 
 	parent:CreateDivider();
-	local assetsMenu = parent:CreateButton(options.title or ASSETS_MENU_TITLE);
+	local assetsMenu = parent:CreateButton(options.title or L["Assets"]);
 	for _, group in ipairs(groups) do
 		local submenu = assetsMenu:CreateButton(group.title);
 		submenu:SetScrollMode(300);
@@ -594,13 +582,13 @@ end
 function AuraDataAddon.AddCustomAsset(text)
 	local asset = NormalizeAsset(text);
 	if not asset then
-		return false, ERROR_INVALID;
+		return false, L["InvalidFile"];
 	end
 	if IsDuplicateAsset(asset) then
-		return false, ERROR_DUPLICATE;
+		return false, L["AssetAlreadyListed"];
 	end
 	if not C_UIFileAsset.IsKnownFile(asset) then
-		return false, ERROR_UNKNOWN;
+		return false, L["FileNotFound_Reload"];
 	end
 
 	table.insert(GetAssetList(), asset);
@@ -692,9 +680,9 @@ local function SetupShiftDelete(button, label, onDelete, disableWhenIdle)
 		GameTooltip:SetOwner(button, "ANCHOR_RIGHT");
 		GameTooltip:SetText(GetLabel(), 1, 1, 1);
 		if IsShiftKeyDown() then
-			GameTooltip:AddLine(HOLD_SHIFT_TEXT, GREEN_FONT_COLOR:GetRGB());
+			GameTooltip:AddLine(L["HoldShiftToDelete"], GREEN_FONT_COLOR:GetRGB());
 		else
-			GameTooltip:AddLine(HOLD_SHIFT_TEXT, RED_FONT_COLOR:GetRGB());
+			GameTooltip:AddLine(L["HoldShiftToDelete"], RED_FONT_COLOR:GetRGB());
 		end
 		GameTooltip:Show();
 	end
@@ -772,9 +760,9 @@ end
 local function GetDeleteLabel(row)
 	local entry = row.data and row.data.entry;
 	if entry and not entry.isCustom then
-		return FORGET_TEXT;
+		return L["Forget"];
 	end
-	return REMOVE_TEXT;
+	return L["Remove"];
 end
 
 local function AssetRowInitializer(row, data)
@@ -849,7 +837,7 @@ local function AssetRowInitializer(row, data)
 
 	local text = entry.name;
 	if entry.flipbook then
-		text = text .. GRAY_FONT_COLOR:WrapTextInColorCode(" - " .. FLIPBOOK_SUFFIX);
+		text = text .. GRAY_FONT_COLOR:WrapTextInColorCode(" - " .. L["Flipbook"]);
 	end
 	row.label:SetText(text);
 	if entry.missing then
@@ -869,8 +857,14 @@ local function CreateAssetsContainer(parent)
 	local addButton = CreateFrame("Button", nil, container, "UIPanelButtonTemplate");
 	addButton:SetSize(60, 22);
 	addButton:SetPoint("TOPRIGHT", parent, "TOPRIGHT", bar.RIGHT, bar.TOP + 1);
-	addButton:SetText("[PH] Add");
+	addButton:SetText(L["Add"]);
 	container.AddButton = addButton;
+	addButton:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText(L["Add_TT"], 1, 1, 1, 1, true);
+		GameTooltip:Show();
+	end);
+	addButton:SetScript("OnLeave", GameTooltip_Hide);
 	local searchBox = AuraDataAddon.CreateTabSearchBox(parent, container);
 	searchBox:SetWidth(bar.SEARCH_WIDTH);
 	container.SearchBox = searchBox;
@@ -908,7 +902,7 @@ local function CreateAssetsContainer(parent)
 			statusTimer:Cancel();
 			statusTimer = nil;
 		end
-		if not text or text == "" or text == HINT_TEXT then
+		if not text or text == "" or text == L["EnterTexture"] then
 			statusFrame:Hide();
 			return;
 		end
@@ -938,7 +932,7 @@ local function CreateAssetsContainer(parent)
 
 	local emptyText = container:CreateFontString(nil, "OVERLAY", "GameFontDisable");
 	emptyText:SetPoint("CENTER", scrollBox, "CENTER", 0, 0);
-	emptyText:SetText(EMPTY_TEXT);
+	emptyText:SetText(L["NoCustomAssets"]);
 
 	local scrollView = CreateScrollBoxListLinearView();
 	ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, scrollView);
@@ -967,7 +961,7 @@ searchBox:SetQueryHandler(function()
 	local function SubmitAsset()
 		local text = editBox:GetText();
 		if strtrim(text) == "" then
-			SetStatus(HINT_TEXT);
+			SetStatus(L["EnterTexture"]);
 			return;
 		end
 
@@ -978,7 +972,7 @@ searchBox:SetQueryHandler(function()
 			if searchBox:GetQuery() ~= "" then
 				searchBox:SetText("");
 			end
-			SetStatus(string.format("[PH] Added: %s", GetAssetName(result)), GREEN_FONT_COLOR);
+			SetStatus(string.format(L["Added_Value"], GetAssetName(result)), GREEN_FONT_COLOR);
 			container.Refresh();
 		else
 			SetStatus(result, RED_FONT_COLOR);
@@ -989,19 +983,19 @@ searchBox:SetQueryHandler(function()
 	editBox:SetScript("OnEnterPressed", SubmitAsset);
 	editBox:HookScript("OnTextChanged", function(self, userInput)
 		if userInput then
-			SetStatus(HINT_TEXT);
+			SetStatus(L["EnterTexture"]);
 		end
 	end);
 	editBox:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Examples:", 1, 1, 1);
+		GameTooltip:SetText(L["Examples"], 1, 1, 1);
 		AddPathLines(GameTooltip, "Interface\\Textures\\CoolTexture.blp", 1, 1, 1);
 		GameTooltip:AddLine(" ");
 		AddPathLines(GameTooltip, "Interface\\AddOns\\MyAddon\\Texture\\Border.png", 1, 1, 1);
 		GameTooltip:AddLine(" ");
-		GameTooltip:AddLine("[PH] A numeric file ID also works.", 0.7, 0.7, 0.7, true);
+		GameTooltip:AddLine(L["NumericFileID"], 0.7, 0.7, 0.7, true);
 		GameTooltip:AddLine(" ");
-		GameTooltip:AddLine(HINT_TEXT, 0.7, 0.7, 0.7, true);
+		GameTooltip:AddLine(L["EnterTexture"], 0.7, 0.7, 0.7, true);
 		GameTooltip:Show();
 	end);
 	editBox:SetScript("OnLeave", function()

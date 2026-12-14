@@ -1,4 +1,5 @@
 local AddonName, AuraDataAddon = ...;
+local L = AuraDataAddon.L;
 local debugAA = AuraDataAddon.debugAA;
 
 local requestedItems = {};
@@ -19,36 +20,31 @@ local SELECTED_TEXTURE_PADDING = 1;
 local CUSTOMIZATION_FRAME_WIDTH = 300;
 local CUSTOMIZATION_FRAME_GAP = 3;
 local CUSTOMIZATION_ICON_SIZE = 32;
-local USE_ACTIVE_PROFILE_TEXT = "[PH] Use Active Profile";
-local DEFAULT_DURATION_TEXT = "[PH] Aura Duration";
-local CUSTOM_DURATION_TEXT = "[PH] Custom Duration";
 local FALLBACK_CUSTOM_DURATION = 10;
 local MAX_CUSTOM_DURATION = 86400;
 local AuraSettingsFrame;
 local AreRestrictionsActive = AuraDataAddon.AreRestrictionsActive;
 local TOTEM_CATEGORY_KEY = "totems";
 local OTHER_CATEGORY_KEY = "other";
-local AUTO_TOTEM_SLOT_TEXT = "[PH] Automatic";
 local TOTEM_SLOT_NAMES = {
-	[1] = "[PH] Fire",
-	[2] = "[PH] Earth",
-	[3] = "[PH] Water",
-	[4] = "[PH] Air",
+	[1] = L["Fire"],
+	[2] = L["Earth"],
+	[3] = L["Water"],
+	[4] = L["Air"],
 };
 
 local DATA_STEP_MAX = 500;
 local DATA_STEP_DIVISOR = 20;
 local PLACE_STEP = 25;
 local PROGRESS_SHOW_DELAY = 0.15;
-local LOADING_TEXT = "[PH] Loading entries... %d%%";
 local ITEM_REFRESH_DEBOUNCE = 0.3;
 
 local CATEGORY_DEFS = {
-	{ key = "selfBuffs", title = "[PH] Self Buffs" },
-	{ key = "targetDebuffs", title = "[PH] Target Debuffs" },
-	{ key = TOTEM_CATEGORY_KEY, title = "[PH] Totems" },
-	{ key = "items", title = "[PH] Items" },
-	{ key = OTHER_CATEGORY_KEY, title = "[PH] Other" },
+	{ key = "selfBuffs", title = L["SelfBuffs"] },
+	{ key = "targetDebuffs", title = L["TargetDebuffs"] },
+	{ key = TOTEM_CATEGORY_KEY, title = L["Totems"] },
+	{ key = "items", title = L["Items"] },
+	{ key = OTHER_CATEGORY_KEY, title = L["Other"] },
 };
 
 local function CreateCustomSpellEntry(categoryKey, auraID)
@@ -65,7 +61,7 @@ local function CreateCustomSpellEntry(categoryKey, auraID)
 end
 
 StaticPopupDialogs["ACTIONAURAS_RESTORE_CLASS_DEFAULTS"] = {
-	text = "[PH] Restore default auras for your current class? Custom auras and other classes will be preserved.",
+	text = L["RestoreClassDefaultsPrompt"],
 	button1 = YES,
 	button2 = NO,
 	OnAccept = function()
@@ -74,7 +70,7 @@ StaticPopupDialogs["ACTIONAURAS_RESTORE_CLASS_DEFAULTS"] = {
 			if AuraSettingsFrame then
 				AuraSettingsFrame:Refresh();
 			end
-			print("[PH] ActionAuras: Class default auras restored.");
+			print(L["ClassDefaultsRestored"]);
 		end
 	end,
 	timeout = 0,
@@ -143,9 +139,6 @@ local SOUND_ICON_SIZE = 16;
 
 local ADVANCED_ICON_ATLAS = "uitools-icon-settings";
 local ADVANCED_ICON_SIZE = 16;
-local ADVANCED_MODE_TEXT = "[PH] Advanced Mode";
-local ADVANCED_UNLOCK_TEXT = "[PH] Unlock";
-local ADVANCED_LOCK_TEXT = "[PH] Lock";
 local MAX_ADVANCED_OFFSET = 5000;
 
 local function EntryPlaysSound(entry)
@@ -270,7 +263,7 @@ function AuraSettingsIconButtonMixin:OnClick(button)
 
 	if button == "RightButton" then
 		MenuUtil.CreateContextMenu(self, function(owner, rootDescription)
-			local deleteOption = rootDescription:CreateButton("[PH] Delete", function()
+			local deleteOption = rootDescription:CreateButton(L["Delete"], function()
 				if not IsShiftKeyDown() then
 					return MenuResponse.Open;
 				end
@@ -279,16 +272,16 @@ function AuraSettingsIconButtonMixin:OnClick(button)
 				end
 			end);
 			deleteOption:SetTooltip(function(tooltip)
-				GameTooltip_SetTitle(tooltip, "[PH] Hold Shift to delete");
+				GameTooltip_SetTitle(tooltip, L["HoldShiftToDelete"]);
 			end);
 		end);
 		return;
 	end
 
 	if entry.itemID and debugAA then
-		print(string.format("[PH] ActionAuras: Item %s (%d)", entry.name, entry.itemID));
+		print(string.format(L["PrintItem_Value"], entry.name, entry.itemID));
 	elseif debugAA then
-		print(string.format("[PH] ActionAuras: Spell %s (%d) - Aura %s (%d)", entry.name, entry.spellID, entry.auraName, entry.auraID));
+		print(string.format(L["PrintSpellAura_Value"], entry.name, entry.spellID, entry.auraName, entry.auraID));
 	end
 
 	if self.owner then
@@ -308,22 +301,22 @@ function AuraSettingsIconButtonMixin:OnEnter()
 
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
 	if entry.isNewButton then
-		GameTooltip:SetText("[PH] Add New Entry", 1, 1, 1);
+		GameTooltip:SetText(L["AddNewEntry"], 1, 1, 1);
 	elseif entry.itemID and type(entry.itemID) == "number" then
 		GameTooltip:SetItemByID(entry.itemID);
 	elseif entry.spellID and type(entry.spellID) == "number" then
 		GameTooltip:SetSpellByID(entry.spellID);
 	else
-		GameTooltip:SetText(entry.name or "[PH] Placeholder Action", 1, 1, 1);
+		GameTooltip:SetText(entry.name or L["PlaceholderAction"], 1, 1, 1);
 	end
 
 	GameTooltip:AddLine(" ");
-	GameTooltip:AddLine("[PH] Click to edit", 0.5, 0.8, 1);
-	GameTooltip:AddLine("[PH] Shift-click to enable / disable", 0.5, 0.8, 1);
+	GameTooltip:AddLine(L["ClickToEdit"], 0.5, 0.8, 1);
+	GameTooltip:AddLine(L["ShiftClickToggle"], 0.5, 0.8, 1);
 
 	if not entry.isNewButton and entry.dbEntry and entry.dbEntry.advanced then
 		GameTooltip:AddLine(" ");
-		GameTooltip:AddLine(ADVANCED_MODE_TEXT, 0.3, 0.7, 1.0);
+		GameTooltip:AddLine(L["AdvancedMode"], 0.3, 0.7, 1.0);
 	end
 	GameTooltip:Show();
 end
@@ -447,7 +440,7 @@ function AuraSettingsCategoryMixin:Init(owner, titleBase, startCollapsed, hideNe
 			isNewButton = true,
 			categoryKey = self.key,
 			atlas = "cdm-empty",
-			name = "[PH] Add New Entry",
+			name = L["AddNewEntry"],
 		};
 	end
 
@@ -591,7 +584,7 @@ function AuraCustomizationFrameMixin:SetEntry(entry)
 	self.Name:SetText(entry.name);
 
 	if entry.rank and entry.rank > 0 then
-		self.RankLabel:SetText(string.format("[PH] Rank %d", entry.rank));
+		self.RankLabel:SetText(string.format(L["Rank_Value"], entry.rank));
 		self.RankLabel:Show();
 	else
 		self.RankLabel:Hide();
@@ -611,12 +604,12 @@ function AuraCustomizationFrameMixin:SetEntry(entry)
 	self:RefreshAdvancedUI();
 
 	local actionID = entry.spellID or entry.itemID or 0;
-	self.ActionLabel:SetText(string.format("[PH] Targeted Action: %s", entry.name));
+	self.ActionLabel:SetText(string.format(L["TargetedAction_Value"], entry.name));
 	
 	self.ActionEditBox:SetText((type(actionID) == "number" and actionID > 0) and tostring(actionID) or "");
 
 	local auraCount = entry.auras and #entry.auras or 0;
-	self.AuraLabel:SetText(string.format("[PH] Tracked Auras (%d)", auraCount));
+	self.AuraLabel:SetText(string.format(L["TrackedAuras_Value"], auraCount));
 	self:RefreshAuraEditBoxText();
 
 	if self.AuraListFrame:IsShown() then
@@ -643,7 +636,7 @@ function AuraCustomizationFrameMixin:OnActionEditBoxChanged()
 
 		local name = C_Item.GetItemNameByID(newActionID);
 		local icon = C_Item.GetItemIconByID(newActionID);
-		self.entry.name = name or (type(newActionID) == "number" and newActionID < 900000 and string.format("[PH] Item #%d", newActionID) or "[PH] New Item");
+		self.entry.name = name or (type(newActionID) == "number" and newActionID < 900000 and string.format(L["ItemIndex_Value"], newActionID) or L["NewItem"]);
 		self.entry.icon = icon or 134400;
 
 		if self.entry.wrapper then
@@ -674,7 +667,7 @@ function AuraCustomizationFrameMixin:OnActionEditBoxChanged()
 		self.entry.spellID = newActionID;
 
 		local name, icon = GetSpellDisplayInfo(newActionID);
-		self.entry.name = name or (type(newActionID) == "number" and newActionID < 900000 and string.format("[PH] Spell #%d", newActionID) or "[PH] New Spell");
+		self.entry.name = name or (type(newActionID) == "number" and newActionID < 900000 and string.format(L["SpellIndex_Value"], newActionID) or L["NewSpell"]);
 		self.entry.icon = icon or 134400;
 
 		if self.entry.wrapper then
@@ -699,7 +692,7 @@ function AuraCustomizationFrameMixin:OnActionEditBoxChanged()
 
 	self.Icon:SetTexture(self.entry.icon);
 	self.Name:SetText(self.entry.name);
-	self.ActionLabel:SetText(string.format("[PH] Targeted Action: %s", self.entry.name));
+	self.ActionLabel:SetText(string.format(L["TargetedAction_Value"], self.entry.name));
 
 	if self.owner then
 		self.owner:Refresh();
@@ -718,9 +711,9 @@ function AuraCustomizationFrameMixin:SetAuraList(newAuras)
 
 	self.entry.auraID = self.entry.auras[1] or 0;
 	local auraName = GetSpellDisplayInfo(self.entry.auraID);
-	self.entry.auraName = auraName or (self.entry.auraID > 0 and string.format("[PH] Aura #%d", self.entry.auraID) or "[PH] New Aura");
+	self.entry.auraName = auraName or (self.entry.auraID > 0 and string.format(L["AuraIndex_Value"], self.entry.auraID) or L["NewAura"]);
 
-	self.AuraLabel:SetText(string.format("[PH] Tracked Auras (%d)", #self.entry.auras));
+	self.AuraLabel:SetText(string.format(L["TrackedAuras_Value"], #self.entry.auras));
 
 	if self.entry.dbEntry then
 		self.entry.dbEntry.auras = self.entry.auras;
@@ -778,7 +771,7 @@ end
 
 function AuraCustomizationFrameMixin:RefreshProfileDropdown()
 	if not self.ProfileDropdown then return; end
-	self.ProfileDropdown:SetDefaultText(GetValidEntryProfile(self.entry) or USE_ACTIVE_PROFILE_TEXT);
+	self.ProfileDropdown:SetDefaultText(GetValidEntryProfile(self.entry) or L["UseActiveProfile"]);
 	self.ProfileDropdown:GenerateMenu();
 end
 
@@ -934,7 +927,7 @@ function AuraCustomizationFrameMixin:RefreshDurationUI()
 	end
 
 	local custom = self:GetCustomDuration();
-	self.DurationDropdown:SetDefaultText(custom and CUSTOM_DURATION_TEXT or DEFAULT_DURATION_TEXT);
+	self.DurationDropdown:SetDefaultText(custom and L["CustomDuration"] or L["AuraDuration"]);
 	self.DurationDropdown:GenerateMenu();
 
 	local isCustomSelected = self:IsCustomDurationSelected();
@@ -979,9 +972,9 @@ function AuraCustomizationFrameMixin:RefreshDurationUI()
 
 	local premade = self:GetPremadeDuration();
 	if custom or premade then
-		self.DurationHint:SetText("[PH] Shows a timer each time you successfully cast this spell instead of tracking an aura.");
+		self.DurationHint:SetText(L["CastTimerDesc"]);
 	else
-		self.DurationHint:SetText("[PH] Track the aura duration.");
+		self.DurationHint:SetText(L["TrackAuraDurationDesc"]);
 	end
 
 	self:RefreshTotemSlotUI();
@@ -1027,7 +1020,7 @@ function AuraCustomizationFrameMixin:RefreshTotemSlotUI()
 	self.ProfileLabel:ClearAllPoints();
 	if available then
 		local slot = self:GetTotemSlot();
-		self.TotemSlotDropdown:SetDefaultText(slot and TOTEM_SLOT_NAMES[slot] or AUTO_TOTEM_SLOT_TEXT);
+		self.TotemSlotDropdown:SetDefaultText(slot and TOTEM_SLOT_NAMES[slot] or L["Automatic"]);
 		self.TotemSlotDropdown:GenerateMenu();
 		self.ProfileLabel:SetPoint("TOPLEFT", self.TotemSlotHint, "BOTTOMLEFT", 0, -14);
 	elseif self.DurationHint:IsShown() then
@@ -1149,7 +1142,7 @@ function AuraCustomizationFrameMixin:RefreshAdvancedUI()
 	if not enabled then return; end
 
 	local isUnlocked = AuraDataAddon.GetAdvancedUnlocked() == dbEntry;
-	self.AdvancedMoveButton:SetText(isUnlocked and ADVANCED_LOCK_TEXT or ADVANCED_UNLOCK_TEXT);
+	self.AdvancedMoveButton:SetText(isUnlocked and L["Lock"] or L["Unlock"]);
 	self.AdvancedMoveButton:SetEnabled(not AreRestrictionsActive());
 	if not self.AdvancedXEditBox:HasFocus() then
 		self.AdvancedXEditBox:SetText(string.format("%g", dbEntry.advX or 0));
@@ -1164,6 +1157,17 @@ function AuraCustomizationFrameMixin:RefreshAdvancedUI()
 		self.AdvancedScaleEditBox:SetCursorPosition(0);
 	end
 	self.AdvancedIconCheckbox:SetChecked(dbEntry.advIcon == true);
+end
+
+local function HookTooltip(frame, text)
+	frame:HookScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText(text, 1, 1, 1, 1, true);
+		GameTooltip:Show();
+	end);
+	frame:HookScript("OnLeave", function()
+		GameTooltip:Hide();
+	end);
 end
 
 local function CreateCustomizationFrame(parent)
@@ -1201,7 +1205,7 @@ local function CreateCustomizationFrame(parent)
 	actionLabel:SetPoint("TOPLEFT", icon, "BOTTOMLEFT", 0, -16);
 	actionLabel:SetPoint("RIGHT", customizationFrame, "RIGHT", -16, 0);
 	actionLabel:SetJustifyH("LEFT");
-	actionLabel:SetText("[PH] Targeted Action: None");
+	actionLabel:SetText(L["TargetedActionNone"]);
 	customizationFrame.ActionLabel = actionLabel;
 
 	local actionEditBox = CreateFrame("EditBox", nil, customizationFrame, "InputBoxTemplate");
@@ -1217,7 +1221,7 @@ local function CreateCustomizationFrame(parent)
 	end);
 	actionEditBox:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Helpful tip here.", 1, 1, 1, 1, true);
+		GameTooltip:SetText(L["HelpfulTip"], 1, 1, 1, 1, true);
 		GameTooltip:Show();
 	end);
 	actionEditBox:SetScript("OnLeave", function(self)
@@ -1238,12 +1242,13 @@ local function CreateCustomizationFrame(parent)
 		end
 	end);
 	customizationFrame.AuraListBtn = auraListBtn;
+	HookTooltip(auraListBtn, L["TrackedAurasList_TT"]);
 
 	local auraLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
 	auraLabel:SetPoint("LEFT", auraListBtn, "RIGHT", 4, 0);
 	auraLabel:SetPoint("RIGHT", customizationFrame, "RIGHT", -16, 0);
 	auraLabel:SetJustifyH("LEFT");
-	auraLabel:SetText("[PH] Tracked Auras (0)");
+	auraLabel:SetText(L["TrackedAurasZero"]);
 	customizationFrame.AuraLabel = auraLabel;
 
 	local auraListFrame = CreateFrame("Frame", "ActionAuraListFrame", customizationFrame);
@@ -1273,7 +1278,7 @@ local function CreateCustomizationFrame(parent)
 	end);
 	listEditBox:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Type an Aura Spell ID to add it to the list.", 1, 1, 1, 1, true);
+		GameTooltip:SetText(L["AddAuraIDSingleDesc"], 1, 1, 1, 1, true);
 		GameTooltip:Show();
 	end);
 	listEditBox:SetScript("OnLeave", function(self)
@@ -1326,7 +1331,8 @@ local function CreateCustomizationFrame(parent)
 				text:SetPoint("LEFT", icon, "RIGHT", 4, 0);
 				text:SetPoint("RIGHT", row, "RIGHT", 0, 0);
 				text:SetJustifyH("LEFT");
-				
+				HookTooltip(delBtn, L["Remove"]);
+
 				row.delBtn = delBtn;
 				row.icon = icon;
 				row.text = text;
@@ -1386,7 +1392,7 @@ local function CreateCustomizationFrame(parent)
 	end);
 	auraEditBox:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Type an Aura Spell ID separated by commas to add it to the list.", 1, 1, 1, 1, true);
+		GameTooltip:SetText(L["AddAuraIDCommaDesc"], 1, 1, 1, 1, true);
 		GameTooltip:Show();
 	end);
 	auraEditBox:SetScript("OnLeave", function(self)
@@ -1400,7 +1406,7 @@ local function CreateCustomizationFrame(parent)
 	
 	disableCheckbox.Text = disableCheckbox:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
 	disableCheckbox.Text:SetPoint("LEFT", disableCheckbox, "RIGHT", 4, 0);
-	disableCheckbox.Text:SetText("[PH] Disable Tracking");
+	disableCheckbox.Text:SetText(L["DisableTracking"]);
 	
 	disableCheckbox:SetScript("OnClick", function(self)
 		if customizationFrame.suppressEvents or not customizationFrame.entry then return end
@@ -1417,20 +1423,21 @@ local function CreateCustomizationFrame(parent)
 		end
 	end);
 	customizationFrame.DisableCheckbox = disableCheckbox;
+	HookTooltip(disableCheckbox, L["DisableTracking_TT"]);
 
 	local advancedCheckbox = CreateFrame("CheckButton", nil, customizationFrame, "UICheckButtonTemplate");
 	advancedCheckbox:SetSize(24, 24);
 	advancedCheckbox:SetPoint("LEFT", disableCheckbox.Text, "RIGHT", 12, 0);
 	advancedCheckbox.Text = advancedCheckbox:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
 	advancedCheckbox.Text:SetPoint("LEFT", advancedCheckbox, "RIGHT", 4, 0);
-	advancedCheckbox.Text:SetText(ADVANCED_MODE_TEXT);
+	advancedCheckbox.Text:SetText(L["AdvancedMode"]);
 	advancedCheckbox:SetScript("OnClick", function(self)
 		customizationFrame:SetAdvancedEnabled(self:GetChecked());
 	end);
 	advancedCheckbox:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText(ADVANCED_MODE_TEXT, 1, 1, 1);
-		GameTooltip:AddLine("[PH] Places this entry anywhere on the screen instead of on an action button. It is shown even if the action is not on your bars.", nil, nil, nil, true);
+		GameTooltip:SetText(L["AdvancedMode"], 1, 1, 1);
+		GameTooltip:AddLine(L["AdvancedModeEntryDesc"], nil, nil, nil, true);
 		GameTooltip:Show();
 	end);
 	advancedCheckbox:SetScript("OnLeave", function()
@@ -1448,13 +1455,13 @@ local function CreateCustomizationFrame(parent)
 	local moveButton = CreateFrame("Button", nil, advancedRow, "UIPanelButtonTemplate");
 	moveButton:SetSize(90, 22);
 	moveButton:SetPoint("TOPLEFT", advancedRow, "TOPLEFT", 0, 0);
-	moveButton:SetText(ADVANCED_UNLOCK_TEXT);
+	moveButton:SetText(L["Unlock"]);
 	moveButton:SetScript("OnClick", function()
 		customizationFrame:ToggleAdvancedUnlock();
 	end);
 	moveButton:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Unlock to drag the entry on screen, then lock it again.", 1, 1, 1, 1, true);
+		GameTooltip:SetText(L["UnlockEntryDesc"], 1, 1, 1, 1, true);
 		GameTooltip:Show();
 	end);
 	moveButton:SetScript("OnLeave", function()
@@ -1484,7 +1491,7 @@ local function CreateCustomizationFrame(parent)
 		end);
 		editBox:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-			GameTooltip:SetText("[PH] Offset from the center of the screen.", 1, 1, 1, 1, true);
+			GameTooltip:SetText(L["CenterOffsetDesc"], 1, 1, 1, 1, true);
 			GameTooltip:Show();
 		end);
 		editBox:SetScript("OnLeave", function()
@@ -1500,7 +1507,7 @@ local function CreateCustomizationFrame(parent)
 
 	local scaleLabel = advancedRow:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
 	scaleLabel:SetPoint("BOTTOMLEFT", advancedRow, "BOTTOMLEFT", 0, 4);
-	scaleLabel:SetText("[PH] Scale");
+	scaleLabel:SetText(L["Scale"]);
 
 	local scaleEditBox = CreateFrame("EditBox", nil, advancedRow, "InputBoxTemplate");
 	scaleEditBox:SetSize(48, 20);
@@ -1519,7 +1526,7 @@ local function CreateCustomizationFrame(parent)
 	end);
 	scaleEditBox:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Size multiplier for this entry (0.25 - 5). You can also drag the corner of the unlocked entry.", 1, 1, 1, 1, true);
+		GameTooltip:SetText(L["EntryScaleDesc"], 1, 1, 1, 1, true);
 		GameTooltip:Show();
 	end);
 	scaleEditBox:SetScript("OnLeave", function()
@@ -1532,14 +1539,14 @@ local function CreateCustomizationFrame(parent)
 	iconCheckbox:SetPoint("LEFT", scaleEditBox, "RIGHT", 14, 0);
 	iconCheckbox.Text = iconCheckbox:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
 	iconCheckbox.Text:SetPoint("LEFT", iconCheckbox, "RIGHT", 4, 0);
-	iconCheckbox.Text:SetText("[PH] Show Icon");
+	iconCheckbox.Text:SetText(L["ShowIcon"]);
 	iconCheckbox:SetScript("OnClick", function(self)
 		customizationFrame:SetAdvancedIconShown(self:GetChecked());
 	end);
 	iconCheckbox:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Show Icon", 1, 1, 1);
-		GameTooltip:AddLine("[PH] Draws the tracked spell's icon inside the border.", nil, nil, nil, true);
+		GameTooltip:SetText(L["ShowIcon"], 1, 1, 1);
+		GameTooltip:AddLine(L["ShowIconEntryDesc"], nil, nil, nil, true);
 		GameTooltip:Show();
 	end);
 	iconCheckbox:SetScript("OnLeave", function()
@@ -1558,21 +1565,22 @@ local function CreateCustomizationFrame(parent)
 
 	local durationLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
 	durationLabel:SetPoint("TOPLEFT", disableCheckbox, "BOTTOMLEFT", 6, -12);
-	durationLabel:SetText("[PH] Timer Duration");
+	durationLabel:SetText(L["TimerDuration"]);
 	customizationFrame.DurationLabel = durationLabel;
 
 	local durationDropdown = CreateFrame("DropdownButton", nil, customizationFrame, "WowStyle1DropdownTemplate");
 	durationDropdown:SetPoint("TOPLEFT", durationLabel, "BOTTOMLEFT", 0, -4);
 	durationDropdown:SetWidth(CUSTOMIZATION_FRAME_WIDTH - 50);
-	durationDropdown:SetDefaultText(DEFAULT_DURATION_TEXT);
+	durationDropdown:SetDefaultText(L["AuraDuration"]);
 	customizationFrame.DurationDropdown = durationDropdown;
+	HookTooltip(durationDropdown, L["TimerDuration_TT"]);
 
 	durationDropdown:SetupMenu(function(dropdown, rootDescription)
 		local currentEntry = customizationFrame.entry;
 		local isTotemEntry = currentEntry and (currentEntry.categoryKey == TOTEM_CATEGORY_KEY
 			or (currentEntry.dbEntry and currentEntry.dbEntry.totem == true));
 		if not isTotemEntry then
-			rootDescription:CreateRadio(DEFAULT_DURATION_TEXT,
+			rootDescription:CreateRadio(L["AuraDuration"],
 				function() return not customizationFrame:IsCustomDurationSelected(); end,
 				function()
 					local dbEntry = customizationFrame:EnsureDBEntry();
@@ -1586,7 +1594,7 @@ local function CreateCustomizationFrame(parent)
 				end
 			);
 		end
-		rootDescription:CreateRadio(CUSTOM_DURATION_TEXT,
+		rootDescription:CreateRadio(L["CustomDuration"],
 			function() return customizationFrame:IsCustomDurationSelected(); end,
 			function()
 				local dbEntry = customizationFrame:EnsureDBEntry();
@@ -1617,7 +1625,7 @@ local function CreateCustomizationFrame(parent)
 	end);
 	durationEditBox:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Timer length in seconds.", 1, 1, 1, 1, true);
+		GameTooltip:SetText(L["TimerDurationDesc"], 1, 1, 1, 1, true);
 		GameTooltip:Show();
 	end);
 	durationEditBox:SetScript("OnLeave", function()
@@ -1628,7 +1636,7 @@ local function CreateCustomizationFrame(parent)
 
 	local durationUnit = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
 	durationUnit:SetPoint("LEFT", durationEditBox, "RIGHT", 6, 0);
-	durationUnit:SetText("[PH] seconds");
+	durationUnit:SetText(L["Seconds"]);
 	durationUnit:Hide();
 	customizationFrame.DurationUnit = durationUnit;
 
@@ -1641,19 +1649,20 @@ local function CreateCustomizationFrame(parent)
 
 	local totemSlotLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
 	totemSlotLabel:SetPoint("TOPLEFT", durationHint, "BOTTOMLEFT", 0, -14);
-	totemSlotLabel:SetText("[PH] Totem Slot");
+	totemSlotLabel:SetText(L["TotemSlot"]);
 	totemSlotLabel:Hide();
 	customizationFrame.TotemSlotLabel = totemSlotLabel;
 
 	local totemSlotDropdown = CreateFrame("DropdownButton", nil, customizationFrame, "WowStyle1DropdownTemplate");
 	totemSlotDropdown:SetPoint("TOPLEFT", totemSlotLabel, "BOTTOMLEFT", 0, -4);
 	totemSlotDropdown:SetWidth(CUSTOMIZATION_FRAME_WIDTH - 50);
-	totemSlotDropdown:SetDefaultText(AUTO_TOTEM_SLOT_TEXT);
+	totemSlotDropdown:SetDefaultText(L["Automatic"]);
 	totemSlotDropdown:Hide();
 	customizationFrame.TotemSlotDropdown = totemSlotDropdown;
+	HookTooltip(totemSlotDropdown, L["TotemSlotDesc"]);
 
 	totemSlotDropdown:SetupMenu(function(dropdown, rootDescription)
-		rootDescription:CreateRadio(AUTO_TOTEM_SLOT_TEXT,
+		rootDescription:CreateRadio(L["Automatic"],
 			function()
 				return customizationFrame:GetTotemSlot() == nil;
 			end,
@@ -1679,20 +1688,21 @@ local function CreateCustomizationFrame(parent)
 	totemSlotHint:SetPoint("RIGHT", customizationFrame, "RIGHT", -16, 0);
 	totemSlotHint:SetJustifyH("LEFT");
 	totemSlotHint:SetWordWrap(true);
-	totemSlotHint:SetText("[PH] Pins this totem to its element slot so multiple totems placed together are matched correctly.");
+	totemSlotHint:SetText(L["TotemSlotDesc"]);
 	totemSlotHint:Hide();
 	customizationFrame.TotemSlotHint = totemSlotHint;
 
 	local profileLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
 	profileLabel:SetPoint("TOPLEFT", durationHint, "BOTTOMLEFT", 0, -14);
-	profileLabel:SetText("[PH] Appearance Profile");
+	profileLabel:SetText(L["AppearanceProfile"]);
 	customizationFrame.ProfileLabel = profileLabel;
 
 	local profileDropdown = CreateFrame("DropdownButton", nil, customizationFrame, "WowStyle1DropdownTemplate");
 	profileDropdown:SetPoint("TOPLEFT", profileLabel, "BOTTOMLEFT", 0, -4);
 	profileDropdown:SetWidth(CUSTOMIZATION_FRAME_WIDTH - 50);
-	profileDropdown:SetDefaultText(USE_ACTIVE_PROFILE_TEXT);
+	profileDropdown:SetDefaultText(L["UseActiveProfile"]);
 	customizationFrame.ProfileDropdown = profileDropdown;
+	HookTooltip(profileDropdown, L["AppearanceProfileDesc"]);
 
 	profileDropdown:SetupMenu(function(dropdown, rootDescription)
 		rootDescription:SetScrollMode(300);
@@ -1701,7 +1711,7 @@ local function CreateCustomizationFrame(parent)
 			return GetValidEntryProfile(customizationFrame.entry);
 		end
 
-		rootDescription:CreateRadio(USE_ACTIVE_PROFILE_TEXT,
+		rootDescription:CreateRadio(L["UseActiveProfile"],
 			function() return GetCurrent() == nil; end,
 			function() customizationFrame:SetEntryProfile(nil); end
 		);
@@ -1721,30 +1731,32 @@ local function CreateCustomizationFrame(parent)
 	profileHint:SetPoint("RIGHT", customizationFrame, "RIGHT", -16, 0);
 	profileHint:SetJustifyH("LEFT");
 	profileHint:SetWordWrap(true);
-	profileHint:SetText("[PH] Overrides the active appearance profile for this entry only.");
+	profileHint:SetText(L["AppearanceProfileDesc"]);
 	customizationFrame.ProfileHint = profileHint;
 
 	local SOUND_DROPDOWN_WIDTH = math.floor((CUSTOMIZATION_FRAME_WIDTH - 50 - 10) / 2);
 
 	local soundShownLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
 	soundShownLabel:SetPoint("TOPLEFT", profileHint, "BOTTOMLEFT", 0, -14);
-	soundShownLabel:SetText("[PH] Sound When Shown");
+	soundShownLabel:SetText(L["SoundWhenShown"]);
 	customizationFrame.SoundShownLabel = soundShownLabel;
 
 	local soundShownDropdown = CreateFrame("DropdownButton", nil, customizationFrame, "WowStyle1DropdownTemplate");
 	soundShownDropdown:SetPoint("TOPLEFT", soundShownLabel, "BOTTOMLEFT", 0, -4);
 	soundShownDropdown:SetWidth(SOUND_DROPDOWN_WIDTH);
 	customizationFrame.SoundShownDropdown = soundShownDropdown;
+	HookTooltip(soundShownDropdown, L["EntrySoundWhenShown_TT"]);
 
 	local soundHiddenLabel = customizationFrame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
 	soundHiddenLabel:SetPoint("TOPLEFT", soundShownLabel, "TOPLEFT", SOUND_DROPDOWN_WIDTH + 10, 0);
-	soundHiddenLabel:SetText("[PH] Sound When Hidden");
+	soundHiddenLabel:SetText(L["SoundWhenHidden"]);
 	customizationFrame.SoundHiddenLabel = soundHiddenLabel;
 
 	local soundHiddenDropdown = CreateFrame("DropdownButton", nil, customizationFrame, "WowStyle1DropdownTemplate");
 	soundHiddenDropdown:SetPoint("TOPLEFT", soundHiddenLabel, "BOTTOMLEFT", 0, -4);
 	soundHiddenDropdown:SetWidth(SOUND_DROPDOWN_WIDTH);
 	customizationFrame.SoundHiddenDropdown = soundHiddenDropdown;
+	HookTooltip(soundHiddenDropdown, L["EntrySoundWhenHidden_TT"]);
 
 	local function SetupSoundDropdown(dropdown, field)
 		dropdown:SetupMenu(function(_, rootDescription)
@@ -1971,11 +1983,11 @@ function AuraBuildTask:AddDataPhases()
 		local disabled = (type(auraEntry) == "table" and auraEntry.disabled) or false;
 		local entry = {
 			spellID = actionSpellID,
-			name = name or (type(actionSpellID) == "number" and string.format("[PH] Spell #%d", actionSpellID) or "[PH] New Spell"),
+			name = name or (type(actionSpellID) == "number" and string.format(L["SpellIndex_Value"], actionSpellID) or L["NewSpell"]),
 			icon = icon or 134400,
 			auras = auraSpellIDs,
 			auraID = primaryAuraID,
-			auraName = auraName or (primaryAuraID > 0 and string.format("[PH] Aura #%d", primaryAuraID) or "[PH] New Aura"),
+			auraName = auraName or (primaryAuraID > 0 and string.format(L["AuraIndex_Value"], primaryAuraID) or L["NewAura"]),
 			isCustom = isCustom,
 			categoryKey = categoryKey,
 			disabled = disabled,
@@ -2013,11 +2025,11 @@ function AuraBuildTask:AddDataPhases()
 		local disabled = (type(auraEntry) == "table" and auraEntry.disabled) or false;
 		table.insert(isOther and other or items, {
 			itemID = itemID,
-			name = itemName or (type(itemID) == "number" and string.format("[PH] Item #%d", itemID) or "[PH] New Item"),
+			name = itemName or (type(itemID) == "number" and string.format(L["ItemIndex_Value"], itemID) or L["NewItem"]),
 			icon = itemIcon or 134400,
 			auras = auraList,
 			auraID = primaryAuraID,
-			auraName = auraName or (primaryAuraID > 0 and string.format("[PH] Aura #%d", primaryAuraID) or "[PH] New Aura"),
+			auraName = auraName or (primaryAuraID > 0 and string.format(L["AuraIndex_Value"], primaryAuraID) or L["NewAura"]),
 			isCustom = isCustom,
 			categoryKey = isOther and OTHER_CATEGORY_KEY or "items",
 			disabled = disabled,
@@ -2322,7 +2334,7 @@ end
 function AuraSettingsFrameMixin:ShowProgress(progress)
 	local frame = self.ProgressFrame;
 	frame.Bar:SetValue(progress);
-	frame.Text:SetText(string.format(LOADING_TEXT, math.floor(progress * 100)));
+	frame.Text:SetText(string.format(L["LoadingEntries_Value"], math.floor(progress * 100)));
 	frame:Show();
 end
 
@@ -2456,7 +2468,7 @@ function AuraSettingsFrameMixin:DeleteEntry(entry)
 end
 
 function AuraSettingsFrameMixin:OnLoad()
-	self.TitleContainer.TitleText:SetText("[PH] ActionAuras Settings");
+	self.TitleContainer.TitleText:SetText(L["ActionAurasSettings"]);
 	self.PortraitContainer.portrait:SetTexture("Interface\\AddOns\\ActionAuras\\Texture\\ActionAurasIcon_Small.png");
 
 	self.ScrollFrame:SetScript("OnSizeChanged", function(scrollFrame, width)
@@ -2631,7 +2643,7 @@ end
 
 local noResultsText = inset:CreateFontString(nil, "OVERLAY", "GameFontDisable");
 noResultsText:SetPoint("CENTER", inset, "CENTER", 0, 0);
-noResultsText:SetText("[PH] No results found.");
+noResultsText:SetText(L["NoResultsFound"]);
 noResultsText:Hide();
 AuraSettingsFrame.NoResultsText = noResultsText;
 
@@ -2687,10 +2699,10 @@ AuraSettingsFrame.CustomizationFrame = CreateCustomizationFrame(AuraSettingsFram
 
 local filterDropdown = CreateFrame("DropdownButton", nil, AuraSettingsFrame, "WowStyle1DropdownTemplate");
 filterDropdown:SetPoint("TOPRIGHT", AuraSettingsFrame, "TOPRIGHT", -40, -32);
-filterDropdown:SetDefaultText("[PH] Filters");
+filterDropdown:SetDefaultText(L["Filters"]);
 
 filterDropdown:SetupMenu(function(dropdown, rootDescription)
-	rootDescription:CreateCheckbox("[PH] Learned Spells",
+	rootDescription:CreateCheckbox(L["LearnedSpells"],
 		function() return AuraSettingsFrame.filterLearned end,
 		function()
 			AuraSettingsFrame.filterLearned = not AuraSettingsFrame.filterLearned;
@@ -2698,7 +2710,7 @@ filterDropdown:SetupMenu(function(dropdown, rootDescription)
 		end
 	);
 
-	rootDescription:CreateCheckbox("[PH] Highest Rank",
+	rootDescription:CreateCheckbox(L["HighestRank"],
 		function() return AuraSettingsFrame.filterHighestRank end,
 		function()
 			AuraSettingsFrame.filterHighestRank = not AuraSettingsFrame.filterHighestRank;
@@ -2708,7 +2720,7 @@ filterDropdown:SetupMenu(function(dropdown, rootDescription)
 
 	rootDescription:CreateDivider();
 
-	rootDescription:CreateButton("[PH] Restore Class Default Auras", function()
+	rootDescription:CreateButton(L["RestoreClassDefaultAuras"], function()
 		StaticPopup_Show("ACTIONAURAS_RESTORE_CLASS_DEFAULTS");
 	end);
 end);
@@ -2754,7 +2766,7 @@ if AuraSettingsFrame.TitleContainer then
 	AuraSettingsFrame.TitleContainer:SetScript("OnMouseUp", function(self, button)
 		if button == "RightButton" then
 			MenuUtil.CreateContextMenu(self, function(owner, rootDescription)
-				rootDescription:CreateTitle("[PH] ActionAuras");
+				rootDescription:CreateTitle(L["ActionAuras"]);
 
 				local function IsLocked() return not AuraSettingsFrame:IsMovable() end
 				local function ToggleLock()
@@ -2766,14 +2778,14 @@ if AuraSettingsFrame.TitleContainer then
 					AuraDataAddon:SaveFrameSetting("SettingsFrame", "locked", not locked);
 				end
 
-				rootDescription:CreateCheckbox("[PH] Lock Frame", IsLocked, ToggleLock);
-				rootDescription:CreateButton("[PH] Reset Position", function()
+				rootDescription:CreateCheckbox(L["LockFrame"], IsLocked, ToggleLock);
+				rootDescription:CreateButton(L["ResetPosition"], function()
 					AuraSettingsFrame:ClearAllPoints();
 					AuraSettingsFrame:SetPoint("CENTER");
 					AuraDataAddon:SaveFramePosition(AuraSettingsFrame, "SettingsFrame");
 				end);
 
-				local submenu = rootDescription:CreateButton("[PH] UI Scale");
+				local submenu = rootDescription:CreateButton(L["UIScale"]);
 				local presets = {1.4, 1.2, 1.0, 0.8, 0.6};
 				
 				for _, scale in ipairs(presets) do
@@ -2828,7 +2840,7 @@ local function SetupMinimapButton()
 
 	local launcher = LDB:NewDataObject("ActionAuras", {
 		type = "launcher",
-		text = "[PH] ActionAuras",
+		text = L["ActionAuras"],
 		icon = "Interface\\AddOns\\ActionAuras\\Texture\\ActionAurasIcon_Small.png",
 		OnClick = function(_, button)
 			if button == "LeftButton" then
@@ -2836,9 +2848,9 @@ local function SetupMinimapButton()
 			end
 		end,
 		OnTooltipShow = function(tooltip)
-			tooltip:AddLine("[PH] ActionAuras");
-			tooltip:AddLine("[PH] |cffffffffLeft-click|r to toggle settings", 0.8, 0.8, 0.8);
-			tooltip:AddLine("[PH] |cffffffffDrag|r to move this button", 0.8, 0.8, 0.8);
+			tooltip:AddLine(L["ActionAuras"]);
+			tooltip:AddLine(string.format(L["LeftClick_Value"], L["ToggleSettings"]), 0.8, 0.8, 0.8);
+			tooltip:AddLine(L["MinimapDrag"], 0.8, 0.8, 0.8);
 		end,
 	});
 
@@ -2862,10 +2874,10 @@ SlashCmdList["ACTIONAURASSETTINGS"] = function(msg)
 		db.hide = not db.hide;
 		if db.hide then
 			LDBIcon:Hide("ActionAuras");
-			print("[PH] ActionAuras: Minimap button hidden. Type /aa minimap to show it again.");
+			print(L["MinimapHidden"]);
 		else
 			LDBIcon:Show("ActionAuras");
-			print("[PH] ActionAuras: Minimap button shown.");
+			print(L["MinimapShown"]);
 		end
 		return;
 	end

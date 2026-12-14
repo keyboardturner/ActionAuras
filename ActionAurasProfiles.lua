@@ -1,4 +1,5 @@
 local AddonName, AuraDataAddon = ...;
+local L = AuraDataAddon.L;
 
 local DEFAULT_PROFILE = "Default";
 local IsForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT;
@@ -84,7 +85,7 @@ local function GetSpecLabel(index)
 			return name;
 		end
 	end
-	return "[PH] No Specialization";
+	return L["NoSpecialization"];
 end
 
 local function EnsureDB()
@@ -206,7 +207,7 @@ function AuraDataAddon.LoadProfile(profileName, silent)
 	ApplyAppearance(profile);
 
 	if not silent then
-		print(string.format("[PH] Profile '%s' loaded.", profileName));
+		print(string.format(L["ProfileLoaded"], profileName));
 	end
 	if UpdateProfileUI then UpdateProfileUI(); end
 	return true;
@@ -309,7 +310,7 @@ function AuraDataAddon.CreateProfile(rawName)
 	local name = TrimName(rawName);
 	if name == "" then return false; end
 	if db.Profiles[name] then
-		print(string.format("[PH] A profile named '%s' already exists.", name));
+		print(string.format(L["ProfileExists"], name));
 		return false;
 	end
 
@@ -333,7 +334,7 @@ function AuraDataAddon.RenameProfile(oldName, rawNewName)
 	if oldName == DEFAULT_PROFILE or not db.Profiles[oldName] then return false; end
 	if newName == "" or newName == oldName then return false; end
 	if db.Profiles[newName] then
-		print(string.format("[PH] A profile named '%s' already exists.", newName));
+		print(string.format(L["ProfileExists"], newName));
 		return false;
 	end
 
@@ -364,7 +365,7 @@ function AuraDataAddon.RenameProfile(oldName, rawNewName)
 		end
 	end);
 
-	print(string.format("[PH] Profile '%s' renamed to '%s'.", oldName, newName));
+	print(string.format(L["ProfileRenamed"], oldName, newName));
 	if UpdateProfileUI then UpdateProfileUI(); end
 	NotifyEntryOverridesChanged();
 	return true;
@@ -397,14 +398,14 @@ function AuraDataAddon.DeleteProfile(name)
 		end
 	end);
 
-	print(string.format("[PH] Profile '%s' deleted.", name));
+	print(string.format(L["ProfileDeleted"], name));
 	AuraDataAddon.CheckForLinkedProfile();
 	NotifyEntryOverridesChanged();
 	return true;
 end
 
 StaticPopupDialogs["ACTIONAURAS_NEW_PROFILE"] = {
-	text = "[PH] Name for the new profile (copies your current appearance):",
+	text = L["NewProfilePrompt"],
 	button1 = ACCEPT,
 	button2 = CANCEL,
 	hasEditBox = true,
@@ -431,7 +432,7 @@ StaticPopupDialogs["ACTIONAURAS_NEW_PROFILE"] = {
 };
 
 StaticPopupDialogs["ACTIONAURAS_RENAME_PROFILE"] = {
-	text = "[PH] Rename profile '%s' to:",
+	text = L["RenameProfilePrompt"],
 	button1 = ACCEPT,
 	button2 = CANCEL,
 	hasEditBox = true,
@@ -458,7 +459,7 @@ StaticPopupDialogs["ACTIONAURAS_RENAME_PROFILE"] = {
 };
 
 StaticPopupDialogs["ACTIONAURAS_DELETE_PROFILE"] = {
-	text = "[PH] Delete profile '%s'? Characters, specializations and individual aura entries using it will fall back to another profile.",
+	text = L["DeleteProfilePrompt"],
 	button1 = YES,
 	button2 = NO,
 	OnAccept = function(self, profileName)
@@ -582,11 +583,11 @@ function AuraDataAddon.ImportProfile(importString, rawName, overwriteCurrent)
 	local cleaned, extra = ParseImportString(importString);
 	if not cleaned then
 		if extra == "addon" then
-			print("[PH] That import string belongs to a different addon.");
+			print(L["ImportDifferentAddon"]);
 		elseif extra == "unsupported" then
-			print("[PH] Profile import is not supported by this game version.");
+			print(L["ImportUnsupportedVersion"]);
 		else
-			print("[PH] That import string is not valid.");
+			print(L["ImportInvalidString"]);
 		end
 		return false;
 	end
@@ -607,13 +608,13 @@ function AuraDataAddon.ImportProfile(importString, rawName, overwriteCurrent)
 		name = TrimName(rawName);
 		if name == "" then return false; end
 		if db.Profiles[name] then
-			print(string.format("[PH] A profile named '%s' already exists.", name));
+			print(string.format(L["ProfileExists"], name));
 			return false;
 		end
 	end
 
 	if #extra > 0 then
-		print(string.format("[PH] Ignored unrecognized or invalid options: %s", table.concat(extra, ", ")));
+		print(string.format(L["ImportIgnoredOptions"], table.concat(extra, ", ")));
 	end
 
 	db.Profiles[name] = cleaned;
@@ -621,7 +622,7 @@ function AuraDataAddon.ImportProfile(importString, rawName, overwriteCurrent)
 	if overwriteCurrent then
 		loadedProfileName = nil;
 		AuraDataAddon.LoadProfile(name, true);
-		print(string.format("[PH] Profile '%s' overwritten with imported settings.", name));
+		print(string.format(L["ProfileOverwritten"], name));
 	else
 		local char = GetCharData();
 		local specIndex = GetSpecIndex();
@@ -631,7 +632,7 @@ function AuraDataAddon.ImportProfile(importString, rawName, overwriteCurrent)
 			char.profile = name;
 		end
 		AuraDataAddon.CheckForLinkedProfile(true);
-		print(string.format("[PH] Profile imported as '%s'.", name));
+		print(string.format(L["ProfileImported"], name));
 	end
 
 	if UpdateProfileUI then UpdateProfileUI(); end
@@ -710,9 +711,9 @@ function AuraDataAddon.ShowExportDialog(exportString, profileName)
 
 	local frame = AuraDataAddon.ExportFrame;
 	if profileName then
-		frame.text:SetText(string.format("[PH] Copy the code for '%s' (Ctrl+C):", profileName));
+		frame.text:SetText(string.format(L["ExportNamedProfilePrompt"], profileName));
 	else
-		frame.text:SetText("[PH] Copy the profile code (Ctrl+C):");
+		frame.text:SetText(L["ExportProfilePrompt"]);
 	end
 	frame:Show();
 
@@ -726,7 +727,7 @@ function AuraDataAddon.ShowImportDialog()
 	if not AuraDataAddon.ImportFrame then
 		local frame = CreateDialog("ActionAurasImportDialog", 400, 310);
 		AuraDataAddon.ImportFrame = frame;
-		frame.text:SetText("[PH] Paste a profile code (Ctrl+V):");
+		frame.text:SetText(L["ImportProfilePrompt"]);
 
 		local scrollFrame = CreateFrame("ScrollFrame", "ActionAurasImportScrollFrame", frame, "BackdropTemplate" or nil);
 		scrollFrame:SetSize(340, 90);
@@ -763,7 +764,7 @@ function AuraDataAddon.ShowImportDialog()
 
 		local errorSubtext = frame:CreateFontString(nil, "OVERLAY", "GameFontRedSmall");
 		errorSubtext:SetPoint("TOPLEFT", scrollFrame, "BOTTOMLEFT", 5, -5);
-		errorSubtext:SetText("[PH] This is not a valid ActionAuras profile code.");
+		errorSubtext:SetText(L["InvalidProfileCode"]);
 		errorSubtext:Hide();
 
 		local nameBox = CreateFrame("EditBox", nil, frame, "InputBoxTemplate");
@@ -775,7 +776,7 @@ function AuraDataAddon.ShowImportDialog()
 		end);
 		local nameLabel = frame:CreateFontString(nil, nil, "GameFontNormal");
 		nameLabel:SetPoint("BOTTOMLEFT", nameBox, "TOPLEFT", 0, 2);
-		nameLabel:SetText("[PH] New profile name");
+		nameLabel:SetText(L["NewProfileName"]);
 
 		local currentProfileText = frame:CreateFontString(nil, nil, "GameFontHighlight");
 		currentProfileText:SetPoint("LEFT", nameBox, "LEFT", 0, 0);
@@ -783,11 +784,11 @@ function AuraDataAddon.ShowImportDialog()
 
 		local overwriteCB = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate");
 		overwriteCB:SetPoint("TOPLEFT", nameBox, "BOTTOMLEFT", -5, -5);
-		overwriteCB.Text:SetText("[PH] Overwrite current profile");
+		overwriteCB.Text:SetText(L["OverwriteCurrentProfile"]);
 
 		local importBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate");
 		importBtn:SetSize(100, 25);
-		importBtn:SetText("[PH] Import");
+		importBtn:SetText(L["Import"]);
 		importBtn:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", -5, 15);
 
 		local function GetCurrentProfileName()
@@ -813,13 +814,13 @@ function AuraDataAddon.ShowImportDialog()
 			local hasValidName;
 			if overwriteCB:GetChecked() then
 				nameBox:Hide();
-				nameLabel:SetText("[PH] Profile to overwrite");
+				nameLabel:SetText(L["ProfileToOverwrite"]);
 				currentProfileText:Show();
 				currentProfileText:SetText(GetCurrentProfileName());
 				hasValidName = true;
 			else
 				nameBox:Show();
-				nameLabel:SetText("[PH] New profile name");
+				nameLabel:SetText(L["NewProfileName"]);
 				currentProfileText:Hide();
 				hasValidName = TrimName(nameBox:GetText()) ~= "";
 			end
@@ -882,7 +883,7 @@ function AuraDataAddon.InitializeProfileUI(parent)
 
 	local profileLabel = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	profileLabel:SetPoint("TOPLEFT", parent, "TOPLEFT", 22, PROFILE_UI_TOP_OFFSET - 8);
-	profileLabel:SetText("[PH] Character Profile");
+	profileLabel:SetText(L["CharacterProfile"]);
 	ui.profileLabel = profileLabel;
 
 	local profileDropdown = CreateFrame("DropdownButton", nil, parent, "WowStyle1DropdownTemplate");
@@ -892,14 +893,14 @@ function AuraDataAddon.InitializeProfileUI(parent)
 
 	local newButton = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate");
 	newButton:SetSize(75, 24);
-	newButton:SetText("[PH] New");
+	newButton:SetText(L["New"]);
 	newButton:SetPoint("LEFT", profileDropdown, "RIGHT", 6, 0);
 	newButton:SetScript("OnClick", function()
 		StaticPopup_Show("ACTIONAURAS_NEW_PROFILE");
 	end);
 	newButton:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Save current appearance as a new profile", 1, 1, 1, 1, true);
+		GameTooltip:SetText(L["SaveNewProfileTooltip"], 1, 1, 1, 1, true);
 		GameTooltip:Show();
 	end);
 	newButton:SetScript("OnLeave", GameTooltip_Hide);
@@ -923,7 +924,7 @@ function AuraDataAddon.InitializeProfileUI(parent)
 
 	local exportButton = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate");
 	exportButton:SetSize(90, 24);
-	exportButton:SetText("[PH] Export");
+	exportButton:SetText(L["Export"]);
 	exportButton:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, -12);
 	exportButton:SetScript("OnClick", function()
 		local name = loadedProfileName or GetCharData().profile or DEFAULT_PROFILE;
@@ -934,7 +935,7 @@ function AuraDataAddon.InitializeProfileUI(parent)
 	end);
 	exportButton:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Export the currently loaded profile as a shareable code", 1, 1, 1, 1, true);
+		GameTooltip:SetText(L["ExportProfileTooltip"], 1, 1, 1, 1, true);
 		GameTooltip:Show();
 	end);
 	exportButton:SetScript("OnLeave", GameTooltip_Hide);
@@ -942,21 +943,21 @@ function AuraDataAddon.InitializeProfileUI(parent)
 
 	local importButton = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate");
 	importButton:SetSize(90, 24);
-	importButton:SetText("[PH] Import");
+	importButton:SetText(L["Import"]);
 	importButton:SetPoint("LEFT", exportButton, "RIGHT", 6, 0);
 	importButton:SetScript("OnClick", function()
 		AuraDataAddon.ShowImportDialog();
 	end);
 	importButton:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Import a profile code as a new profile or over the current one", 1, 1, 1, 1, true);
+		GameTooltip:SetText(L["ImportProfileTooltip"], 1, 1, 1, 1, true);
 		GameTooltip:Show();
 	end);
 	importButton:SetScript("OnLeave", GameTooltip_Hide);
 	ui.importButton = importButton;
 
 	profileDropdown:SetupMenu(function(dropdown, rootDescription)
-		rootDescription:CreateTitle("[PH] Character Profile");
+		rootDescription:CreateTitle(L["CharacterProfile"]);
 
 		local function IsSelected(name)
 			return GetCharData().profile == name;
@@ -977,7 +978,7 @@ function AuraDataAddon.InitializeProfileUI(parent)
 						StaticPopup_Show("ACTIONAURAS_DELETE_PROFILE", pName, nil, pName);
 					end);
 					MenuUtil.HookTooltipScripts(cancelButton, function(tooltip)
-						GameTooltip_SetTitle(tooltip, "[PH] Delete Profile");
+						GameTooltip_SetTitle(tooltip, L["DeleteProfile"]);
 					end);
 
 					local gearButton = MenuTemplates.AttachAutoHideGearButton(btn);
@@ -987,7 +988,7 @@ function AuraDataAddon.InitializeProfileUI(parent)
 						StaticPopup_Show("ACTIONAURAS_RENAME_PROFILE", pName, nil, pName);
 					end);
 					MenuUtil.HookTooltipScripts(gearButton, function(tooltip)
-						GameTooltip_SetTitle(tooltip, "[PH] Rename Profile");
+						GameTooltip_SetTitle(tooltip, L["RenameProfile"]);
 					end);
 				end);
 			end
@@ -995,7 +996,7 @@ function AuraDataAddon.InitializeProfileUI(parent)
 	end);
 
 	specDropdown:SetupMenu(function(dropdown, rootDescription)
-		rootDescription:CreateTitle("[PH] Use For This Specialization");
+		rootDescription:CreateTitle(L["UseForThisSpec"]);
 
 		local function IsSelected(name)
 			return GetCharData().specs[GetSpecIndex()] == (name ~= NONE and name or nil);
@@ -1022,14 +1023,14 @@ function AuraDataAddon.InitializeProfileUI(parent)
 		profileDropdown:SetEnabled(linked == nil);
 		profileDropdown:GenerateMenu();
 
-		specLabel:SetText("[PH] Profile for: " .. GetSpecLabel(specIndex));
+		specLabel:SetText(L["ProfileFor"] .. GetSpecLabel(specIndex));
 		specDropdown:SetDefaultText(linked or NONE);
 		specDropdown:GenerateMenu();
 
 		if linked then
-			hint:SetText(string.format("[PH] Currently using '%s' (linked to this specialization). Set the specialization profile to None to use the character profile.", linked));
+			hint:SetText(string.format(L["UsingSpecProfileTooltip"], linked));
 		else
-			hint:SetText(string.format("[PH] Currently using '%s'.", loadedProfileName or char.profile or DEFAULT_PROFILE));
+			hint:SetText(string.format(L["CurrentlyUsingProfile"], loadedProfileName or char.profile or DEFAULT_PROFILE));
 		end
 	end;
 

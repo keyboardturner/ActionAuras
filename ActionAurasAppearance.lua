@@ -1,4 +1,5 @@
 local AddonName, AuraDataAddon = ...;
+local L = AuraDataAddon.L;
 local debugAA = AuraDataAddon.debugAA;
 
 AuraDataAddon.NormalColor = AuraDataAddon.NormalColor;
@@ -50,7 +51,7 @@ local function CreateAppearancePreviewFrame(parent)
 
 	local title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal");
 	title:SetPoint("TOP", frame, "TOP", 0, -16);
-	title:SetText("[PH] Aura Preview");
+	title:SetText(L["AuraPreview"]);
 
 	local backdropInfo = {
 		bgFile = "interface\\reforging\\itemupgradetooltipfullmask",
@@ -249,7 +250,7 @@ local function CreateAppearancePreviewFrame(parent)
 	vLine:SetScript("OnEnter", function(self)
 		vTex:SetColorTexture(0, 1, 1, 0.6);
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Align Horizontally / Reset X Offset", 1, 1, 1);
+		GameTooltip:SetText(L["AlignHorizontally"], 1, 1, 1);
 		GameTooltip:Show();
 	end);
 	vLine:SetScript("OnLeave", function()
@@ -269,7 +270,7 @@ local function CreateAppearancePreviewFrame(parent)
 	hLine:SetScript("OnEnter", function(self)
 		hTex:SetColorTexture(0, 1, 1, 0.6);
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Align Vertically / Reset Y Offset", 1, 1, 1);
+		GameTooltip:SetText(L["AlignVertically"], 1, 1, 1);
 		GameTooltip:Show();
 	end);
 	hLine:SetScript("OnLeave", function()
@@ -364,11 +365,31 @@ local function RefreshAppearancePreview()
 	ApplyPreviewStackText(pb);
 end
 
+local function ShowAppearanceTooltip(owner, data)
+	if not data or not data.tooltip then return; end
+	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT");
+	GameTooltip:SetText(data.label, 1, 1, 1);
+	GameTooltip:AddLine(data.tooltip, nil, nil, nil, true);
+	GameTooltip:Show();
+end
+
+local function AppearanceRow_OnEnter(self)
+	PlaySound(286119);
+	ShowAppearanceTooltip(self, self.tooltipData);
+end
+
+local function HookAppearanceTooltip(button, region)
+	if not region or not region.HookScript then return; end
+	region:HookScript("OnEnter", function(self)
+		ShowAppearanceTooltip(self, button.tooltipData);
+	end);
+	region:HookScript("OnLeave", GameTooltip_Hide);
+end
+
 local function InitializeAppearanceCheckbox(button, data)
 	button:SetHeight(30);
-	button:SetScript("OnEnter", function()
-		PlaySound(286119);
-	end)
+	button:SetScript("OnEnter", AppearanceRow_OnEnter);
+	button:SetScript("OnLeave", GameTooltip_Hide);
 	if not button.checkbox then
 		button.checkbox = CreateFrame("CheckButton", nil, button, "ChatConfigCheckButtonTemplate");
 		button.checkbox:SetPoint("LEFT", 10, 0);
@@ -379,6 +400,7 @@ local function InitializeAppearanceCheckbox(button, data)
 		button.label:SetPoint("LEFT", button.checkbox, "RIGHT", 5, 0);
 		button.label:SetPoint("RIGHT", button, "RIGHT", -5, 0);
 		button.label:SetJustifyH("LEFT");
+		HookAppearanceTooltip(button, button.checkbox);
 	end
 	button.checkbox:Show();
 	button.label:Show();
@@ -400,9 +422,8 @@ end
 
 local function InitializeAppearanceDropdown(button, data)
 	button:SetHeight(30);
-	button:SetScript("OnEnter", function()
-		PlaySound(286119);
-	end)
+	button:SetScript("OnEnter", AppearanceRow_OnEnter);
+	button:SetScript("OnLeave", GameTooltip_Hide);
 	if not button.dropdown then
 		button.dropdown = CreateFrame("DropdownButton", nil, button, "WowStyle1DropdownTemplate");
 		button.dropdown:SetPoint("RIGHT", button, "RIGHT", -10, 0);
@@ -412,6 +433,7 @@ local function InitializeAppearanceDropdown(button, data)
 		button.dropdownLabel:SetPoint("LEFT", button, "LEFT", 25, 0);
 		button.dropdownLabel:SetPoint("RIGHT", button.dropdown, "LEFT", -10, 0);
 		button.dropdownLabel:SetJustifyH("LEFT");
+		HookAppearanceTooltip(button, button.dropdown);
 	end
 	button.dropdown:Show();
 	button.dropdownLabel:Show();
@@ -488,9 +510,8 @@ end
 
 local function InitializeAppearanceSlider(button, data)
 	button:SetHeight(30);
-	button:SetScript("OnEnter", function()
-		PlaySound(286119);
-	end)
+	button:SetScript("OnEnter", AppearanceRow_OnEnter);
+	button:SetScript("OnLeave", GameTooltip_Hide);
 	local options = Settings.CreateSliderOptions(data.min, data.max, data.step);
 	options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, data.formatter);
 
@@ -506,6 +527,10 @@ local function InitializeAppearanceSlider(button, data)
 		button.sliderLabel:SetPoint("RIGHT", button.slider, "LEFT", -10, 0);
 		button.sliderLabel:SetJustifyH("LEFT");
 		button.sliderLabel:SetTextColor(1, 1, 1);
+		HookAppearanceTooltip(button, button.slider);
+		HookAppearanceTooltip(button, button.slider.Slider);
+		HookAppearanceTooltip(button, button.slider.Back);
+		HookAppearanceTooltip(button, button.slider.Forward);
 	end
 	button.slider:Show();
 	button.sliderLabel:Show();
@@ -536,9 +561,8 @@ end
 
 local function InitializeAppearanceColorSwatch(button, data)
 	button:SetHeight(30);
-	button:SetScript("OnEnter", function()
-		PlaySound(286119);
-	end)
+	button:SetScript("OnEnter", AppearanceRow_OnEnter);
+	button:SetScript("OnLeave", GameTooltip_Hide);
 	if not button.swatch then
 		local swatch = CreateFrame("Button", nil, button, "ColorSwatchTemplate");
 		swatch:SetPoint("LEFT", button, "LEFT", 10, 0);
@@ -565,8 +589,11 @@ local function InitializeAppearanceColorSwatch(button, data)
 	button.swatch:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
 		GameTooltip:SetText(data.label, 1, 1, 1);
-		GameTooltip:AddLine("[PH] Left-Click to open Color Picker", 1, 1, 1);
-		GameTooltip:AddLine("[PH] Right-Click for color options", 1, 1, 1);
+		if data.tooltip then
+			GameTooltip:AddLine(data.tooltip, nil, nil, nil, true);
+		end
+		GameTooltip:AddLine(string.format(L["LeftClick_Value"], L["OpenColorPicker"]), 1, 1, 1);
+		GameTooltip:AddLine(string.format(L["RightClick_Value"], L["ColorOptions"]), 1, 1, 1);
 		GameTooltip:Show();
 	end);
 	button.swatch:SetScript("OnLeave", GameTooltip_Hide);
@@ -589,21 +616,21 @@ local function InitializeAppearanceColorSwatch(button, data)
 	button.swatch:SetScript("OnClick", function(_, buttonName)
 		if buttonName == "RightButton" then
 			MenuUtil.CreateContextMenu(button.swatch, function(owner, rootDescription)
-				rootDescription:CreateTitle("[PH] Color Options");
+				rootDescription:CreateTitle(L["ColorOptions"]);
 
-				rootDescription:CreateButton("[PH] Copy Color", function()
+				rootDescription:CreateButton(L["CopyColor"], function()
 					local current = data.getColorFunc();
 					AuraDataAddon.ColorClipboard = { r = current.r, g = current.g, b = current.b, a = current.a };
 				end);
 
-				local pasteBtn = rootDescription:CreateButton("[PH] Paste Color", function()
+				local pasteBtn = rootDescription:CreateButton(L["PasteColor"], function()
 					if not AuraDataAddon.ColorClipboard then return; end
 					local c = AuraDataAddon.ColorClipboard;
 					ApplyColor(c.r, c.g, c.b, c.a or data.getColorFunc().a);
 				end);
 				if not AuraDataAddon.ColorClipboard then pasteBtn:SetEnabled(false); end
 
-				rootDescription:CreateButton("[PH] Class Color", function()
+				rootDescription:CreateButton(L["ClassColor"], function()
 					local _, classFilename = UnitClass("player");
 					local classColor = C_ClassColor.GetClassColor(classFilename);
 					if classColor then
@@ -648,9 +675,8 @@ end
 
 local function InitializeAppearanceHeader(button, data)
 	button:SetHeight(30);
-	button:SetScript("OnEnter", function()
-		PlaySound(286119);
-	end)
+	button:SetScript("OnEnter", AppearanceRow_OnEnter);
+	button:SetScript("OnLeave", GameTooltip_Hide);
 	if not button.headerLabel then
 		button.headerLabel = button:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge");
 		button.headerLabel:SetPoint("LEFT", 10, -5);
@@ -663,6 +689,7 @@ local function InitializeAppearanceHeader(button, data)
 end
 
 local function AppearanceRowInitializer(button, data)
+	button.tooltipData = data;
 	if button.checkbox then
 		button.checkbox:Hide();
 		button.label:Hide();
@@ -729,11 +756,12 @@ local function CreateAppearanceOptionsContainer(parent)
 	local appearanceSettingsData = {
 		{
 			type = "header",
-			label = "[PH] Aura Appearance",
+			label = L["AuraAppearance"],
 		},
 		{
 			type = "dropdown",
-			label = "[PH] Aura Texture",
+			label = L["AuraTexture"],
+			tooltip = L["AuraTexture_TT"],
 			defaultValue = "ActionAurasDefault",
 			isDisabled = function() return AuraDataAddon.useTrackedTexture; end,
 			options = function()
@@ -770,7 +798,8 @@ local function CreateAppearanceOptionsContainer(parent)
 		},
 		{
 			type = "slider",
-			label = "[PH] Aura Size",
+			label = L["AuraSize"],
+			tooltip = L["AuraSize_TT"],
 			min = 20,
 			max = 96,
 			step = 1,
@@ -788,7 +817,8 @@ local function CreateAppearanceOptionsContainer(parent)
 		},
 		{
 			type = "checkbox",
-			label = "[PH] Desaturate Texture",
+			label = L["DesaturateTexture"],
+			tooltip = L["DesaturateTexture_TT"],
 			getValue = function() return AuraDataAddon.desaturateTexture; end,
 			setValue = function(val)
 				AuraDataAddon.desaturateTexture = val;
@@ -801,7 +831,8 @@ local function CreateAppearanceOptionsContainer(parent)
 		},
 		{
 			type = "checkbox",
-			label = "[PH] Use Tracked Aura Texture",
+			label = L["UseTrackedAuraTexture"],
+			tooltip = L["UseTrackedAuraTexture_TT"],
 			getValue = function() return AuraDataAddon.useTrackedTexture; end,
 			setValue = function(val)
 				AuraDataAddon.useTrackedTexture = val;
@@ -817,7 +848,8 @@ local function CreateAppearanceOptionsContainer(parent)
 		},
 		{
 			type = "color",
-			label = "[PH] Normal State Color",
+			label = L["NormalStateColor"],
+			tooltip = L["NormalStateColor_TT"],
 			getColorFunc = function() return AuraDataAddon.NormalColor; end,
 			setColorFunc = function(c)
 				AuraDataAddon.NormalColor = c;
@@ -827,7 +859,8 @@ local function CreateAppearanceOptionsContainer(parent)
 		},
 		{
 			type = "color",
-			label = "[PH] Pandemic Region Color",
+			label = L["PandemicRegionColor"],
+			tooltip = L["PandemicRegionColor_TT"],
 			getColorFunc = function() return AuraDataAddon.PandemicColor; end,
 			setColorFunc = function(c)
 				AuraDataAddon.PandemicColor = c;
@@ -837,7 +870,8 @@ local function CreateAppearanceOptionsContainer(parent)
 		},
 		{
 			type = "color",
-			label = "[PH] Background Color",
+			label = L["BackgroundColor"],
+			tooltip = L["BackgroundColor_TT"],
 			getColorFunc = function() return AuraDataAddon.BackgroundColor; end,
 			setColorFunc = function(c)
 				AuraDataAddon.BackgroundColor = c;
@@ -847,16 +881,17 @@ local function CreateAppearanceOptionsContainer(parent)
 		},
 		{
 			type = "header",
-			label = "[PH] Countdown Numbers",
+			label = L["CountdownNumbers"],
 		},
 		{
 			type = "dropdown",
-			label = "[PH] Duration / Stacks Text",
+			label = L["Duration_StacksText"],
+			tooltip = L["Duration_StacksText_TT"],
 			defaultValue = "None",
 			options = {
-				{ text = "[PH] None", value = "None" },
-				{ text = "[PH] Duration", value = "Duration" },
-				{ text = "[PH] Stacks", value = "Stacks" },
+				{ text = L["None"], value = "None" },
+				{ text = L["Duration"], value = "Duration" },
+				{ text = L["Stacks"], value = "Stacks" },
 			},
 			getValue = function()
 				if AuraDataAddon.showStacksInsteadOfDuration then
@@ -881,7 +916,8 @@ local function CreateAppearanceOptionsContainer(parent)
 		},
 		{
 			type = "slider",
-			label = "[PH] Countdown Size",
+			label = L["CountdownSize"],
+			tooltip = L["CountdownSize_TT"],
 			min = 8,
 			max = 32,
 			step = 1,
@@ -899,7 +935,8 @@ local function CreateAppearanceOptionsContainer(parent)
 		},
 		{
 			type = "slider",
-			label = "[PH] Countdown X Offset",
+			label = L["CountdownXOffset"],
+			tooltip = L["CountdownXOffset_TT"],
 			min = -30,
 			max = 30,
 			step = 1,
@@ -917,7 +954,8 @@ local function CreateAppearanceOptionsContainer(parent)
 		},
 		{
 			type = "slider",
-			label = "[PH] Countdown Y Offset",
+			label = L["CountdownYOffset"],
+			tooltip = L["CountdownYOffset_TT"],
 			min = -30,
 			max = 30,
 			step = 1,
@@ -935,7 +973,8 @@ local function CreateAppearanceOptionsContainer(parent)
 		},
 		{
 			type = "color",
-			label = "[PH] Countdown Color",
+			label = L["CountdownColor"],
+			tooltip = L["CountdownColor_TT"],
 			getColorFunc = function() return AuraDataAddon.countdownColor; end,
 			setColorFunc = function(c)
 				AuraDataAddon.countdownColor = c;
@@ -951,6 +990,9 @@ local function CreateAppearanceOptionsContainer(parent)
 	for _, data in ipairs(appearanceSettingsData) do
 		if data.label then
 			data.searchText = data.label:lower();
+			if data.tooltip then
+				data.searchText = data.searchText .. " " .. data.tooltip:lower();
+			end
 		end
 	end
 
@@ -1048,7 +1090,7 @@ local function InitializeAppearanceTab(settingsFrame)
 
 	TabButtonAuras = CreateFrame("Button", nil, settingsFrame, "PanelTabButtonTemplate");
 	TabButtonAuras:SetID(1);
-	TabButtonAuras:SetText("[PH] Auras");
+	TabButtonAuras:SetText(L["Auras"]);
 	TabButtonAuras:SetPoint("TOPLEFT", settingsFrame, "BOTTOMLEFT", 15, 2);
 	PanelTemplates_TabResize(TabButtonAuras, 0);
 	TabButtonAuras:SetScript("OnClick", function()
@@ -1057,7 +1099,7 @@ local function InitializeAppearanceTab(settingsFrame)
 
 	TabButtonAppearance = CreateFrame("Button", nil, settingsFrame, "PanelTabButtonTemplate");
 	TabButtonAppearance:SetID(2);
-	TabButtonAppearance:SetText("[PH] Appearance");
+	TabButtonAppearance:SetText(L["Appearance"]);
 	TabButtonAppearance:SetPoint("LEFT", TabButtonAuras, "RIGHT", 0, 0);
 	PanelTemplates_TabResize(TabButtonAppearance, 0);
 	TabButtonAppearance:SetScript("OnClick", function()
@@ -1069,7 +1111,7 @@ local function InitializeAppearanceTab(settingsFrame)
 	if RemindersContainer then
 		TabButtonReminders = CreateFrame("Button", nil, settingsFrame, "PanelTabButtonTemplate");
 		TabButtonReminders:SetID(remindersTabID);
-		TabButtonReminders:SetText("[PH] Reminders");
+		TabButtonReminders:SetText(L["Reminders"]);
 		TabButtonReminders:SetPoint("LEFT", lastTab, "RIGHT", 0, 0);
 		PanelTemplates_TabResize(TabButtonReminders, 0);
 		TabButtonReminders:SetScript("OnClick", function()
@@ -1081,7 +1123,7 @@ local function InitializeAppearanceTab(settingsFrame)
 	if AssetsContainer then
 		TabButtonAssets = CreateFrame("Button", nil, settingsFrame, "PanelTabButtonTemplate");
 		TabButtonAssets:SetID(assetsTabID);
-		TabButtonAssets:SetText("[PH] Assets");
+		TabButtonAssets:SetText(L["Assets"]);
 		TabButtonAssets:SetPoint("LEFT", lastTab, "RIGHT", 0, 0);
 		PanelTemplates_TabResize(TabButtonAssets, 0);
 		TabButtonAssets:SetScript("OnClick", function()

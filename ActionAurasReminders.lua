@@ -1,4 +1,5 @@
 local AddonName, AuraDataAddon = ...;
+local L = AuraDataAddon.L;
 
 local requestedItems = {};
 local function RequestItemData(itemID)
@@ -17,17 +18,16 @@ local GCD_SPELL_ID = 61304; -- not in Forever
 local READY_MARGIN = 0.2;
 local ANTS_ATLAS = "VisualAlert_Ants_Flipbook";
 local GLOW_ATLAS = "UI-CooldownManager-VisualAlert-Glow";
-local ADVANCED_MODE_TEXT = "[PH] Advanced Mode";
 
 local ALERT_STYLES = {
-	{ key = "MarchingAnts", name = "[PH] Marching Ants", atlas = "VisualAlert_Ants_Flipbook", rows = 6, columns = 5, frames = 30, duration = 1 },
-	{ key = "Flash", name = "[PH] Glow", atlas = "UI-CooldownManager-VisualAlert-Glow", static = true },
-	{ key = "CornerSwoop", name = "[PH] Corner Swoop", atlas = "timerunning-fx-cornerswoop-flipbook", rows = 7, columns = 9, frames = 63, duration = 2 },
-	{ key = "GearSparks", name = "[PH] Gear Sparks", atlas = "transmog-gearSlot-flipbook-sparks", rows = 4, columns = 6, frames = 24, duration = 1 },
-	{ key = "Hearthsteel", name = "[PH] Hearthsteel", atlas = "hearthsteel-icon-xxl-fx-flipbook", rows = 10, columns = 6, frames = 60, duration = 1 },
-	{ key = "DashboardInitiative", name = "[PH] Dashboard Initiative", atlas = "housing-dashboard-fillbar-icon-fx-flipbook", rows = 8, columns = 5, frames = 40, duration = 1 },
-	{ key = "GearStart", name = "[PH] Gear Start", atlas = "transmog-gearSlot-flipbook-start", rows = 4, columns = 6, frames = 24, duration = 1 },
-	{ key = "Essence", name = "[PH] Essence", atlas = "UF-Essence-Flipbook-FX-Circ", rows = 3, columns = 10, frames = 30, duration = 1 },
+	{ key = "MarchingAnts", name = L["MarchingAnts"], atlas = "VisualAlert_Ants_Flipbook", rows = 6, columns = 5, frames = 30, duration = 1 },
+	{ key = "Flash", name = L["Glow"], atlas = "UI-CooldownManager-VisualAlert-Glow", static = true },
+	{ key = "CornerSwoop", name = L["CornerSwoop"], atlas = "timerunning-fx-cornerswoop-flipbook", rows = 7, columns = 9, frames = 63, duration = 2 },
+	{ key = "GearSparks", name = L["GearSparks"], atlas = "transmog-gearSlot-flipbook-sparks", rows = 4, columns = 6, frames = 24, duration = 1 },
+	{ key = "Hearthsteel", name = L["Hearthsteel"], atlas = "hearthsteel-icon-xxl-fx-flipbook", rows = 10, columns = 6, frames = 60, duration = 1 },
+	{ key = "DashboardInitiative", name = L["DashboardInitiative"], atlas = "housing-dashboard-fillbar-icon-fx-flipbook", rows = 8, columns = 5, frames = 40, duration = 1 },
+	{ key = "GearStart", name = L["GearStart"], atlas = "transmog-gearSlot-flipbook-start", rows = 4, columns = 6, frames = 24, duration = 1 },
+	{ key = "Essence", name = L["Essence"], atlas = "UF-Essence-Flipbook-FX-Circ", rows = 3, columns = 10, frames = 30, duration = 1 },
 };
 local ALERT_NAMES = {};
 local ALERT_STYLE_BY_KEY = {};
@@ -41,10 +41,10 @@ local function GetAssetStyle(key)
 end
 
 local EXTRA_ANIMATIONS = {
-	{ key = "None", name = "[PH] None" },
+	{ key = "None", name = L["None"] },
 	{
 		key = "Pulse",
-		name = "[PH] Pulse",
+		name = L["Pulse"],
 		build = function(group)
 			group:SetLooping("BOUNCE");
 			local scale = group:CreateAnimation("Scale");
@@ -58,7 +58,7 @@ local EXTRA_ANIMATIONS = {
 	},
 	{
 		key = "Flash",
-		name = "[PH] Flash",
+		name = L["Flash"],
 		build = function(group)
 			group:SetLooping("BOUNCE");
 			local alpha = group:CreateAnimation("Alpha");
@@ -71,7 +71,7 @@ local EXTRA_ANIMATIONS = {
 	},
 	{
 		key = "Fade",
-		name = "[PH] Fade",
+		name = L["Fade"],
 		build = function(group)
 			group:SetLooping("BOUNCE");
 			local alpha = group:CreateAnimation("Alpha");
@@ -96,19 +96,17 @@ local ALERT_SCALE_STEP = 5;
 local ALERT_SCALE_DEFAULT = 100;
 
 local UNIT_NAMES = {
-	player = "[PH] Player (missing buff)",
-	target = "[PH] Target (missing debuff)",
-	ready = "[PH] Action ready (off cooldown)",
+	player = L["PlayerMissingBuff"],
+	target = L["TargetMissingDebuff"],
+	ready = L["ActionReady"],
 };
 local ACTION_TYPE_NAMES = {
-	spell = "[PH] Spell",
-	item = "[PH] Item",
+	spell = L["Spell"],
+	item = L["Item"],
 };
 
 local ADVANCED_BASE_SIZE = 45;
 local GetActionDisplay;
-
-local HOLD_SHIFT_TEXT = "[PH] Hold Shift to delete";
 
 local function SetupShiftDelete(button, label, onDelete, disableWhenIdle)
 	local function Update()
@@ -128,9 +126,9 @@ local function SetupShiftDelete(button, label, onDelete, disableWhenIdle)
 		GameTooltip:SetOwner(button, "ANCHOR_RIGHT");
 		GameTooltip:SetText(label, 1, 1, 1);
 		if IsShiftKeyDown() then
-			GameTooltip:AddLine(HOLD_SHIFT_TEXT, GREEN_FONT_COLOR:GetRGB());
+			GameTooltip:AddLine(L["HoldShiftToDelete"], GREEN_FONT_COLOR:GetRGB());
 		else
-			GameTooltip:AddLine(HOLD_SHIFT_TEXT, RED_FONT_COLOR:GetRGB());
+			GameTooltip:AddLine(L["HoldShiftToDelete"], RED_FONT_COLOR:GetRGB());
 		end
 		GameTooltip:Show();
 	end
@@ -1015,10 +1013,6 @@ local CONTENT_WIDTH = EDITOR_WIDTH - 42;
 local CONTENT_HEIGHT = 720;
 local UNKNOWN_ICON = 134400;
 
-local HINT_TEXT = "[PH] Highlights an action button while an aura is missing or while the action is ready.";
-local EMPTY_TEXT = "[PH] No reminders added yet.";
-local NO_RESULTS_TEXT = "[PH] No results found.";
-
 function GetActionDisplay(entry)
 	local id = entry.actionID;
 	if not IsValidID(id) then
@@ -1071,9 +1065,9 @@ end
 local HEADER_HEIGHT = 24;
 
 local CATEGORIES = {
-	{ key = "items", title = "[PH] Items" },
-	{ key = "learned", title = "[PH] Learned Spells" },
-	{ key = "unlearned", title = "[PH] Unlearned Spells" },
+	{ key = "items", title = L["Items"] },
+	{ key = "learned", title = L["LearnedSpells"] },
+	{ key = "unlearned", title = L["UnlearnedSpells"] },
 };
 
 local function GetEntryCategory(entry)
@@ -1145,21 +1139,21 @@ end
 local function ShowRowTooltip(row, entry)
 	GameTooltip:SetOwner(row, "ANCHOR_RIGHT");
 	local name = GetActionDisplay(entry);
-	GameTooltip:SetText(name or "[PH] New Reminder", 1, 1, 1);
+	GameTooltip:SetText(name or L["NewReminder"], 1, 1, 1);
 
 	local auraNames = GetAuraNames(entry);
 	if entry.unit == READY_UNIT then
-		GameTooltip:AddLine("[PH] Alerts when the action is ready", 0.7, 0.7, 0.7, true);
+		GameTooltip:AddLine(L["AlertActionReadyDesc"], 0.7, 0.7, 0.7, true);
 	elseif #auraNames > 0 then
-		GameTooltip:AddLine("[PH] Alerts when missing: " .. table.concat(auraNames, ", "), 0.7, 0.7, 0.7, true);
+		GameTooltip:AddLine(L["AlertWhenMissing"] .. table.concat(auraNames, ", "), 0.7, 0.7, 0.7, true);
 	end
 	GameTooltip:AddLine(" ");
-	GameTooltip:AddLine("[PH] Click to edit", 0.5, 0.8, 1);
-	GameTooltip:AddLine("[PH] Shift-click to enable / disable", 0.5, 0.8, 1);
+	GameTooltip:AddLine(L["ClickToEdit"], 0.5, 0.8, 1);
+	GameTooltip:AddLine(L["ShiftClickToggle"], 0.5, 0.8, 1);
 
 	if IsAdvancedEntry(entry) then
 		GameTooltip:AddLine(" ");
-		GameTooltip:AddLine(ADVANCED_MODE_TEXT, 0.3, 0.7, 1.0);
+		GameTooltip:AddLine(L["AdvancedMode"], 0.3, 0.7, 1.0);
 	end
 	GameTooltip:Show();
 end
@@ -1186,7 +1180,7 @@ local function RowInitializer(row, data)
 		deleteButton:SetPushedAtlas("common-search-clearbutton");
 		deleteButton:SetHighlightAtlas("common-search-clearbutton");
 		deleteButton:GetHighlightTexture():SetAlpha(0.5);
-		SetupShiftDelete(deleteButton, "[PH] Remove", function()
+		SetupShiftDelete(deleteButton, L["Remove"], function()
 			if row.data then
 				row.data.owner.Delete(row.data.entry);
 			end
@@ -1262,11 +1256,11 @@ local function RowInitializer(row, data)
 	row.icon:SetDesaturated(entry.disabled and true or false);
 	row.soundIcon:SetShown(AuraDataAddon.Sounds ~= nil and AuraDataAddon.Sounds.HasSound(entry));
 	row.advancedIcon:SetShown(IsAdvancedEntry(entry));
-	row.title:SetText(name or "[PH] Select an action");
+	row.title:SetText(name or L["SelectAnAction"]);
 	if entry.unit == READY_UNIT then
-		row.subtitle:SetText("[PH] Alerts when ready");
+		row.subtitle:SetText(L["AlertsWhenReady"]);
 	else
-		row.subtitle:SetText(#auraNames > 0 and ("[PH] Missing: " .. table.concat(auraNames, ", ")) or "[PH] No aura set");
+		row.subtitle:SetText(#auraNames > 0 and (L["MissingPrefix"] .. table.concat(auraNames, ", ")) or L["NoAuraSet"]);
 	end
 	row.selectedTexture:SetShown(data.owner.selected == entry);
 
@@ -1309,6 +1303,17 @@ local function CreateTooltipHook(frame, text)
 	end);
 end
 
+local function HookTooltip(frame, text)
+	frame:HookScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+		GameTooltip:SetText(text, 1, 1, 1, 1, true);
+		GameTooltip:Show();
+	end);
+	frame:HookScript("OnLeave", function()
+		GameTooltip:Hide();
+	end);
+end
+
 local function UseIconBrowser(popup)
 	local api = _G.LRPMediaIconBrowserAPI;
 	if not api or not api.CreateBrowser then
@@ -1347,7 +1352,7 @@ local function CreateIconPicker(parent, onAccept, onClose)
 	local editBox = borderBox.IconSelectorEditBox;
 	editBox:SetScript("OnTextChanged", nil);
 	editBox:Hide();
-	borderBox.EditBoxHeaderText:SetText("[PH] Choose an Icon");
+	borderBox.EditBoxHeaderText:SetText(L["ChooseAnIcon"]);
 
 	local selectedButton = borderBox.SelectedIconArea.SelectedIconButton;
 
@@ -1432,7 +1437,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 	local previewIcon = preview:CreateTexture(nil, "ARTWORK");
 	previewIcon:SetAllPoints();
 	previewIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93);
-	CreateTooltipHook(preview, "[PH] Alert preview");
+	CreateTooltipHook(preview, L["AlertPreview"]);
 
 	local nameText = editor:CreateFontString(nil, "ARTWORK", "GameFontNormal");
 	nameText:SetPoint("LEFT", icon, "RIGHT", 8, 0);
@@ -1452,12 +1457,13 @@ local function CreateReminderEditor(settingsFrame, owner)
 	scroll:SetScrollChild(content);
 
 	-- action
-	local actionLabel = CreateLabel(content, "[PH] Action on your bars");
+	local actionLabel = CreateLabel(content, L["ActionOnBars"]);
 	actionLabel:SetPoint("TOPLEFT", content, "TOPLEFT", 4, -8);
 
 	local typeDropdown = CreateFrame("DropdownButton", nil, content, "WowStyle1DropdownTemplate");
 	typeDropdown:SetPoint("TOPLEFT", actionLabel, "BOTTOMLEFT", 0, -4);
 	typeDropdown:SetWidth(100);
+	HookTooltip(typeDropdown, L["ActionType_TT"]);
 
 	local actionEdit = CreateFrame("EditBox", nil, content, "InputBoxTemplate");
 	actionEdit:SetSize(CONTENT_WIDTH - 4 - 100 - 20 - 2, 20);
@@ -1465,11 +1471,10 @@ local function CreateReminderEditor(settingsFrame, owner)
 	actionEdit:SetAutoFocus(false);
 	actionEdit:SetMaxLetters(10);
 	actionEdit:SetNumeric(true);
-	CreateTooltipHook(actionEdit, "[PH] The spell or item ID of the action to highlight. Press Enter to apply.");
+	CreateTooltipHook(actionEdit, L["ActionIDInputDesc"]);
 
 	-- auras
-	local AURA_LABEL_TEXT = "[PH] Aura IDs (alert shows when none are present)";
-	local auraLabel = CreateLabel(content, AURA_LABEL_TEXT);
+	local auraLabel = CreateLabel(content, L["AuraIDsMissing"]);
 	auraLabel:SetPoint("TOPLEFT", typeDropdown, "BOTTOMLEFT", 0, -14);
 	auraLabel:SetPoint("RIGHT", content, "RIGHT", -4, 0);
 
@@ -1477,7 +1482,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 	auraEdit:SetSize(CONTENT_WIDTH - 4 - 6 - 2, 20);
 	auraEdit:SetPoint("TOPLEFT", auraLabel, "BOTTOMLEFT", 6, -6);
 	auraEdit:SetAutoFocus(false);
-	CreateTooltipHook(auraEdit, "[PH] Aura spell IDs separated by commas. The alert hides as soon as any of them is present.");
+	CreateTooltipHook(auraEdit, L["AuraIDsCommaDesc"]);
 
 	local auraNames = content:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall");
 	auraNames:SetPoint("TOPLEFT", auraEdit, "BOTTOMLEFT", -6, -4);
@@ -1486,25 +1491,26 @@ local function CreateReminderEditor(settingsFrame, owner)
 	auraNames:SetWordWrap(true);
 
 	-- unit / source
-	local unitLabel = CreateLabel(content, "[PH] Check Aura On");
+	local unitLabel = CreateLabel(content, L["CheckAuraOn"]);
 	unitLabel:SetPoint("TOPLEFT", auraNames, "BOTTOMLEFT", 0, -14);
 
 	local unitDropdown = CreateFrame("DropdownButton", nil, content, "WowStyle1DropdownTemplate");
 	unitDropdown:SetPoint("TOPLEFT", unitLabel, "BOTTOMLEFT", 0, -4);
 	unitDropdown:SetWidth(EDITOR_WIDTH - 50);
+	HookTooltip(unitDropdown, L["CheckAuraOn_TT"]);
 
-	local sourceCheckbox = CreateCheckbox(content, "[PH] Count auras from any source");
+	local sourceCheckbox = CreateCheckbox(content, L["CountAurasAnySource"]);
 	sourceCheckbox:SetPoint("TOPLEFT", unitDropdown, "BOTTOMLEFT", -6, -6);
-	CreateTooltipHook(sourceCheckbox, "[PH] When unchecked, only auras you (or your pet) applied count as present.");
+	CreateTooltipHook(sourceCheckbox, L["PlayerPetAurasOnlyDesc"]);
 
-	local combatCheckbox = CreateCheckbox(content, "[PH] Only show in combat");
+	local combatCheckbox = CreateCheckbox(content, L["OnlyShowInCombat"]);
 	combatCheckbox:SetPoint("TOPLEFT", sourceCheckbox, "BOTTOMLEFT", 0, -2);
-	CreateTooltipHook(combatCheckbox, "[PH] When checked, the reminder is only displayed while you are in combat.");
+	CreateTooltipHook(combatCheckbox, L["OnlyInCombatDesc"]);
 
 	-- advanced mode
-	local advancedCheckbox = CreateCheckbox(content, "[PH] Advanced Mode");
+	local advancedCheckbox = CreateCheckbox(content, L["AdvancedMode"]);
 	advancedCheckbox:SetPoint("TOPLEFT", combatCheckbox, "BOTTOMLEFT", 0, -2);
-	CreateTooltipHook(advancedCheckbox, "[PH] Places this reminder anywhere on the screen instead of on an action button. It is shown even if the action is not on your bars.");
+	CreateTooltipHook(advancedCheckbox, L["AdvancedModeReminderDesc"]);
 
 	local advancedRow = CreateFrame("Frame", nil, content);
 	advancedRow:SetSize(CONTENT_WIDTH - 4, 80);
@@ -1514,8 +1520,8 @@ local function CreateReminderEditor(settingsFrame, owner)
 	local moveButton = CreateFrame("Button", nil, advancedRow, "UIPanelButtonTemplate");
 	moveButton:SetSize(80, 22);
 	moveButton:SetPoint("TOPLEFT", advancedRow, "TOPLEFT", 0, 0);
-	moveButton:SetText("[PH] Unlock");
-	CreateTooltipHook(moveButton, "[PH] Unlock to drag, nudge or resize the reminder on screen, then lock it again.");
+	moveButton:SetText(L["Unlock"]);
+	CreateTooltipHook(moveButton, L["UnlockReminderDesc"]);
 
 	local function CreateOffsetEditBox(labelText, anchorTo, gap, width, maxLetters, tooltip)
 		local label = CreateLabel(advancedRow, labelText);
@@ -1529,25 +1535,25 @@ local function CreateReminderEditor(settingsFrame, owner)
 		return label, editBox;
 	end
 
-	local _, advancedXEdit = CreateOffsetEditBox("X", moveButton, 12, 48, 8, "[PH] Offset from the center of the screen.");
-	local _, advancedYEdit = CreateOffsetEditBox("Y", advancedXEdit, 12, 48, 8, "[PH] Offset from the center of the screen.");
+	local _, advancedXEdit = CreateOffsetEditBox("X", moveButton, 12, 48, 8, L["CenterOffsetDesc"]);
+	local _, advancedYEdit = CreateOffsetEditBox("Y", advancedXEdit, 12, 48, 8, L["CenterOffsetDesc"]);
 
-	local scaleLabel = CreateLabel(advancedRow, "[PH] Scale");
+	local scaleLabel = CreateLabel(advancedRow, L["Scale"]);
 	scaleLabel:SetPoint("LEFT", advancedRow, "TOPLEFT", 0, -40);
 	local advancedScaleEdit = CreateFrame("EditBox", nil, advancedRow, "InputBoxTemplate");
 	advancedScaleEdit:SetSize(44, 20);
 	advancedScaleEdit:SetPoint("LEFT", scaleLabel, "RIGHT", 10, 0);
 	advancedScaleEdit:SetAutoFocus(false);
 	advancedScaleEdit:SetMaxLetters(6);
-	CreateTooltipHook(advancedScaleEdit, "[PH] Size multiplier for this reminder (0.25 - 5). You can also drag the corner of the unlocked reminder.");
+	CreateTooltipHook(advancedScaleEdit, L["ReminderScaleDesc"]);
 
-	local advancedIconCheckbox = CreateCheckbox(advancedRow, "[PH] Show Icon");
+	local advancedIconCheckbox = CreateCheckbox(advancedRow, L["ShowIcon"]);
 	advancedIconCheckbox:SetPoint("LEFT", advancedScaleEdit, "RIGHT", 12, 0);
-	CreateTooltipHook(advancedIconCheckbox, "[PH] Draws the action's icon underneath the alert.");
+	CreateTooltipHook(advancedIconCheckbox, L["ShowIconReminderDesc"]);
 
-	local customIconCheckbox = CreateCheckbox(advancedRow, "[PH] Custom Icon");
+	local customIconCheckbox = CreateCheckbox(advancedRow, L["CustomIcon"]);
 	customIconCheckbox:SetPoint("LEFT", advancedRow, "TOPLEFT", -4, -66);
-	CreateTooltipHook(customIconCheckbox, "[PH] Draws an icon of your choice underneath the alert instead of the action's icon.");
+	CreateTooltipHook(customIconCheckbox, L["CustomIconDesc"]);
 
 	local customIconButton = CreateFrame("Button", nil, advancedRow);
 	customIconButton:SetSize(26, 26);
@@ -1556,7 +1562,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 	customIconButton.Icon:SetAllPoints();
 	customIconButton.Icon:SetTexCoord(0.07, 0.93, 0.07, 0.93);
 	customIconButton:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD");
-	CreateTooltipHook(customIconButton, "[PH] Click to choose an icon.");
+	CreateTooltipHook(customIconButton, L["ClickToChooseIcon"]);
 
 	-- separator
 	local separator = CreateFrame("Frame", nil, content);
@@ -1568,27 +1574,28 @@ local function CreateReminderEditor(settingsFrame, owner)
 	separator.Line:SetColorTexture(1, 1, 1, 0.15);
 
 	-- alert style
-	local alertLabel = CreateLabel(content, "[PH] Alert Style");
+	local alertLabel = CreateLabel(content, L["AlertStyle"]);
 	alertLabel:SetPoint("TOPLEFT", separator, "BOTTOMLEFT", 0, -10);
 
 	local alertDropdown = CreateFrame("DropdownButton", nil, content, "WowStyle1DropdownTemplate");
 	alertDropdown:SetPoint("TOPLEFT", alertLabel, "BOTTOMLEFT", 0, -4);
 	alertDropdown:SetWidth(EDITOR_WIDTH - 50);
+	HookTooltip(alertDropdown, L["AlertStyle_TT"]);
 
 	-- alert color
 	local colorSwatch = CreateFrame("Button", nil, content, "ColorSwatchTemplate");
 	colorSwatch:SetPoint("TOPLEFT", alertDropdown, "BOTTOMLEFT", 0, -10);
 	colorSwatch:RegisterForClicks("AnyUp");
 
-	local colorText = CreateLabel(content, "[PH] Alert Color");
+	local colorText = CreateLabel(content, L["AlertColor"]);
 	colorText:SetPoint("LEFT", colorSwatch, "RIGHT", 8, 0);
 
-	local desaturateCheckbox = CreateCheckbox(content, "[PH] Desaturate texture");
+	local desaturateCheckbox = CreateCheckbox(content, L["DesaturateTexture"]);
 	desaturateCheckbox:SetPoint("TOPLEFT", colorSwatch, "BOTTOMLEFT", -6, -6);
-	CreateTooltipHook(desaturateCheckbox, "[PH] Removes the texture's own colors so the alert color tints it evenly.");
+	CreateTooltipHook(desaturateCheckbox, L["DesaturateAlertDesc"]);
 
 	-- alert size
-	local sizeLabel = CreateLabel(content, "[PH] Alert Size");
+	local sizeLabel = CreateLabel(content, L["AlertSize"]);
 	sizeLabel:SetPoint("TOPLEFT", desaturateCheckbox, "BOTTOMLEFT", 6, -8);
 
 	local sizeValue = content:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
@@ -1605,41 +1612,48 @@ local function CreateReminderEditor(settingsFrame, owner)
 	local sizeTooltipHost = CreateFrame("Frame", nil, content);
 	sizeTooltipHost:SetAllPoints(sizeLabel);
 	sizeTooltipHost:EnableMouse(true);
-	CreateTooltipHook(sizeTooltipHost, "[PH] Scales the alert relative to the action button. Large sizes are clipped at the edge of the reminder area.");
+	CreateTooltipHook(sizeTooltipHost, L["AlertSizeDesc"]);
+	for _, part in pairs({ sizeSlider, sizeSlider.Slider, sizeSlider.Back, sizeSlider.Forward }) do
+		HookTooltip(part, L["AlertSizeDesc"]);
+	end
 
 	-- extra animation
-	local animLabel = CreateLabel(content, "[PH] Extra Animation");
+	local animLabel = CreateLabel(content, L["ExtraAnimation"]);
 	animLabel:SetPoint("TOPLEFT", sizeSlider, "BOTTOMLEFT", 0, -12);
 
 	local animDropdown = CreateFrame("DropdownButton", nil, content, "WowStyle1DropdownTemplate");
 	animDropdown:SetPoint("TOPLEFT", animLabel, "BOTTOMLEFT", 0, -4);
 	animDropdown:SetWidth(EDITOR_WIDTH - 50);
+	HookTooltip(animDropdown, L["ExtraAnimation_TT"]);
 
 	-- sounds
 	local SOUND_DROPDOWN_WIDTH = math.floor((EDITOR_WIDTH - 50 - 10) / 2);
 
-	local soundShownLabel = CreateLabel(content, "[PH] Sound When Shown");
+	local soundShownLabel = CreateLabel(content, L["SoundWhenShown"]);
 	soundShownLabel:SetPoint("TOPLEFT", animDropdown, "BOTTOMLEFT", 0, -14);
 
 	local soundShownDropdown = CreateFrame("DropdownButton", nil, content, "WowStyle1DropdownTemplate");
 	soundShownDropdown:SetPoint("TOPLEFT", soundShownLabel, "BOTTOMLEFT", 0, -4);
 	soundShownDropdown:SetWidth(SOUND_DROPDOWN_WIDTH);
+	HookTooltip(soundShownDropdown, L["ReminderSoundWhenShown_TT"]);
 
-	local soundHiddenLabel = CreateLabel(content, "[PH] Sound When Hidden");
+	local soundHiddenLabel = CreateLabel(content, L["SoundWhenHidden"]);
 	soundHiddenLabel:SetPoint("TOPLEFT", soundShownLabel, "TOPLEFT", SOUND_DROPDOWN_WIDTH + 10, 0);
 
 	local soundHiddenDropdown = CreateFrame("DropdownButton", nil, content, "WowStyle1DropdownTemplate");
 	soundHiddenDropdown:SetPoint("TOPLEFT", soundHiddenLabel, "BOTTOMLEFT", 0, -4);
 	soundHiddenDropdown:SetWidth(SOUND_DROPDOWN_WIDTH);
+	HookTooltip(soundHiddenDropdown, L["ReminderSoundWhenHidden_TT"]);
 
-	local disableCheckbox = CreateCheckbox(content, "[PH] Disable Reminder");
+	local disableCheckbox = CreateCheckbox(content, L["DisableReminder"]);
 	disableCheckbox:SetPoint("TOPLEFT", soundShownDropdown, "BOTTOMLEFT", -6, -10);
+	CreateTooltipHook(disableCheckbox, L["DisableReminder_TT"]);
 
 	local deleteButton = CreateFrame("Button", nil, editor, "UIPanelButtonTemplate");
 	deleteButton:SetSize(140, 22);
 	deleteButton:SetPoint("BOTTOM", editor, "BOTTOM", 0, 18);
-	deleteButton:SetText("[PH] Delete Reminder");
-	SetupShiftDelete(deleteButton, "[PH] Delete Reminder", function()
+	deleteButton:SetText(L["DeleteReminder"]);
+	SetupShiftDelete(deleteButton, L["DeleteReminder"], function()
 		if editor.entry then
 			owner.Delete(editor.entry);
 		end
@@ -1654,7 +1668,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 		local name, texture = GetActionDisplay(entry);
 		icon:SetTexture(texture or UNKNOWN_ICON);
 		previewIcon:SetTexture(GetReminderIconTexture(entry));
-		nameText:SetText(name or "[PH] New Reminder");
+		nameText:SetText(name or L["NewReminder"]);
 
 		local names = GetAuraNames(entry);
 		auraNames:SetText(#names > 0 and table.concat(names, ", ") or "");
@@ -1706,7 +1720,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 		end
 
 		local isUnlocked = AuraDataAddon.GetAdvancedUnlocked() == entry;
-		moveButton:SetText(isUnlocked and "[PH] Lock" or "[PH] Unlock");
+		moveButton:SetText(isUnlocked and L["Lock"] or L["Unlock"]);
 		moveButton:SetEnabled(not AuraDataAddon.AreRestrictionsActive());
 		if not advancedXEdit:HasFocus() then
 			advancedXEdit:SetText(string.format("%g", entry.advX or 0));
@@ -1732,7 +1746,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 		end
 		local isReady = entry.unit == READY_UNIT;
 		local color = isReady and GRAY_FONT_COLOR or HIGHLIGHT_FONT_COLOR;
-		auraLabel:SetText(isReady and "[PH] Aura IDs (not used for Action ready)" or AURA_LABEL_TEXT);
+		auraLabel:SetText(isReady and L["AuraIDsNotUsedActionReady"] or L["AuraIDsMissing"]);
 		auraLabel:SetTextColor(color:GetRGB());
 		auraEdit:SetEnabled(not isReady);
 		auraNames:SetShown(not isReady);
@@ -1928,9 +1942,10 @@ local function CreateReminderEditor(settingsFrame, owner)
 
 	colorSwatch:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText("[PH] Alert Color", 1, 1, 1);
-		GameTooltip:AddLine("[PH] Left-Click to open Color Picker", 1, 1, 1);
-		GameTooltip:AddLine("[PH] Right-Click for color options", 1, 1, 1);
+		GameTooltip:SetText(L["AlertColor"], 1, 1, 1);
+		GameTooltip:AddLine(L["AlertColor_TT"], nil, nil, nil, true);
+		GameTooltip:AddLine(string.format(L["LeftClick_Value"], L["OpenColorPicker"]), 1, 1, 1);
+		GameTooltip:AddLine(string.format(L["RightClick_Value"], L["ColorOptions"]), 1, 1, 1);
 		GameTooltip:Show();
 	end);
 	colorSwatch:SetScript("OnLeave", GameTooltip_Hide);
@@ -1955,13 +1970,13 @@ local function CreateReminderEditor(settingsFrame, owner)
 
 		if buttonName == "RightButton" then
 			MenuUtil.CreateContextMenu(self, function(owner, rootDescription)
-				rootDescription:CreateTitle("[PH] Color Options");
-				rootDescription:CreateButton("[PH] Copy Color", function()
+				rootDescription:CreateTitle(L["ColorOptions"]);
+				rootDescription:CreateButton(L["CopyColor"], function()
 					local cr, cg, cb = GetEntryColor(entry);
 					AuraDataAddon.ColorClipboard = { r = cr, g = cg, b = cb };
 				end);
 
-				local pasteBtn = rootDescription:CreateButton("[PH] Paste Color", function()
+				local pasteBtn = rootDescription:CreateButton(L["PasteColor"], function()
 					local c = AuraDataAddon.ColorClipboard;
 					if not c then
 						return;
@@ -1972,7 +1987,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 					pasteBtn:SetEnabled(false);
 				end
 
-				rootDescription:CreateButton("[PH] Class Color", function()
+				rootDescription:CreateButton(L["ClassColor"], function()
 					local _, classFilename = UnitClass("player");
 					local classColor = C_ClassColor.GetClassColor(classFilename);
 					if classColor then
@@ -2242,11 +2257,11 @@ local function CreateRemindersContainer(parent)
 	local addButton = CreateFrame("Button", nil, container, "UIPanelButtonTemplate");
 	addButton:SetSize(110, 22);
 	addButton:SetPoint("TOPRIGHT", parent, "TOPRIGHT", bar.RIGHT, bar.TOP + 1);
-	addButton:SetText("[PH] Add Reminder");
+	addButton:SetText(L["AddReminder"]);
 	container.AddButton = addButton;
 	addButton:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText(HINT_TEXT, 1, 1, 1, 1, true);
+		GameTooltip:SetText(L["ReminderRowDesc"], 1, 1, 1, 1, true);
 		GameTooltip:Show();
 	end);
 	addButton:SetScript("OnLeave", function()
@@ -2276,7 +2291,7 @@ local function CreateRemindersContainer(parent)
 	emptyText:SetPoint("CENTER", scrollBox, "CENTER", 0, 0);
 	emptyText:SetWidth(240);
 	emptyText:SetJustifyH("CENTER");
-	emptyText:SetText(EMPTY_TEXT .. "\n\n" .. HINT_TEXT);
+	emptyText:SetText(L["NoRemindersAdded"] .. "\n\n" .. L["ReminderRowDesc"]);
 
 	local scrollView = CreateScrollBoxListLinearView();
 	ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, scrollView);
@@ -2298,9 +2313,9 @@ local function CreateRemindersContainer(parent)
 		local rows = BuildRows(container);
 		scrollView:SetDataProvider(CreateDataProvider(rows), ScrollBoxConstants.RetainScrollPosition);
 		if searchBox:GetQuery() ~= "" then
-			emptyText:SetText(NO_RESULTS_TEXT);
+			emptyText:SetText(L["NoResultsFound"]);
 		else
-			emptyText:SetText(EMPTY_TEXT .. "\n\n" .. HINT_TEXT);
+			emptyText:SetText(L["NoRemindersAdded"] .. "\n\n" .. L["ReminderRowDesc"]);
 		end
 		emptyText:SetShown(#rows == 0);
 	end
