@@ -1,10 +1,49 @@
-## Interface: 16000, 16001
+## Interface: 120107
 ## Author: Keyboardturner
-## Version: 0.0.1
+## Version: @project-version@
 ## Title: ActionAuras
-## Notes: ActionAuras Test
+## Notes: Aura frames placed on their associated action buttons, and other features like aura reminders.
 ## IconTexture: Interface/AddOns/ActionAuras/Texture/ActionAurasIcon_Small.png
-## SavedVariables: ActionAuras_DB, ActionAuraProfiles_DB
+## SavedVariables: ActionAuras_DB, ActionAuraProfiles_DB, ActionAurasAccount_DB
+## X-Curse-Project-ID: 1718056
+## X-WoWI-ID: 
+## X-Wago-ID: 
+
+## Title-enUS: ActionAuras
+## Notes-enUS: Aura frames placed on their associated action buttons, and other features like aura reminders.
+## Title-esMX: ActionAuras
+## Notes-esMX: Marcos de aura colocados sobre sus botones de acción correspondientes, además de otras funciones como recordatorios de auras.
+## Title-esES: ActionAuras
+## Notes-esES: Marcos de aura colocados sobre sus botones de acción correspondientes, además de otras funciones como recordatorios de auras.
+## Title-deDE: ActionAuras
+## Notes-deDE: Aurarahmen auf den zugehörigen Aktionsleistenplätzen sowie weitere Funktionen wie Aurawarnungen
+## Title-frFR: ActionAuras
+## Notes-frFR: Cadres d’aura placés sur leurs boutons d’action associés, ainsi que d’autres fonctionnalités comme les rappels d’aura.
+## Title-itIT: ActionAuras
+## Notes-itIT: Cornici delle aure posizionate sui rispettivi pulsanti d'azione, con altre funzionalità come i promemoria delle aure.
+## Title-ptBR: ActionAuras
+## Notes-ptBR: Molduras de aura posicionadas sobre seus respectivos botões de ação, além de outros recursos como lembretes de aura.
+## Title-ruRU: ActionAuras
+## Notes-ruRU: Рамки аур, размещённые на соответствующих кнопках действий, а также другие функции, например напоминания об аурах.
+## Title-koKR: ActionAuras
+## Notes-koKR: 관련된 행동 단축 버튼 위에 배치되는 오라 테두리와 오라 알림 등의 추가 기능을 제공합니다.
+## Title-zhCN: ActionAuras
+## Notes-zhCN: 将光环框架放置在对应的动作按钮上，并提供光环提醒等其他功能。
+## Title-zhTW: ActionAuras
+## Notes-zhTW: 將光環框架放置在對應的動作按鈕上，並提供光環提醒等其他功能。
+
+## Category: Buffs & Debuffs
+## Category-enUS: Buffs & Debuffs
+## Category-deDE: Buffs & Debuffs
+## Category-esES: Beneficios y Perjuicios
+## Category-esMX: Beneficios y Perjuicios
+## Category-frFR: Améliorations et Affaiblissements
+## Category-itIT: Benefici e penalità
+## Category-koKR: 버프 및 디버프
+## Category-ptBR: Bônus e Penalidades
+## Category-ruRU: Баффы и дебаффы
+## Category-zhCN: 增益和减益
+## Category-zhTW: 增益與減益
 
 Libs\LibDBIcon-1.0\LibStub\LibStub.lua
 Libs\LibDBIcon-1.0\CallbackHandler-1.0\CallbackHandler-1.0.lua

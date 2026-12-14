@@ -126,9 +126,9 @@ local function SetupShiftDelete(button, label, onDelete, disableWhenIdle)
 		GameTooltip:SetOwner(button, "ANCHOR_RIGHT");
 		GameTooltip:SetText(label, 1, 1, 1);
 		if IsShiftKeyDown() then
-			GameTooltip:AddLine(L["HoldShiftToDelete"], GREEN_FONT_COLOR:GetRGB());
+			GameTooltip:AddLine(string.format(L["ShiftClick_Value"],L["Delete"]), GREEN_FONT_COLOR:GetRGB());
 		else
-			GameTooltip:AddLine(L["HoldShiftToDelete"], RED_FONT_COLOR:GetRGB());
+			GameTooltip:AddLine(string.format(L["ShiftClick_Value"],L["Delete"]), RED_FONT_COLOR:GetRGB());
 		end
 		GameTooltip:Show();
 	end
@@ -1148,8 +1148,8 @@ local function ShowRowTooltip(row, entry)
 		GameTooltip:AddLine(L["AlertWhenMissing"] .. table.concat(auraNames, ", "), 0.7, 0.7, 0.7, true);
 	end
 	GameTooltip:AddLine(" ");
-	GameTooltip:AddLine(L["ClickToEdit"], 0.5, 0.8, 1);
-	GameTooltip:AddLine(L["ShiftClickToggle"], 0.5, 0.8, 1);
+	GameTooltip:AddLine(string.format(L["LeftClick_Value"], L["Edit"]), 0.5, 0.8, 1);
+	GameTooltip:AddLine(string.format(L["ShiftClick_Value"], L["Toggle"]), 0.5, 0.8, 1);
 
 	if IsAdvancedEntry(entry) then
 		GameTooltip:AddLine(" ");
@@ -1549,7 +1549,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 
 	local advancedIconCheckbox = CreateCheckbox(advancedRow, L["ShowIcon"]);
 	advancedIconCheckbox:SetPoint("LEFT", advancedScaleEdit, "RIGHT", 12, 0);
-	CreateTooltipHook(advancedIconCheckbox, L["ShowIconReminderDesc"]);
+	CreateTooltipHook(advancedIconCheckbox, L["ShowIconEntryDesc"]);
 
 	local customIconCheckbox = CreateCheckbox(advancedRow, L["CustomIcon"]);
 	customIconCheckbox:SetPoint("LEFT", advancedRow, "TOPLEFT", -4, -66);
@@ -1562,7 +1562,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 	customIconButton.Icon:SetAllPoints();
 	customIconButton.Icon:SetTexCoord(0.07, 0.93, 0.07, 0.93);
 	customIconButton:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD");
-	CreateTooltipHook(customIconButton, L["ClickToChooseIcon"]);
+	CreateTooltipHook(customIconButton, string.format(L["LeftClick_Value"], L["ChooseAnIcon"]));
 
 	-- separator
 	local separator = CreateFrame("Frame", nil, content);
@@ -1647,7 +1647,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 
 	local disableCheckbox = CreateCheckbox(content, L["DisableReminder"]);
 	disableCheckbox:SetPoint("TOPLEFT", soundShownDropdown, "BOTTOMLEFT", -6, -10);
-	CreateTooltipHook(disableCheckbox, L["DisableReminder_TT"]);
+	CreateTooltipHook(disableCheckbox, L["DisableTracking_TT"]);
 
 	local deleteButton = CreateFrame("Button", nil, editor, "UIPanelButtonTemplate");
 	deleteButton:SetSize(140, 22);

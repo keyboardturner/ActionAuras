@@ -272,7 +272,7 @@ function AuraSettingsIconButtonMixin:OnClick(button)
 				end
 			end);
 			deleteOption:SetTooltip(function(tooltip)
-				GameTooltip_SetTitle(tooltip, L["HoldShiftToDelete"]);
+				GameTooltip_SetTitle(tooltip, string.format(L["ShiftClick_Value"],L["Delete"]));
 			end);
 		end);
 		return;
@@ -311,8 +311,9 @@ function AuraSettingsIconButtonMixin:OnEnter()
 	end
 
 	GameTooltip:AddLine(" ");
-	GameTooltip:AddLine(L["ClickToEdit"], 0.5, 0.8, 1);
-	GameTooltip:AddLine(L["ShiftClickToggle"], 0.5, 0.8, 1);
+	GameTooltip:AddLine(string.format(L["LeftClick_Value"], L["Edit"]), 0.5, 0.8, 1);
+	GameTooltip:AddLine(string.format(L["RightClick_Value"], L["Options"]), 0.5, 0.8, 1);
+	GameTooltip:AddLine(string.format(L["ShiftClick_Value"], L["Toggle"]), 0.5, 0.8, 1);
 
 	if not entry.isNewButton and entry.dbEntry and entry.dbEntry.advanced then
 		GameTooltip:AddLine(" ");
@@ -1237,7 +1238,12 @@ local function CreateCustomizationFrame(parent)
 	end);
 	actionEditBox:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText(L["HelpfulTip"], 1, 1, 1, 1, true);
+		local entry = customizationFrame.entry;
+		if (entry and entry.itemID) then
+			GameTooltip:SetText(L["InputItemID"], 1, 1, 1, 1, true);
+		else
+			GameTooltip:SetText(L["InputSpellID"], 1, 1, 1, 1, true);
+		end
 		GameTooltip:Show();
 	end);
 	actionEditBox:SetScript("OnLeave", function(self)
@@ -1620,7 +1626,7 @@ local function CreateCustomizationFrame(parent)
 	durationDropdown:SetWidth(CUSTOMIZATION_FRAME_WIDTH - 50);
 	durationDropdown:SetDefaultText(L["AuraDuration"]);
 	customizationFrame.DurationDropdown = durationDropdown;
-	HookTooltip(durationDropdown, L["TimerDuration_TT"]);
+	HookTooltip(durationDropdown, L["TrackAuraDurationDesc"]);
 
 	durationDropdown:SetupMenu(function(dropdown, rootDescription)
 		local currentEntry = customizationFrame.entry;
@@ -2913,10 +2919,18 @@ minimapLoader:SetScript("OnEvent", function(self, _, addonName)
 	end
 end);
 
-SLASH_ACTIONAURASSETTINGS1 = "/actionauras";
-SLASH_ACTIONAURASSETTINGS2 = "/aa";
+SLASH_ACTIONAURASSETTINGS1 = L["SLASH_AA1"]; -- english
+SLASH_ACTIONAURASSETTINGS2 = L["SLASH_AA2"]; -- english
+SLASH_ACTIONAURASSETTINGS3 = L["SLASH_AA3"]; -- localized
+SLASH_ACTIONAURASSETTINGS4 = L["SLASH_AA4"]; -- localized
 SlashCmdList["ACTIONAURASSETTINGS"] = function(msg)
-	if msg and msg:lower():match("^%s*minimap%s*$") and LDBIcon and ActionAurasAccount_DB then
+	local minimapCmd = L["minimap"];
+	local isMinimapCmd = msg and (
+		msg:lower():match("^%s*minimap%s*$")
+		or (minimapCmd and minimapCmd ~= "" and msg:lower():match("^%s*" .. minimapCmd .. "%s*$"))
+	);
+
+	if isMinimapCmd and LDBIcon and ActionAurasAccount_DB then
 		local db = ActionAurasAccount_DB.minimap;
 		db.hide = not db.hide;
 		if db.hide then

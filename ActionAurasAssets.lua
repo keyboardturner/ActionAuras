@@ -680,9 +680,9 @@ local function SetupShiftDelete(button, label, onDelete, disableWhenIdle)
 		GameTooltip:SetOwner(button, "ANCHOR_RIGHT");
 		GameTooltip:SetText(GetLabel(), 1, 1, 1);
 		if IsShiftKeyDown() then
-			GameTooltip:AddLine(L["HoldShiftToDelete"], GREEN_FONT_COLOR:GetRGB());
+			GameTooltip:AddLine(string.format(L["ShiftClick_Value"],L["Delete"]), GREEN_FONT_COLOR:GetRGB());
 		else
-			GameTooltip:AddLine(L["HoldShiftToDelete"], RED_FONT_COLOR:GetRGB());
+			GameTooltip:AddLine(string.format(L["ShiftClick_Value"],L["Delete"]), RED_FONT_COLOR:GetRGB());
 		end
 		GameTooltip:Show();
 	end
@@ -988,14 +988,13 @@ searchBox:SetQueryHandler(function()
 	end);
 	editBox:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText(L["Examples"], 1, 1, 1);
+		GameTooltip:SetText(L["EnterTexture"], 1, 1, 1);
+		GameTooltip:AddLine(L["Examples"], 0.7, 0.7, 0.7, true);
 		AddPathLines(GameTooltip, "Interface\\Textures\\CoolTexture.blp", 1, 1, 1);
 		GameTooltip:AddLine(" ");
 		AddPathLines(GameTooltip, "Interface\\AddOns\\MyAddon\\Texture\\Border.png", 1, 1, 1);
 		GameTooltip:AddLine(" ");
 		GameTooltip:AddLine(L["NumericFileID"], 0.7, 0.7, 0.7, true);
-		GameTooltip:AddLine(" ");
-		GameTooltip:AddLine(L["EnterTexture"], 0.7, 0.7, 0.7, true);
 		GameTooltip:Show();
 	end);
 	editBox:SetScript("OnLeave", function()

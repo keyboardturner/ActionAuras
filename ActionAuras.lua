@@ -1341,7 +1341,6 @@ local function CreateNudgeButton(anchor, mover, def)
 	button:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
 		GameTooltip:SetText(L["Nudge"], 1, 1, 1);
-		GameTooltip:AddLine(L["Hold Shift to move further."], 0.7, 0.7, 0.7, true);
 		GameTooltip:Show();
 	end);
 	button:SetScript("OnLeave", function()
@@ -1394,7 +1393,7 @@ local function CreateAdvancedAnchor()
 	end);
 	mover:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText(L["Dragtomove"], 1, 1, 1);
+		GameTooltip:SetText(string.format(L["Drag_Value"],L["Move"]), 1, 1, 1);
 		GameTooltip:Show();
 	end);
 	mover:SetScript("OnLeave", function()
@@ -1435,7 +1434,7 @@ local function CreateAdvancedAnchor()
 	end);
 	handle:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-		GameTooltip:SetText(L["Dragtoresize"], 1, 1, 1);
+		GameTooltip:SetText(string.format(L["Drag_Value"],L["Resize"]), 1, 1, 1);
 		GameTooltip:Show();
 	end);
 	handle:SetScript("OnLeave", function()
