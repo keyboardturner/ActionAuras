@@ -1466,7 +1466,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 	HookTooltip(typeDropdown, L["ActionType_TT"]);
 
 	local actionEdit = CreateFrame("EditBox", nil, content, "InputBoxTemplate");
-	actionEdit:SetSize(CONTENT_WIDTH - 4 - 100 - 20 - 2, 20);
+	actionEdit:SetSize(CONTENT_WIDTH - 4 - 100 - 20 - 2 - 24, 20);
 	actionEdit:SetPoint("LEFT", typeDropdown, "RIGHT", 20, 0);
 	actionEdit:SetAutoFocus(false);
 	actionEdit:SetMaxLetters(10);
@@ -1479,7 +1479,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 	auraLabel:SetPoint("RIGHT", content, "RIGHT", -4, 0);
 
 	local auraEdit = CreateFrame("EditBox", nil, content, "InputBoxTemplate");
-	auraEdit:SetSize(CONTENT_WIDTH - 4 - 6 - 2, 20);
+	auraEdit:SetSize(CONTENT_WIDTH - 4 - 6 - 2 - 24, 20);
 	auraEdit:SetPoint("TOPLEFT", auraLabel, "BOTTOMLEFT", 6, -6);
 	auraEdit:SetAutoFocus(false);
 	CreateTooltipHook(auraEdit, L["AuraIDsCommaDesc"]);
@@ -1785,6 +1785,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 			AuraDataAddon.SetAdvancedUnlocked(nil);
 		end
 		self:RefreshAdvancedControls();
+		AuraDataAddon.SpellScanner.RefreshPicker();
 
 		self.suppress = false;
 	end
@@ -1838,6 +1839,35 @@ local function CreateReminderEditor(settingsFrame, owner)
 	end);
 	auraEdit:SetScript("OnEditFocusLost", ApplyAuras);
 
+	AuraDataAddon.SpellScanner.AttachButton(actionEdit, {
+		dock = editor,
+		getKind = function()
+			return (editor.entry and editor.entry.actionType == "item") and "item" or "spell";
+		end,
+		isChosen = function(id)
+			return editor.entry ~= nil and editor.entry.actionID == id;
+		end,
+		onSelect = function(id)
+			actionEdit:SetText(tostring(id));
+			ApplyActionID();
+		end,
+	});
+
+	AuraDataAddon.SpellScanner.AttachButton(auraEdit, {
+		dock = editor,
+		keepOpen = true,
+		getKind = function() return "spell"; end,
+		isChosen = function(id)
+			return editor.entry ~= nil and editor.entry.auras ~= nil and tContains(editor.entry.auras, id);
+		end,
+		onSelect = function(id)
+			if editor.entry then
+				auraEdit:SetText(JoinIDs(editor.entry.auras) .. "," .. id);
+				ApplyAuras();
+			end
+		end,
+	});
+
 	typeDropdown:SetupMenu(function(_, root)
 		for _, key in ipairs({ "spell", "item" }) do
 			root:CreateRadio(ACTION_TYPE_NAMES[key],
@@ -1846,6 +1876,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 					if editor.entry then
 						editor.entry.actionType = key;
 						Changed();
+						AuraDataAddon.SpellScanner.RefreshPicker();
 					end
 				end
 			);

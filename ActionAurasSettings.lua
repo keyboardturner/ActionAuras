@@ -615,6 +615,7 @@ function AuraCustomizationFrameMixin:SetEntry(entry)
 	if self.AuraListFrame:IsShown() then
 		self.AuraListFrame:UpdateList(entry);
 	end
+	AuraDataAddon.SpellScanner.RefreshPicker();
 
 	self.suppressEvents = false;
 end
@@ -743,6 +744,21 @@ function AuraCustomizationFrameMixin:AddAuraByID(newAuraID)
 	table.insert(self.entry.auras, newAuraID);
 
 	self:SetAuraList(self.entry.auras);
+end
+
+function AuraCustomizationFrameMixin:AddPickedAura(auraID)
+	if self.suppressEvents or not self.entry then return; end
+
+	local newAuras = {};
+	for _, existing in ipairs(self.entry.auras or {}) do
+		if existing == auraID then return; end
+		if existing ~= 0 then
+			table.insert(newAuras, existing);
+		end
+	end
+	table.insert(newAuras, auraID);
+
+	self:SetAuraList(newAuras);
 end
 
 function AuraCustomizationFrameMixin:OnAuraEditBoxChanged()
@@ -1209,7 +1225,7 @@ local function CreateCustomizationFrame(parent)
 	customizationFrame.ActionLabel = actionLabel;
 
 	local actionEditBox = CreateFrame("EditBox", nil, customizationFrame, "InputBoxTemplate");
-	actionEditBox:SetSize(CUSTOMIZATION_FRAME_WIDTH - 40, 20);
+	actionEditBox:SetSize(CUSTOMIZATION_FRAME_WIDTH - 66, 20);
 	actionEditBox:SetPoint("TOPLEFT", actionLabel, "BOTTOMLEFT", 6, -6);
 	actionEditBox:SetAutoFocus(false);
 	actionEditBox:SetScript("OnEnterPressed", function(eb)
@@ -1228,6 +1244,35 @@ local function CreateCustomizationFrame(parent)
 		GameTooltip:Hide();
 	end);
 	customizationFrame.ActionEditBox = actionEditBox;
+
+	AuraDataAddon.SpellScanner.AttachButton(actionEditBox, {
+		dock = customizationFrame,
+		getKind = function()
+			local entry = customizationFrame.entry;
+			return (entry and entry.itemID) and "item" or "spell";
+		end,
+		isChosen = function(id)
+			local entry = customizationFrame.entry;
+			return entry ~= nil and (entry.itemID or entry.spellID) == id;
+		end,
+		onSelect = function(id)
+			actionEditBox:SetText(tostring(id));
+			customizationFrame:OnActionEditBoxChanged();
+		end,
+	});
+
+	local auraPickerConfig = {
+		dock = customizationFrame,
+		keepOpen = true,
+		getKind = function() return "spell"; end,
+		isChosen = function(id)
+			local entry = customizationFrame.entry;
+			return entry ~= nil and entry.auras ~= nil and tContains(entry.auras, id);
+		end,
+		onSelect = function(id)
+			customizationFrame:AddPickedAura(id);
+		end,
+	};
 
 	local auraListBtn = CreateFrame("Button", nil, customizationFrame);
 	auraListBtn:SetSize(20, 20);
@@ -1267,7 +1312,7 @@ local function CreateCustomizationFrame(parent)
 	listBgTex:SetAtlas("dressingroom-sideframe");
 
 	local listEditBox = CreateFrame("EditBox", nil, auraListFrame, "InputBoxTemplate");
-	listEditBox:SetSize(200, 20);
+	listEditBox:SetSize(186, 20);
 	listEditBox:SetPoint("TOPLEFT", auraListFrame, "TOPLEFT", 16, -20);
 	listEditBox:SetAutoFocus(false);
 	listEditBox:SetScript("OnEnterPressed", function(eb)
@@ -1285,6 +1330,7 @@ local function CreateCustomizationFrame(parent)
 		GameTooltip:Hide();
 	end);
 	auraListFrame.AddAuraEditBox = listEditBox;
+	AuraDataAddon.SpellScanner.AttachButton(listEditBox, auraPickerConfig);
 
 	local listScrollFrame = CreateFrame("ScrollFrame", nil, auraListFrame);
 	listScrollFrame:SetPoint("TOPLEFT", 10, -38);
@@ -1384,7 +1430,7 @@ local function CreateCustomizationFrame(parent)
 	customizationFrame.AuraListFrame = auraListFrame;
 
 	local auraEditBox = CreateFrame("EditBox", nil, customizationFrame, "InputBoxTemplate");
-	auraEditBox:SetSize(CUSTOMIZATION_FRAME_WIDTH - 40, 20);
+	auraEditBox:SetSize(CUSTOMIZATION_FRAME_WIDTH - 66, 20);
 	auraEditBox:SetPoint("TOPLEFT", auraListBtn, "BOTTOMLEFT", 0, -4);
 	auraEditBox:SetAutoFocus(false);
 	auraEditBox:SetScript("OnEnterPressed", function(eb)
@@ -1399,6 +1445,7 @@ local function CreateCustomizationFrame(parent)
 		GameTooltip:Hide();
 	end);
 	customizationFrame.AuraEditBox = auraEditBox;
+	AuraDataAddon.SpellScanner.AttachButton(auraEditBox, auraPickerConfig);
 
 	local disableCheckbox = CreateFrame("CheckButton", nil, customizationFrame, "UICheckButtonTemplate");
 	disableCheckbox:SetSize(24, 24);

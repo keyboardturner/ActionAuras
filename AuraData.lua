@@ -371,6 +371,13 @@ local DefaultSpellData = {
 		},
 	},
 	{
+		[10060] = {				-- Power Infusion
+			auras = { 10060, },
+			classes = { 5 },
+			forever = true,
+		},
+	},
+	{
 		[121536] = {			-- Angelic Feather
 			auras = { 121557, },
 			classes = { 5 },
@@ -3279,6 +3286,14 @@ local DefaultSpellData = {
 		},
 	},
 	{
+		[19577] = {				-- Intimidation
+			auras = { 24394 },
+			unit = "target",
+			classes = { 3 },
+			forever = true,
+		},
+	},
+	{
 		[187650] = {			-- Freezing Trap
 			auras = { 3355 },
 			unit = "target",
@@ -3786,6 +3801,13 @@ local DefaultSpellData = {
 		[19574] = {				-- Bestial Wrath
 			auras = { 19574 },
 			classes = { 3 },
+		},
+	},
+	{
+		[19574] = {				-- Bestial Wrath
+			auras = { 19574 },
+			classes = { 3 },
+			forever = true,
 		},
 	},
 
@@ -4678,6 +4700,13 @@ local DefaultSpellData = {
 			classes = { 1 },
 		},
 	},
+	{
+		[12328] = {					-- Death Wish
+			auras = { 12328 },
+			classes = { 1 },
+			forever = true
+		},
+	},
 
 	-- Protection
 	{
@@ -4717,6 +4746,14 @@ local DefaultSpellData = {
 		[871] = {					-- Shield Wall
 			auras = { 871 },
 			classes = { 1 },
+		},
+	},
+	{
+		[12809] = {					-- Concussion Blow
+			auras = { 12809 },
+			unit = "target",
+			classes = { 1 },
+			forever = true
 		},
 	},
 
@@ -6612,6 +6649,14 @@ local DefaultSpellData = {
 			classes = { 9 },
 		},
 	},
+	{
+		[18788] = {				-- Devour Magic (Grimoire: Fel Ravager)
+			auras = { 18788 },
+			classes = { 9 },
+			forever = true,
+		},
+	},
+
 
 	-- Destruction
 	{
@@ -6959,6 +7004,13 @@ local DefaultSpellData = {
 		},
 	},
 	{
+		[12042] = {					-- Arcane Power
+			auras = { 12042 },
+			classes = { 8 },
+			forever = true,
+		},
+	},
+	{
 		[6117] = {					-- Mage Armor (Rank 1)
 			auras = { 6117, 22782, 22783 },
 			classes = { 8 },
@@ -7051,6 +7103,13 @@ local DefaultSpellData = {
 		[190319] = {				-- Combustion
 			auras = { 190319 },
 			classes = { 8 },
+		},
+	},
+	{
+		[11129] = {					-- Combustion
+			auras = { 11129 },
+			classes = { 8 },
+			forever = true,
 		},
 	},
 	{
@@ -8800,6 +8859,13 @@ local DefaultSpellData = {
 			forever = true,
 		},
 	},
+	{
+		[425336] = {				-- Rage of the Farseer
+			auras = { 425336 },
+			classes = { 7 },
+			forever = true,
+		},
+	},
 
 	-- Restoration
 	{
@@ -9259,6 +9325,13 @@ local DefaultSpellData = {
 		},
 	},
 	{
+		[13750] = {					-- Adrenaline Rush
+			auras = { 13750 },
+			classes = { 4 },
+			forever = true,
+		},
+	},
+	{
 		[381989] = {				-- Keep It Rolling
 			auras = { 1214937 }, -- jackpot
 			classes = { 4 },
@@ -9424,6 +9497,14 @@ local DefaultSpellData = {
 			auras = { 360194 },
 			unit = "target",
 			classes = { 4 },
+		},
+	},
+	{
+		[1316709] = {				-- Death Mark
+			auras = { 1316709 },
+			unit = "target",
+			classes = { 4 },
+			forever = true,
 		},
 	},
 

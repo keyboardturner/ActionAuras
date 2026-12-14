@@ -305,6 +305,13 @@ if LOCALE == "enUS" then
 	L["MinimapHidden"] = "ActionAuras: Minimap button hidden. Type /aa minimap to show it again."
 	L["MinimapShown"] = "ActionAuras: Minimap button shown."
 
+	-- Scanner
+	L["Scanner_Buffs"] = "Current Buffs"
+	L["Scanner_ChooseItem"] = "Choose an Item"
+	L["Scanner_ChooseSpell"] = "Choose a Spell"
+	L["Scanner_ItemEffect"] = "Item Effect"
+	L["Scanner_Button_TT"] = "Browse your spells and items"
+
 	-- global strings
 	L["None"] = NONE -- None
 	L["Duration"] = AUCTION_HOUSE_DURATION_LABEL -- Duration
@@ -335,6 +342,12 @@ if LOCALE == "enUS" then
 	L["Delete"] = DELETE -- Delete
 	L["Totems"] = UNIT_NAME_FRIENDLY_TOTEMS -- Totems
 	L["Other"] = OTHER -- Other
+	L["Scanner_Spellbook"] = SPELLBOOK
+	L["Scanner_ActionBars"] = ACTIONBARS_LABEL
+	L["Scanner_Bags"] = HUD_EDIT_MODE_BAGS_LABEL
+	L["Scanner_Equipped"] = EQUIPPED
+	L["Scanner_Refresh"] = REFRESH
+	L["Scanner_NoResults"] = QUEST_LOG_NO_RESULTS
 
 
 return end
