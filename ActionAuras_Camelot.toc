@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 16000, 16001
 ## Author: Keyboardturner
 ## Version: @project-version@
 ## Title: ActionAuras
