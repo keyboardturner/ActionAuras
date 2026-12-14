@@ -14,6 +14,10 @@ local PRESENCE_SIZE = 128;
 local DEFAULT_ALERT = "MarchingAnts";
 local DEFAULT_UNIT = "player";
 local READY_UNIT = "ready";
+local READY_MIN_BUILD = 120200;
+local READY_UNSUPPORTED_TEXT = L["Requires122"];
+local IsActionReadySupported = (WOW_PROJECT_ID == WOW_PROJECT_CAMELOT) or ((select(4, GetBuildInfo())) >= READY_MIN_BUILD);
+AuraDataAddon.IsActionReadySupported = IsActionReadySupported;
 local GCD_SPELL_ID = 61304; -- not in Forever
 local READY_MARGIN = 0.2;
 local ANTS_ATLAS = "VisualAlert_Ants_Flipbook";
@@ -210,7 +214,7 @@ local function IsEntryUsable(entry)
 		return false;
 	end
 	if entry.unit == READY_UNIT then
-		return true;
+		return IsActionReadySupported;
 	end
 	if type(entry.auras) ~= "table" then
 		return false;
@@ -661,11 +665,26 @@ local function EvaluateReady(part, button, entry)
 		end
 	end
 
+	if info then
+		local isActive = ReadValue(info.isActive);
+		if isActive ~= nil then
+			if not isActive then
+				part.cooldown:Clear();
+				return true;
+			end
+			local onGCD = IsGCDCooldown(info);
+			if onGCD ~= nil then
+				part.cooldown:Clear();
+				return onGCD == true;
+			end
+		end
+	end
+
 	local running;
 	local durationObject;
 	if useSlot then
 		durationObject = C_ActionBar.GetActionCooldownDuration(slot);
-	elseif spellID and C_Spell.GetSpellCooldownDuration then
+	elseif spellID then
 		durationObject = C_Spell.GetSpellCooldownDuration(spellID);
 	end
 	if durationObject then
@@ -675,6 +694,10 @@ local function EvaluateReady(part, button, entry)
 		running = button.cooldown:IsShown();
 	else
 		return false;
+	end
+
+	if running == nil or issecretvalue(running) then
+		return part.isReadyNow == true;
 	end
 
 	if running then
@@ -1258,7 +1281,7 @@ local function RowInitializer(row, data)
 	row.advancedIcon:SetShown(IsAdvancedEntry(entry));
 	row.title:SetText(name or L["SelectAnAction"]);
 	if entry.unit == READY_UNIT then
-		row.subtitle:SetText(L["AlertsWhenReady"]);
+		row.subtitle:SetText(IsActionReadySupported and L["AlertsWhenReady"] or READY_UNSUPPORTED_TEXT);
 	else
 		row.subtitle:SetText(#auraNames > 0 and (L["MissingPrefix"] .. table.concat(auraNames, ", ")) or L["NoAuraSet"]);
 	end
@@ -1885,6 +1908,8 @@ local function CreateReminderEditor(settingsFrame, owner)
 
 	unitDropdown:SetupMenu(function(_, root)
 		for _, key in ipairs({ "player", "target", READY_UNIT }) do
+			local current = editor.entry and editor.entry.unit == key;
+			if key ~= READY_UNIT or IsActionReadySupported or current then
 			root:CreateRadio(UNIT_NAMES[key],
 				function() return editor.entry and (editor.entry.unit or DEFAULT_UNIT) == key; end,
 				function()
@@ -1901,6 +1926,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 					Changed();
 				end
 			);
+			end
 		end
 	end);
 

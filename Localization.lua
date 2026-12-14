@@ -32,6 +32,7 @@ if LOCALE == "enUS" then
 	L["Drag_Value"] = "Drag: %s"
 	L["Toggle"] = "Toggle"
 	L["Resize"] = "Resize"
+	L["Requires122"] = "Requires patch 12.2.0"
 
 	-- Cooldown_Textures
 	L["ActionAuras_Texture_Default"] = "Action Auras Default"
@@ -375,6 +376,7 @@ if LOCALE == "esMX" then
 	L["Drag_Value"] = "Arrastrar: %s"
 	L["Toggle"] = "Alternar"
 	L["Resize"] = "Cambiar tamaño"
+	L["Requires122"] = "Requiere el parche 12.2.0"
 
 	-- Cooldown_Textures
 	L["ActionAuras_Texture_Default"] = "Action Auras predeterminado"
@@ -712,6 +714,7 @@ if LOCALE == "esES" then
 	L["Drag_Value"] = "Arrastrar: %s"
 	L["Toggle"] = "Alternar"
 	L["Resize"] = "Cambiar tamaño"
+	L["Requires122"] = "Requiere el parche 12.2.0"
 
 	-- Cooldown_Textures
 	L["ActionAuras_Texture_Default"] = "Action Auras predeterminado"
@@ -1049,6 +1052,7 @@ if LOCALE == "deDE" then
 	L["Drag_Value"] = "Ziehen: %s"
 	L["Toggle"] = "Umschalten"
 	L["Resize"] = "Größe ändern"
+	L["Requires122"] = "Erfordert Patch 12.2.0"
 
 	-- Cooldown_Textures
 	L["ActionAuras_Texture_Default"] = "Action Auras – Standard"
@@ -1386,6 +1390,7 @@ if LOCALE == "frFR" then
 	L["Drag_Value"] = "Déplacer : %s"
 	L["Toggle"] = "Activer/Désactiver"
 	L["Resize"] = "Redimensionner"
+	L["Requires122"] = "Nécessite le patch 12.2.0"
 
 	-- Cooldown_Textures
 	L["ActionAuras_Texture_Default"] = "Action Auras par défaut"
@@ -1723,6 +1728,7 @@ if LOCALE == "itIT" then
 	L["Drag_Value"] = "Trascina: %s"
 	L["Toggle"] = "Attiva/Disattiva"
 	L["Resize"] = "Ridimensiona"
+	L["Requires122"] = "Richiede la patch 12.2.0"
 
 	-- Cooldown_Textures
 	L["ActionAuras_Texture_Default"] = "Action Auras predefinito"
@@ -2060,6 +2066,7 @@ if LOCALE == "ptBR" then
 	L["Drag_Value"] = "Arrastar: %s"
 	L["Toggle"] = "Alternar"
 	L["Resize"] = "Redimensionar"
+	L["Requires122"] = "Requer o patch 12.2.0"
 
 	-- Cooldown_Textures
 	L["ActionAuras_Texture_Default"] = "Action Auras padrão"
@@ -2399,6 +2406,7 @@ if LOCALE == "ruRU" then
 	L["Drag_Value"] = "Перетащить: %s"
 	L["Toggle"] = "Переключить"
 	L["Resize"] = "Изменить размер"
+	L["Requires122"] = "Требуется обновление 12.2.0"
 
 	-- Cooldown_Textures
 	L["ActionAuras_Texture_Default"] = "Action Auras — стандартный"
@@ -2736,6 +2744,7 @@ if LOCALE == "koKR" then
 	L["Drag_Value"] = "드래그: %s"
 	L["Toggle"] = "전환"
 	L["Resize"] = "크기 조절"
+	L["Requires122"] = "12.2.0 패치 필요"
 
 	-- Cooldown_Textures
 	L["ActionAuras_Texture_Default"] = "Action Auras 기본"
@@ -3073,6 +3082,7 @@ if LOCALE == "zhCN" then
 	L["Drag_Value"] = "拖动：%s"
 	L["Toggle"] = "切换"
 	L["Resize"] = "调整大小"
+	L["Requires122"] = "需要 12.2.0 版本补丁"
 
 	-- Cooldown_Textures
 	L["ActionAuras_Texture_Default"] = "Action Auras 默认"
@@ -3410,6 +3420,7 @@ if LOCALE == "zhTW" then
 	L["Drag_Value"] = "拖曳：%s"
 	L["Toggle"] = "切換"
 	L["Resize"] = "調整大小"
+	L["Requires122"] = "需要 12.2.0 版本更新"
 
 	-- Cooldown_Textures
 	L["ActionAuras_Texture_Default"] = "Action Auras 預設"
