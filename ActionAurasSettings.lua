@@ -14,6 +14,8 @@ local ICON_SIZE = 36;
 local ICON_PADDING = 4;
 local ICONS_PER_ROW = 9;
 local SECTION_SPACING = 8;
+local LIST_PADDING = 5;
+local PAN_EXTENT = 40;
 local CONTENT_TOP_PADDING = 4;
 local SELECTED_TEXTURE_ATLAS = "shop-gold-rim";
 local SELECTED_TEXTURE_PADDING = 1;
@@ -256,7 +258,7 @@ function AuraSettingsIconButtonMixin:OnClick(button)
 		end
 		
 		if self.owner then
-			self.owner:OnEntryDisabledChanged();
+			self.owner:OnEntryDisabledChanged(entry);
 		end
 		return;
 	end
@@ -697,7 +699,7 @@ function AuraCustomizationFrameMixin:OnActionEditBoxChanged()
 	self.ActionLabel:SetText(string.format(L["TargetedAction_Value"], self.entry.name));
 
 	if self.owner then
-		self.owner:Refresh();
+		self.owner:OnEntryChanged(self.entry);
 	end
 end
 
@@ -1472,7 +1474,7 @@ local function CreateCustomizationFrame(parent)
 		end
 
 		if customizationFrame.owner then
-			customizationFrame.owner:OnEntryDisabledChanged();
+			customizationFrame.owner:OnEntryDisabledChanged(entry);
 		end
 	end);
 	customizationFrame.DisableCheckbox = disableCheckbox;
@@ -2317,9 +2319,22 @@ function AuraSettingsFrameMixin:Refresh(onComplete)
 	self:RebuildList(onComplete);
 end
 
-function AuraSettingsFrameMixin:OnEntryDisabledChanged()
+function AuraSettingsFrameMixin:OnEntryChanged(entry)
 	if AuraDataAddon.RefreshContainers then
 		AuraDataAddon.RefreshContainers();
+	end
+	if entry and self:RefreshCategory(entry.categoryKey) then
+		return;
+	end
+	self:RebuildList();
+end
+
+function AuraSettingsFrameMixin:OnEntryDisabledChanged(entry)
+	if AuraDataAddon.RefreshContainers then
+		AuraDataAddon.RefreshContainers();
+	end
+	if entry and self:RefreshCategory(entry.categoryKey) then
+		return;
 	end
 	if self.categoryDataCache then
 		for _, category in ipairs(self.categoryDataCache) do
@@ -2427,6 +2442,139 @@ function AuraSettingsFrameMixin:RestoreSelection()
 	self:ClearSelection();
 end
 
+local function FindCachedCategoryData(cache, key)
+	for _, data in ipairs(cache) do
+		if data.key == key then
+			return data;
+		end
+	end
+end
+
+function AuraSettingsFrameMixin:GetCategoryFrame(key)
+	for _, category in ipairs(self.categories) do
+		if category.key == key then
+			return category;
+		end
+	end
+end
+
+function AuraSettingsFrameMixin:UpdateNoResultsText()
+	if not self.NoResultsText then
+		return;
+	end
+	local anyVisible = false;
+	for _, category in ipairs(self.categories) do
+		if not category.searchHidden then
+			anyVisible = true;
+			break;
+		end
+	end
+	self.NoResultsText:SetShown(not anyVisible);
+end
+
+function AuraSettingsFrameMixin:RefreshCategory(key)
+	local cache = self.categoryDataCache;
+	local category = self:GetCategoryFrame(key);
+	if not cache or not category or self.buildTask then
+		return false;
+	end
+	local data = FindCachedCategoryData(cache, key);
+	if not data then
+		return false;
+	end
+
+	table.sort(data.entries, SortEntries);
+
+	local query = self.searchQuery or "";
+	local searching = query ~= "";
+	local entries = searching and FilterEntriesByQuery(data.entries, query) or data.entries;
+	local searchHidden = searching and #entries == 0;
+
+	local selectedEntry = self.selectedEntry;
+	local shouldBuild = not searchHidden and (searching or not category.collapsed or (selectedEntry ~= nil and selectedEntry.categoryKey == key));
+
+	category.searching = searching;
+	category.searchHidden = searchHidden;
+	category:BeginEntries(entries);
+	category:UpdateCollapsedDisplay();
+
+	local slot = 0;
+	if shouldBuild then
+		if category.newEntry and not searching then
+			slot = slot + 1;
+			category:PlaceEntry(slot, category.newEntry);
+		end
+		for _, entry in ipairs(entries) do
+			slot = slot + 1;
+			category:PlaceEntry(slot, entry);
+		end
+	end
+	category:TrimButtons(slot);
+	category.built = shouldBuild;
+
+	self:Layout();
+	self:UpdateNoResultsText();
+
+	if selectedEntry and selectedEntry.categoryKey == key then
+		local found;
+		for _, button in ipairs(category.buttons) do
+			if button.entry == selectedEntry then
+				found = button;
+				break;
+			end
+		end
+		if found then
+			self.selectedButton = found;
+			found:SetSelected(true);
+		else
+			self:ClearSelection();
+		end
+	end
+
+	return true;
+end
+
+function AuraSettingsFrameMixin:OnItemDataLoaded(itemIDs)
+	local cache = self.categoryDataCache;
+	if not cache or self.buildTask then
+		self:RebuildList();
+		return;
+	end
+
+	local dirty = {};
+	for _, data in ipairs(cache) do
+		for _, entry in ipairs(data.entries) do
+			local itemID = entry.itemID;
+			if itemID and itemIDs[itemID] then
+				local name = C_Item.GetItemNameByID(itemID);
+				local icon = C_Item.GetItemIconByID(itemID);
+				if name then
+					entry.name = name;
+				end
+				if icon then
+					entry.icon = icon;
+				end
+				dirty[data.key] = true;
+
+				if entry == self.selectedEntry then
+					local customization = self.CustomizationFrame;
+					customization.Icon:SetTexture(entry.icon or 134400);
+					customization.Name:SetText(entry.name);
+					customization.ActionLabel:SetText(string.format(L["TargetedAction_Value"], entry.name));
+				end
+			end
+		end
+	end
+
+	for key in pairs(dirty) do
+		if not self:RefreshCategory(key) then
+			self:RebuildList();
+			return;
+		end
+	end
+end
+
+
 function AuraSettingsFrameMixin:AddNewEntry(categoryKey)
 	for _, category in ipairs(self.categories) do
 		if category.key == categoryKey then
@@ -2446,13 +2594,63 @@ function AuraSettingsFrameMixin:AddNewEntry(categoryKey)
 	self.nextCustomID = (self.nextCustomID or 0) + 1;
 	local newID = "custom_" .. self.nextCustomID;
 
+	local dbEntry, wrapper, newEntry;
 	if categoryKey == "items" then
-		table.insert(AuraDataAddon.itemData, { [newID] = { auras = { 0 }, isCustom = true } });
+		dbEntry = { auras = { 0 }, isCustom = true };
+		wrapper = { [newID] = dbEntry };
+		table.insert(AuraDataAddon.itemData, wrapper);
+		newEntry = {
+			itemID = newID,
+			name = L["NewItem"],
+			icon = 134400,
+			auras = dbEntry.auras,
+			auraID = 0,
+			auraName = L["NewAura"],
+			isCustom = true,
+			categoryKey = "items",
+			disabled = false,
+			dbEntry = dbEntry,
+			wrapper = wrapper,
+		};
 	else
-		table.insert(AuraDataAddon.spellData, { [newID] = CreateCustomSpellEntry(categoryKey, 0) });
+		dbEntry = CreateCustomSpellEntry(categoryKey, 0);
+		wrapper = { [newID] = dbEntry };
+		table.insert(AuraDataAddon.spellData, wrapper);
+		newEntry = {
+			spellID = newID,
+			name = L["NewSpell"],
+			icon = 134400,
+			auras = dbEntry.auras,
+			auraID = 0,
+			auraName = L["NewAura"],
+			isCustom = true,
+			categoryKey = categoryKey,
+			disabled = false,
+			rank = 0,
+			dbEntry = dbEntry,
+			wrapper = wrapper,
+		};
 	end
 
 	PlaySoundFile(567487); -- soundkit not in forever
+
+	local cachedData = self.categoryDataCache and not self.buildTask and FindCachedCategoryData(self.categoryDataCache, categoryKey);
+	if cachedData then
+		table.insert(cachedData.entries, newEntry);
+		if AuraDataAddon.RefreshContainers then
+			AuraDataAddon.RefreshContainers();
+		end
+		if self:RefreshCategory(categoryKey) then
+			local category = self:GetCategoryFrame(categoryKey);
+			for _, button in ipairs(category.buttons) do
+				if button.entry == newEntry then
+					self:SelectButton(button);
+					break;
+				end
+			end
+			return;
+		end
+	end
 
 	self:Refresh(function()
 		for _, category in ipairs(self.categories) do
@@ -2517,6 +2715,26 @@ function AuraSettingsFrameMixin:DeleteEntry(entry)
 		end
 	end
 
+	local cachedData = self.categoryDataCache and not self.buildTask and FindCachedCategoryData(self.categoryDataCache, entry.categoryKey);
+	if cachedData then
+		local removed;
+		for i, e in ipairs(cachedData.entries) do
+			if e == entry or DoesEntryMatch(entry, e) then
+				table.remove(cachedData.entries, i);
+				removed = true;
+				break;
+			end
+		end
+		if removed then
+			if AuraDataAddon.RefreshContainers then
+				AuraDataAddon.RefreshContainers();
+			end
+			if self:RefreshCategory(entry.categoryKey) then
+				return;
+			end
+		end
+	end
+
 	self:Refresh();
 end
 
@@ -2524,19 +2742,20 @@ function AuraSettingsFrameMixin:OnLoad()
 	self.TitleContainer.TitleText:SetText(L["ActionAurasSettings"]);
 	self.PortraitContainer.portrait:SetTexture("Interface\\AddOns\\ActionAuras\\Texture\\ActionAurasIcon_Small.png");
 
-	self.ScrollFrame:SetScript("OnSizeChanged", function(scrollFrame, width)
-		scrollFrame.ScrollChild:SetWidth(width);
-	end);
-
 	self.buildCallbacks = {};
 	self.categories = {};
 	for _, categoryDef in ipairs(CATEGORY_DEFS) do
-		local category = CreateCategoryFrame(self.ScrollFrame.ScrollChild);
+		local category = CreateCategoryFrame(self.ScrollBox);
+		category.scrollable = true;
 		category.key = categoryDef.key;
 		local isOther = categoryDef.key == OTHER_CATEGORY_KEY;
 		category:Init(self, categoryDef.title, isOther, isOther);
 		table.insert(self.categories, category);
 	end
+
+	local view = CreateScrollBoxLinearView(LIST_PADDING, LIST_PADDING, LIST_PADDING, LIST_PADDING, SECTION_SPACING);
+	view:SetPanExtent(PAN_EXTENT);
+	ScrollUtil.InitScrollBoxWithScrollBar(self.ScrollBox, self.ScrollBar, view);
 
 	tinsert(UISpecialFrames, "AuraSettingsFrame");
 end
@@ -2591,36 +2810,27 @@ function AuraSettingsFrameMixin:ClearSelection()
 	end
 end
 
-local LIST_PADDING = 5;
-
 function AuraSettingsFrameMixin:Layout()
-	local scrollChild = self.ScrollFrame.ScrollChild;
-	local previous;
-	local totalHeight = 0;
+	local scrollBox = self.ScrollBox;
+	local view = scrollBox:GetView();
+	if not view then
+		return;
+	end
+
+	local frames = view:GetFrames();
+	wipe(frames);
 
 	for _, category in ipairs(self.categories) do
 		if category.searchHidden then
 			category:Hide();
 		else
 			category:Show();
-			category:ClearAllPoints();
-			if previous then
-				category:SetPoint("TOPLEFT", previous, "BOTTOMLEFT", 0, -SECTION_SPACING);
-				category:SetPoint("TOPRIGHT", previous, "BOTTOMRIGHT", 0, -SECTION_SPACING);
-			else
-				category:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", LIST_PADDING, -LIST_PADDING);
-				category:SetPoint("TOPRIGHT", scrollChild, "TOPRIGHT", -LIST_PADDING, -LIST_PADDING);
-			end
-
-			local sectionHeight = category:GetSectionHeight();
-			category:SetHeight(sectionHeight);
-
-			totalHeight = totalHeight + sectionHeight + SECTION_SPACING;
-			previous = category;
+			category:SetHeight(category:GetSectionHeight());
+			table.insert(frames, category);
 		end
 	end
 
-	scrollChild:SetHeight(math.max(totalHeight + LIST_PADDING, 1));
+	scrollBox:FullUpdate(ScrollBoxConstants.UpdateImmediately);
 end
 
 AuraDataAddon.TabBar = {
@@ -2700,27 +2910,23 @@ noResultsText:SetText(L["NoResultsFound"]);
 noResultsText:Hide();
 AuraSettingsFrame.NoResultsText = noResultsText;
 
-local scrollFrame = CreateFrame("ScrollFrame", nil, inset);
-scrollFrame:SetPoint("TOPLEFT", inset, "TOPLEFT", 6, -6);
-scrollFrame:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -20, 6);
-AuraSettingsFrame.ScrollFrame = scrollFrame;
+local scrollBox = CreateFrame("Frame", nil, inset, "WowScrollBox");
+scrollBox:SetPoint("TOPLEFT", inset, "TOPLEFT", 6, -6);
+scrollBox:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -20, 6);
+scrollBox.canInterpolateScroll = true;
+AuraSettingsFrame.ScrollBox = scrollBox;
 
 local scrollBackground = inset:CreateTexture(nil, "BACKGROUND", nil, -2);
-scrollBackground:SetPoint("TOPLEFT", scrollFrame, "TOPLEFT", -2, 2);
-scrollBackground:SetPoint("BOTTOMRIGHT", scrollFrame, "BOTTOMRIGHT", 2, -2);
+scrollBackground:SetPoint("TOPLEFT", scrollBox, "TOPLEFT", -2, 2);
+scrollBackground:SetPoint("BOTTOMRIGHT", scrollBox, "BOTTOMRIGHT", 2, -2);
 scrollBackground:SetAtlas("GO-bg-Group");
 scrollBackground:SetTextureSliceMargins(10, 10, 10, 10);
 scrollBackground:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched);
 
-local scrollChild = CreateFrame("Frame", nil, scrollFrame);
-scrollChild:SetSize(1, 1);
-scrollFrame:SetScrollChild(scrollChild);
-scrollFrame.ScrollChild = scrollChild;
-
 local scrollBar = CreateFrame("EventFrame", nil, AuraSettingsFrame, "MinimalScrollBar");
-scrollBar:SetPoint("TOPLEFT", scrollFrame, "TOPRIGHT", 10, 0);
-scrollBar:SetPoint("BOTTOMLEFT", scrollFrame, "BOTTOMRIGHT", 10, 0);
-ScrollUtil.InitScrollFrameWithScrollBar(scrollFrame, scrollBar);
+scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 10, 0);
+scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 10, 0);
+scrollBar.canInterpolateScroll = true;
 AuraSettingsFrame.ScrollBar = scrollBar;
 
 local progressFrame = CreateFrame("Frame", nil, inset);
@@ -2773,8 +2979,16 @@ filterDropdown:SetupMenu(function(dropdown, rootDescription)
 
 	rootDescription:CreateDivider();
 
-	rootDescription:CreateButton(L["RestoreClassDefaultAuras"], function()
+	local restoreButton = rootDescription:CreateButton(L["RestoreClassDefaultAuras"], function()
+		if not IsShiftKeyDown() then
+			-- Require Shift: ignore the click and keep the menu open.
+			return MenuResponse.Open;
+		end
 		StaticPopup_Show("ACTIONAURAS_RESTORE_CLASS_DEFAULTS");
+	end);
+	restoreButton:SetTooltip(function(tooltip, elementDescription)
+		GameTooltip_SetTitle(tooltip, MenuUtil.GetElementText(elementDescription));
+		GameTooltip_AddInstructionLine(tooltip, string.format(L["ShiftClick_Value"],FRAME_ACTION_CONFIRM));
 	end);
 end);
 
@@ -2948,6 +3162,7 @@ end;
 local itemLoadWatcher = CreateFrame("Frame");
 itemLoadWatcher:RegisterEvent("ITEM_DATA_LOAD_RESULT");
 local itemRefreshTimer;
+local pendingLoadedItems = {};
 itemLoadWatcher:SetScript("OnEvent", function(_, _, itemID, success)
 	if not requestedItems[itemID] or not success then
 		return;
@@ -2955,13 +3170,15 @@ itemLoadWatcher:SetScript("OnEvent", function(_, _, itemID, success)
 	if not (AuraSettingsFrame and AuraSettingsFrame:IsShown()) then
 		return;
 	end
+	pendingLoadedItems[itemID] = true;
 	if itemRefreshTimer then
 		itemRefreshTimer:Cancel();
 	end
 	itemRefreshTimer = C_Timer.NewTimer(ITEM_REFRESH_DEBOUNCE, function()
-		itemRefreshTimer = nil;
+		local loaded = pendingLoadedItems;
+		pendingLoadedItems = {};
 		if AuraSettingsFrame and AuraSettingsFrame:IsShown() then
-			AuraSettingsFrame:RebuildList();
+			AuraSettingsFrame:OnItemDataLoaded(loaded);
 		end
 	end);
 end);

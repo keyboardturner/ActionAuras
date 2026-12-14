@@ -579,10 +579,12 @@ local function CreatePicker()
 	frame.SearchBox:HookScript("OnTextChanged", function() UpdateList(false); end);
 
 	frame.ScrollBox = CreateFrame("Frame", nil, frame, "WowScrollBoxList");
+	frame.ScrollBox.canInterpolateScroll = true;
 	frame.ScrollBox:SetPoint("TOPLEFT", 12, -68);
 	frame.ScrollBox:SetPoint("BOTTOMRIGHT", -28, 14);
 
 	local scrollBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar");
+	scrollBar.canInterpolateScroll = true;
 	scrollBar:SetPoint("TOPLEFT", frame.ScrollBox, "TOPRIGHT", 6, 0);
 	scrollBar:SetPoint("BOTTOMLEFT", frame.ScrollBox, "BOTTOMRIGHT", 6, 0);
 

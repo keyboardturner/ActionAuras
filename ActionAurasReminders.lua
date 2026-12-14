@@ -2304,10 +2304,12 @@ local function CreateRemindersContainer(parent)
 	container.SearchBox = searchBox;
 
 	local scrollBox = CreateFrame("Frame", nil, container, "WowScrollBoxList");
+	scrollBox.canInterpolateScroll = true;
 	scrollBox:SetPoint("TOPLEFT", 6, -6);
 	scrollBox:SetPoint("BOTTOMRIGHT", -20, 6);
 
 	local scrollBar = CreateFrame("EventFrame", nil, container, "MinimalScrollBar");
+	scrollBar.canInterpolateScroll = true;
 	scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 10, 0);
 	scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 10, 0);
 
