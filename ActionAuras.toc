@@ -23,13 +23,13 @@
 ## Notes-itIT: Cornici delle aure posizionate sui rispettivi pulsanti d'azione, con altre funzionalità come i promemoria delle aure.
 ## Title-ptBR: ActionAuras
 ## Notes-ptBR: Molduras de aura posicionadas sobre seus respectivos botões de ação, além de outros recursos como lembretes de aura.
-## Title-ruRU: ActionAuras
+## Title-ruRU: экшнаурас (ActionAuras)
 ## Notes-ruRU: Рамки аур, размещённые на соответствующих кнопках действий, а также другие функции, например напоминания об аурах.
-## Title-koKR: ActionAuras
+## Title-koKR: 액션오라스 (ActionAuras)
 ## Notes-koKR: 관련된 행동 단축 버튼 위에 배치되는 오라 테두리와 오라 알림 등의 추가 기능을 제공합니다.
-## Title-zhCN: ActionAuras
+## Title-zhCN: 动作光环 (ActionAuras)
 ## Notes-zhCN: 将光环框架放置在对应的动作按钮上，并提供光环提醒等其他功能。
-## Title-zhTW: ActionAuras
+## Title-zhTW: 動作光環 (ActionAuras)
 ## Notes-zhTW: 將光環框架放置在對應的動作按鈕上，並提供光環提醒等其他功能。
 
 ## Category: Buffs & Debuffs

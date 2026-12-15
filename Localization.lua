@@ -2391,7 +2391,7 @@ return end
 
 if LOCALE == "ruRU" then
 	-- Russian translations go here
-	L["TOC_Title"] = "(ActionAuras)"
+	L["TOC_Title"] = "экшнаурас (ActionAuras)"
 	L["TOC_Notes"] = "Рамки аур, размещённые на соответствующих кнопках действий, а также другие функции, например напоминания об аурах."
 
 	L["SLASH_AA1"] = "/actionauras" -- english slash command - *Do Not Localize*
@@ -2729,7 +2729,7 @@ return end
 
 if LOCALE == "koKR" then
 	-- Korean translations go here
-	L["TOC_Title"] = "(ActionAuras)"
+	L["TOC_Title"] = "액션오라스 (ActionAuras)"
 	L["TOC_Notes"] = "관련된 행동 단축 버튼 위에 배치되는 오라 테두리와 오라 알림 등의 추가 기능을 제공합니다."
 
 	L["SLASH_AA1"] = "/actionauras" -- english slash command - *Do Not Localize*
@@ -3067,7 +3067,7 @@ return end
 
 if LOCALE == "zhCN" then
 	-- Simplified Chinese translations go here
-	L["TOC_Title"] = "(ActionAuras)"
+	L["TOC_Title"] = "动作光环 (ActionAuras)"
 	L["TOC_Notes"] = "将光环框架放置在对应的动作按钮上，并提供光环提醒等其他功能。"
 
 	L["SLASH_AA1"] = "/actionauras" -- english slash command - *Do Not Localize*
@@ -3405,7 +3405,7 @@ return end
 
 if LOCALE == "zhTW" then
 	-- Traditional Chinese translations go here
-	L["TOC_Title"] = "(ActionAuras)"
+	L["TOC_Title"] = "動作光環 (ActionAuras)"
 	L["TOC_Notes"] = "將光環框架放置在對應的動作按鈕上，並提供光環提醒等其他功能。"
 
 	L["SLASH_AA1"] = "/actionauras" -- english slash command - *Do Not Localize*
