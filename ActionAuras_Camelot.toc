@@ -7,7 +7,7 @@
 ## SavedVariables: ActionAuras_DB, ActionAuraProfiles_DB, ActionAurasAccount_DB
 ## X-Curse-Project-ID: 1718056
 ## X-WoWI-ID: 
-## X-Wago-ID: 
+## X-Wago-ID: 4N2bJ4NL
 
 ## Title-enUS: ActionAuras
 ## Notes-enUS: Aura frames placed on their associated action buttons, and other features like aura reminders.
