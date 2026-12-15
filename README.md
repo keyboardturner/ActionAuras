@@ -62,6 +62,7 @@ ActionAuras supports the default Blizzard action bars, gamepad UI, and:
 
 ### Commands
 /actionauras or /aa
+
 🇪🇸🇲🇽: /actionauras /aa
 
 🇩🇪: /actionauras /aa
