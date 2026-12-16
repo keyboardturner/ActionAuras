@@ -1706,6 +1706,19 @@ local DefaultSpellData = {
 			classes = { 12 },
 		},
 	},
+	{
+		[198793] = {			-- Vengeful Retreat
+			auras = { 389890 },
+			classes = { 12 },
+		},
+	},
+	{
+		[370965] = {			-- The Hunt
+			auras = { 370969 },
+			unit = "target",
+			classes = { 12 },
+		},
+	},
 
 	-- Havoc
 	{
@@ -1735,6 +1748,13 @@ local DefaultSpellData = {
 	{
 		[452487] = {			-- Immolation Aura (secondary - meta)
 			auras = { 258920, 427912, 427913, 427914, },
+			classes = { 12 },
+		},
+	},
+	{
+		[258860] = {			-- Essence Break
+			auras = { 320338 },
+			unit = "target",
 			classes = { 12 },
 		},
 	},
@@ -1777,6 +1797,20 @@ local DefaultSpellData = {
 	{
 		[1234195] = {			-- Void Nova
 			auras = { 1234195 },
+			unit = "target",
+			classes = { 12 },
+		},
+	},
+	{
+		[1246167] = {			-- The Hunt (DoT)
+			auras = { 1246168 },
+			unit = "target",
+			classes = { 12 },
+		},
+	},
+	{
+		[1259431] = {			-- The Hunt (DoT 2)
+			auras = { 1246168 },
 			unit = "target",
 			classes = { 12 },
 		},
