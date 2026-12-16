@@ -2307,8 +2307,22 @@ end
 
 local hookedGamepadBars = {};
 
+local function IsGamepadBarActive()
+	if InputUtil and InputUtil.IsGamepadUIEnabled then
+		return InputUtil.IsGamepadUIEnabled() and true or false;
+	end
+	return C_GamePad and C_GamePad.IsEnabled() or false;
+end
+
 local function AddGamepadButtons()
+	if not IsGamepadBarActive() then
+		return;
+	end
+
 	local mainFrame = _G[GAMEPAD_BAR_FRAME];
+	if not mainFrame or not mainFrame:IsShown() then
+		return;
+	end
 	local pageUnit = mainFrame and mainFrame.PageUnit;
 	local actionBars = pageUnit and pageUnit.actionBars;
 	if type(actionBars) ~= "table" then
@@ -2331,6 +2345,12 @@ local function AddGamepadButtons()
 		end
 	end
 end
+
+local modeFrame = CreateFrame("Frame");
+modeFrame:RegisterEvent("GAME_PAD_ACTIVE_CHANGED");
+modeFrame:RegisterEvent("GAME_PAD_CONNECTED");
+modeFrame:RegisterEvent("GAME_PAD_DISCONNECTED");
+modeFrame:SetScript("OnEvent", function() QueueAnchorUpdate(); end);
 
 local function CollectActionButtons()
 	wipe(scanButtons);
