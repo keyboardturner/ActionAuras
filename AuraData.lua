@@ -6710,8 +6710,8 @@ local DefaultSpellData = {
 		},
 	},
 	{
-		[18788] = {				-- Devour Magic (Grimoire: Fel Ravager)
-			auras = { 18788 },
+		[18788] = {					-- Demonic Sacrifice
+			auras = { 18790, 18789, 18792, 18791 }, --Fel Stamina, Burning Shadow, Fel Energy, Touch of Fire
 			classes = { 9 },
 			forever = true,
 		},
