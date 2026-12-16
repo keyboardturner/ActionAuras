@@ -97,6 +97,8 @@ if LOCALE == "enUS" then
 	L["AuraAppearance"] = "Aura Appearance"
 	L["AuraTexture"] = "Aura Texture"
 	L["AuraSize"] = "Aura Size"
+	L["MatchButtonSize"] = "Match Button Size"
+	L["MatchButtonSize_TT"] = "Automatically match the aura to the associated button size (Can cause issues with resizing frames)."
 	L["DesaturateTexture"] = "Desaturate Texture"
 	L["UseTrackedAuraTexture"] = "Use Tracked Aura Texture"
 	L["NormalStateColor"] = "Normal State Color"
@@ -211,6 +213,9 @@ if LOCALE == "enUS" then
 	L["GearStart"] = "Gear Start"
 	L["Pulse"] = "Pulse"
 	L["Fade"] = "Fade"
+	L["ProcGlow"] = "Proc Glow"
+	L["GCDGlow"] = "Global Cooldown Glow"
+	L["RotationHelper"] = "Rotation Helper Glow"
 
 	-- Units, action types & row labels
 	L["PlayerMissingBuff"] = "Player (missing buff)"
@@ -438,6 +443,8 @@ if LOCALE == "esMX" then
 	L["AuraAppearance"] = "Apariencia del aura"
 	L["AuraTexture"] = "Textura del aura"
 	L["AuraSize"] = "Tamaño del aura"
+	L["MatchButtonSize"] = "Igualar tamaño del botón"
+	L["MatchButtonSize_TT"] = "Ajusta automáticamente el aura al tamaño del botón asociado (puede causar problemas al cambiar el tamaño de los marcos)."
 	L["DesaturateTexture"] = "Desaturar textura"
 	L["UseTrackedAuraTexture"] = "Usar textura del aura rastreada"
 	L["NormalStateColor"] = "Color del estado normal"
@@ -549,6 +556,9 @@ if LOCALE == "esMX" then
 	L["GearStart"] = "Arranque de engranaje"
 	L["Pulse"] = "Pulso"
 	L["Fade"] = "Desvanecimiento"
+	L["ProcGlow"] = "Resplandor de activación"
+	L["GCDGlow"] = "Resplandor del tiempo de reutilización global"
+	L["RotationHelper"] = "Resplandor del asistente de rotación"
 
 	-- Units, action types & row labels
 	L["PlayerMissingBuff"] = "Jugador (beneficio faltante)"
@@ -776,6 +786,8 @@ if LOCALE == "esES" then
 	L["AuraAppearance"] = "Apariencia del aura"
 	L["AuraTexture"] = "Textura del aura"
 	L["AuraSize"] = "Tamaño del aura"
+	L["MatchButtonSize"] = "Igualar tamaño del botón"
+	L["MatchButtonSize_TT"] = "Ajusta automáticamente el aura al tamaño del botón asociado (puede causar problemas al cambiar el tamaño de los marcos)."
 	L["DesaturateTexture"] = "Desaturar textura"
 	L["UseTrackedAuraTexture"] = "Usar textura del aura rastreada"
 	L["NormalStateColor"] = "Color del estado normal"
@@ -887,6 +899,9 @@ if LOCALE == "esES" then
 	L["GearStart"] = "Arranque de engranaje"
 	L["Pulse"] = "Pulso"
 	L["Fade"] = "Desvanecimiento"
+	L["ProcGlow"] = "Resplandor de activación"
+	L["GCDGlow"] = "Resplandor del tiempo de reutilización global"
+	L["RotationHelper"] = "Resplandor del asistente de rotación"
 
 	-- Units, action types & row labels
 	L["PlayerMissingBuff"] = "Jugador (beneficio faltante)"
@@ -1114,6 +1129,8 @@ if LOCALE == "deDE" then
 	L["AuraAppearance"] = "Aura-Erscheinungsbild"
 	L["AuraTexture"] = "Aura-Textur"
 	L["AuraSize"] = "Aura-Größe"
+	L["MatchButtonSize"] = "Schaltflächengröße anpassen"
+	L["MatchButtonSize_TT"] = "Passt die Aura automatisch an die Größe der zugehörigen Schaltfläche an (kann beim Ändern der Rahmengröße Probleme verursachen)."
 	L["DesaturateTexture"] = "Textur entsättigen"
 	L["UseTrackedAuraTexture"] = "Verfolgte Aura-Textur verwenden"
 	L["NormalStateColor"] = "Farbe des Normalzustands"
@@ -1225,6 +1242,9 @@ if LOCALE == "deDE" then
 	L["GearStart"] = "Zahnradstart"
 	L["Pulse"] = "Impuls"
 	L["Fade"] = "Ausblenden"
+	L["ProcGlow"] = "Aktivierungsleuchten"
+	L["GCDGlow"] = "Abklingzeit-Leuchten"
+	L["RotationHelper"] = "Rotationshelfer-Leuchten"
 
 	-- Units, action types & row labels
 	L["PlayerMissingBuff"] = "Spieler (fehlender Stärkungszauber)"
@@ -1452,6 +1472,8 @@ if LOCALE == "frFR" then
 	L["AuraAppearance"] = "Apparence de l’aura"
 	L["AuraTexture"] = "Texture de l’aura"
 	L["AuraSize"] = "Taille de l’aura"
+	L["MatchButtonSize"] = "Adapter à la taille du bouton"
+	L["MatchButtonSize_TT"] = "Adapte automatiquement l’aura à la taille du bouton associé (peut entraîner des problèmes lors du redimensionnement des cadres)."
 	L["DesaturateTexture"] = "Désaturer la texture"
 	L["UseTrackedAuraTexture"] = "Utiliser la texture de l’aura suivie"
 	L["NormalStateColor"] = "Couleur de l’état normal"
@@ -1563,6 +1585,9 @@ if LOCALE == "frFR" then
 	L["GearStart"] = "Démarrage d’engrenage"
 	L["Pulse"] = "Pulsation"
 	L["Fade"] = "Fondu"
+	L["ProcGlow"] = "Lueur d’activation"
+	L["GCDGlow"] = "Lueur du temps de recharge global"
+	L["RotationHelper"] = "Lueur de l’assistant de rotation"
 
 	-- Units, action types & row labels
 	L["PlayerMissingBuff"] = "Joueur (amélioration manquante)"
@@ -1790,6 +1815,8 @@ if LOCALE == "itIT" then
 	L["AuraAppearance"] = "Aspetto aura"
 	L["AuraTexture"] = "Texture aura"
 	L["AuraSize"] = "Dimensione aura"
+	L["MatchButtonSize"] = "Adatta alle dimensioni del pulsante"
+	L["MatchButtonSize_TT"] = "Adatta automaticamente l'aura alle dimensioni del pulsante associato (può causare problemi quando si ridimensionano i riquadri)."
 	L["DesaturateTexture"] = "Desatura texture"
 	L["UseTrackedAuraTexture"] = "Usa texture dell'aura tracciata"
 	L["NormalStateColor"] = "Colore stato normale"
@@ -1901,6 +1928,9 @@ if LOCALE == "itIT" then
 	L["GearStart"] = "Avvio degli ingranaggi"
 	L["Pulse"] = "Impulso"
 	L["Fade"] = "Dissolvenza"
+	L["ProcGlow"] = "Bagliore di attivazione"
+	L["GCDGlow"] = "Bagliore del tempo di recupero globale"
+	L["RotationHelper"] = "Bagliore dell'assistente alla rotazione"
 
 	-- Units, action types & row labels
 	L["PlayerMissingBuff"] = "Giocatore (beneficio mancante)"
@@ -2128,6 +2158,8 @@ if LOCALE == "ptBR" then
 	L["AuraAppearance"] = "Aparência da aura"
 	L["AuraTexture"] = "Textura da aura"
 	L["AuraSize"] = "Tamanho da aura"
+	L["MatchButtonSize"] = "Igualar tamanho do botão"
+	L["MatchButtonSize_TT"] = "Ajusta automaticamente a aura ao tamanho do botão associado (pode causar problemas ao redimensionar os quadros)."
 	L["DesaturateTexture"] = "Dessaturar textura"
 	L["UseTrackedAuraTexture"] = "Usar textura da aura rastreada"
 	L["NormalStateColor"] = "Cor do estado normal"
@@ -2239,6 +2271,9 @@ if LOCALE == "ptBR" then
 	L["GearStart"] = "Partida da engrenagem"
 	L["Pulse"] = "Pulso"
 	L["Fade"] = "Desvanecer"
+	L["ProcGlow"] = "Brilho de ativação"
+	L["GCDGlow"] = "Brilho do tempo de recarga global"
+	L["RotationHelper"] = "Brilho do auxiliar de rotação"
 
 	-- Units, action types & row labels
 	L["PlayerMissingBuff"] = "Jogador (bônus ausente)"
@@ -2468,6 +2503,8 @@ if LOCALE == "ruRU" then
 	L["AuraAppearance"] = "Внешний вид ауры"
 	L["AuraTexture"] = "Текстура ауры"
 	L["AuraSize"] = "Размер ауры"
+	L["MatchButtonSize"] = "Подогнать под размер кнопки"
+	L["MatchButtonSize_TT"] = "Автоматически подгоняет размер ауры под размер связанной кнопки (может вызывать проблемы при изменении размера рамок)."
 	L["DesaturateTexture"] = "Обесцветить текстуру"
 	L["UseTrackedAuraTexture"] = "Использовать текстуру отслеживаемой ауры"
 	L["NormalStateColor"] = "Цвет обычного состояния"
@@ -2579,6 +2616,9 @@ if LOCALE == "ruRU" then
 	L["GearStart"] = "Запуск шестерёнок"
 	L["Pulse"] = "Пульсация"
 	L["Fade"] = "Затухание"
+	L["ProcGlow"] = "Свечение срабатывания"
+	L["GCDGlow"] = "Свечение глобального времени восстановления"
+	L["RotationHelper"] = "Свечение помощника ротации"
 
 	-- Units, action types & row labels
 	L["PlayerMissingBuff"] = "Игрок (отсутствует положительный эффект)"
@@ -2806,6 +2846,8 @@ if LOCALE == "koKR" then
 	L["AuraAppearance"] = "오라 외형"
 	L["AuraTexture"] = "오라 질감"
 	L["AuraSize"] = "오라 크기"
+	L["MatchButtonSize"] = "버튼 크기에 맞추기"
+	L["MatchButtonSize_TT"] = "연결된 버튼의 크기에 맞춰 오라 크기를 자동으로 조정합니다 (프레임 크기를 변경할 때 문제가 발생할 수 있습니다)."
 	L["DesaturateTexture"] = "질감 채도 낮추기"
 	L["UseTrackedAuraTexture"] = "추적 중인 오라 질감 사용"
 	L["NormalStateColor"] = "일반 상태 색상"
@@ -2917,6 +2959,9 @@ if LOCALE == "koKR" then
 	L["GearStart"] = "톱니바퀴 시작"
 	L["Pulse"] = "맥동"
 	L["Fade"] = "페이드"
+	L["ProcGlow"] = "발동 강조 효과"
+	L["GCDGlow"] = "전역 재사용 대기시간 강조 효과"
+	L["RotationHelper"] = "로테이션 도우미 강조 효과"
 
 	-- Units, action types & row labels
 	L["PlayerMissingBuff"] = "플레이어 (강화 효과 없음)"
@@ -3144,6 +3189,8 @@ if LOCALE == "zhCN" then
 	L["AuraAppearance"] = "光环外观"
 	L["AuraTexture"] = "光环材质"
 	L["AuraSize"] = "光环大小"
+	L["MatchButtonSize"] = "匹配按钮大小"
+	L["MatchButtonSize_TT"] = "自动将光环调整为关联按钮的大小（调整框架大小时可能会导致问题）。"
 	L["DesaturateTexture"] = "降低材质饱和度"
 	L["UseTrackedAuraTexture"] = "使用追踪的光环材质"
 	L["NormalStateColor"] = "普通状态颜色"
@@ -3255,6 +3302,9 @@ if LOCALE == "zhCN" then
 	L["GearStart"] = "齿轮启动"
 	L["Pulse"] = "脉冲"
 	L["Fade"] = "淡出"
+	L["ProcGlow"] = "触发发光效果"
+	L["GCDGlow"] = "公共冷却发光效果"
+	L["RotationHelper"] = "循环助手发光效果"
 
 	-- Units, action types & row labels
 	L["PlayerMissingBuff"] = "玩家（缺少增益效果）"
@@ -3482,6 +3532,8 @@ if LOCALE == "zhTW" then
 	L["AuraAppearance"] = "光環外觀"
 	L["AuraTexture"] = "光環材質"
 	L["AuraSize"] = "光環大小"
+	L["MatchButtonSize"] = "符合按鈕大小"
+	L["MatchButtonSize_TT"] = "自動將光環調整為關聯按鈕的大小（調整框架大小時可能會造成問題）。"
 	L["DesaturateTexture"] = "降低材質飽和度"
 	L["UseTrackedAuraTexture"] = "使用追蹤中的光環材質"
 	L["NormalStateColor"] = "一般狀態色彩"
@@ -3593,6 +3645,9 @@ if LOCALE == "zhTW" then
 	L["GearStart"] = "齒輪啟動"
 	L["Pulse"] = "脈衝"
 	L["Fade"] = "淡出"
+	L["ProcGlow"] = "觸發發光效果"
+	L["GCDGlow"] = "公共冷卻發光效果"
+	L["RotationHelper"] = "循環助手發光效果"
 
 	-- Units, action types & row labels
 	L["PlayerMissingBuff"] = "玩家（缺少增益效果）"

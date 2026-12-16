@@ -845,6 +845,21 @@ local function CreateAppearanceOptionsContainer(parent)
 		},
 		{
 			type = "checkbox",
+			label = L["MatchButtonSize"],
+			tooltip = L["MatchButtonSize_TT"],
+			getValue = function() return AuraDataAddon.matchButtonSize; end,
+			setValue = function(val)
+				val = val and true or false;
+				AuraDataAddon.matchButtonSize = val;
+				ActionAuras_DB.matchButtonSize = val;
+				if AuraDataAddon.RefreshButtonSizeMatch then
+					AuraDataAddon.RefreshButtonSizeMatch();
+				end
+				RefreshAppearancePreview();
+			end,
+		},
+		{
+			type = "checkbox",
 			label = L["DesaturateTexture"],
 			tooltip = L["DesaturateTexture_TT"],
 			getValue = function() return AuraDataAddon.desaturateTexture; end,

@@ -7,6 +7,7 @@ local IsForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT;
 local APPEARANCE_KEYS = {
 	"textureKey",
 	"iconSize",
+	"matchButtonSize",
 	"desaturateTexture",
 	"useTrackedTexture",
 	"NormalColor",

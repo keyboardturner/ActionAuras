@@ -1,5 +1,13 @@
 [Full Changelog & Previous Releases](https://github.com/keyboardturner/ActionAuras/releases)
 
+# 0.0.1b
+
+Fix some calamities that happen with Bartender
+
+Added "Match Button Size" option to automatically resize the aura to fit the action button size.
+
+Added flipbook options for Proc Glow, GCD Glow, and Rotation Helper Glow
+
 # 0.0.1a
 
 Fix up gamepad UI detection

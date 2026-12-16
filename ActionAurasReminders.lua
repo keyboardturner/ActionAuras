@@ -32,6 +32,10 @@ local ALERT_STYLES = {
 	{ key = "DashboardInitiative", name = L["DashboardInitiative"], atlas = "housing-dashboard-fillbar-icon-fx-flipbook", rows = 8, columns = 5, frames = 40, duration = 1 },
 	{ key = "GearStart", name = L["GearStart"], atlas = "transmog-gearSlot-flipbook-start", rows = 4, columns = 6, frames = 24, duration = 1 },
 	{ key = "Essence", name = L["Essence"], atlas = "UF-Essence-Flipbook-FX-Circ", rows = 3, columns = 10, frames = 30, duration = 1 },
+	{ key = "ProcGlow", name = L["ProcGlow"], atlas = "UI-HUD-ActionBar-Proc-Loop-Flipbook", rows = 6, columns = 5, frames = 30, duration = 1 },
+	{ key = "GCDGlow", name = L["GCDGlow"], atlas = "UI-HUD-ActionBar-GCD-Flipbook", rows = 11, columns = 2, frames = 22, duration = 1 },
+	{ key = "RotationHelper", name = L["RotationHelper"], atlas = "RotationHelper-ProcLoopBlue-Flipbook-2x", rows = 6, columns = 5, frames = 30, duration = 1 },
+
 };
 local ALERT_NAMES = {};
 local ALERT_STYLE_BY_KEY = {};
@@ -582,8 +586,17 @@ local function ReleasePart(part)
 	part.button = nil;
 	part.target = nil;
 	part.isAdvanced = nil;
+	if part.anchor then
+		part.anchor:ClearAllPoints();
+	end
+	if part.targets then
+		for _, effect in pairs(part.targets) do
+			effect:ClearAllPoints();
+		end
+	end
 	if part.icon then
 		part.icon:Hide();
+		part.icon:ClearAllPoints();
 	end
 	ApplyPartScale(part, 1);
 	if AuraDataAddon.ReleaseAdvancedAnchor then
@@ -891,6 +904,8 @@ local function ApplyReminders()
 		return;
 	end
 
+	local suspended = AuraDataAddon.IsAnchoringSuspended and AuraDataAddon.IsAnchoringSuspended();
+
 	local bySpell, byItem, anySpell, anyItem = ScanActionButtons();
 	local used = {};
 
@@ -898,6 +913,9 @@ local function ApplyReminders()
 		if IsEntryUsable(entry) then
 			local isItem = entry.actionType == "item";
 			local button = (isItem and byItem or bySpell)[entry.actionID];
+			if suspended then
+				button = nil;
+			end
 
 			local isAdvanced = false;
 			if IsAdvancedEntry(entry) and AuraDataAddon.AcquireAdvancedAnchor then

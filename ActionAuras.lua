@@ -8,6 +8,7 @@ AuraDataAddon.debugAA = debugAA;
 
 local Defaults = {
 	iconSize = 45,
+	matchButtonSize = false,
 	textureKey = "ActionAurasDefault",
 	texturePath = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_White.png",
 	desaturateTexture = true,
@@ -28,6 +29,7 @@ AuraDataAddon.Defaults = Defaults;
 
 local DEFAULT_UNIT = "player";
 AuraDataAddon.iconSize = 45;
+AuraDataAddon.matchButtonSize = false;
 local ICON_TEXTURE_PATH = "Interface\\AddOns\\ActionAuras\\Texture\\Button_Border_White.png";
 AuraDataAddon.ICON_TEXTURE_PATH = ICON_TEXTURE_PATH;
 AuraDataAddon.desaturateTexture = true;
@@ -322,6 +324,32 @@ function AuraDataAddon.GetButtonAppearance(button)
 	return AuraDataAddon.ResolveAppearance(container and container.profileOverride);
 end
 
+local function GetContainerIconSize(container, AA)
+	local matched = container and container.aaMatchedSize;
+	if matched and AA.matchButtonSize then
+		return matched;
+	end
+	return AA.iconSize;
+end
+
+local function SetAuraButtonSize(button, size)
+	button:SetSize(size, size);
+	button.aaAppliedSize = size;
+end
+
+local function GetMatchedButtonSize(button, container)
+	local width, height = button:GetSize();
+	if not width or not height or issecretvalue(width) or issecretvalue(height) or width <= 0 or height <= 0 then
+		return nil;
+	end
+	local buttonScale = button:GetEffectiveScale();
+	local containerScale = container:GetEffectiveScale();
+	if not buttonScale or not containerScale or issecretvalue(buttonScale) or issecretvalue(containerScale) or containerScale <= 0 then
+		return nil;
+	end
+	return math.min(width, height) * buttonScale / containerScale;
+end
+
 function AuraDataAddon.GetCurrentTextureConfig(appearance)
 	local textureKey = (appearance or AuraDataAddon).textureKey;
 	for _, item in ipairs(AuraDataAddon.Cooldown_Textures) do
@@ -506,7 +534,7 @@ end
 local function ApplyFullAppearance(button, AA)
 	AA = AA or AuraDataAddon.GetButtonAppearance(button);
 
-	button:SetSize(AA.iconSize, AA.iconSize);
+	SetAuraButtonSize(button, GetContainerIconSize(button.aaContainer, AA));
 	AuraDataAddon.ApplyTextureToButton(button, AA);
 
 	if button.AuraIconTexture then
@@ -691,15 +719,16 @@ end
 
 function AuraDataAddon.RefreshAuraSize()
 	ForEachAccessibleButton(function(button)
-		local size = AuraDataAddon.GetButtonAppearance(button).iconSize;
-		button:SetSize(size, size);
+		SetAuraButtonSize(button, GetContainerIconSize(button.aaContainer, AuraDataAddon.GetButtonAppearance(button)));
 	end);
 	if trackedRecords then
 		for _, record in ipairs(trackedRecords) do
 			if record.container then
-				local size = AuraDataAddon.ResolveAppearance(GetEntryProfileName(record.auraEntry)).iconSize;
+				local A = AuraDataAddon.ResolveAppearance(GetEntryProfileName(record.auraEntry));
+				local size = GetContainerIconSize(record.container, A);
 				record.container:SetSize(size, size);
 				if record.advAnchor then
+					size = A.iconSize;
 					record.advAnchor.baseSize = size;
 					local anchorSize = AuraDataAddon.GetAdvancedAnchorSize(record.auraEntry);
 					record.advAnchor:SetSize(anchorSize, anchorSize);
@@ -847,6 +876,7 @@ local function ReleaseAuraContainer(container)
 	container:ClearAllPoints();
 	container.profileOverride = nil;
 	container.auraEntry = nil;
+	container.aaMatchedSize = nil;
 	table.insert(containerPool, container);
 end
 
@@ -1199,6 +1229,7 @@ local function ReleaseCastTimer(timer)
 	timer.profileOverride = nil;
 	timer.castSpellID = nil;
 	timer.auraEntry = nil;
+	timer.aaMatchedSize = nil;
 	table.insert(castTimerPool, timer);
 end
 
@@ -1936,6 +1967,11 @@ initFrame:SetScript("OnEvent", function(self, event, addonName)
 		end
 		AuraDataAddon.iconSize = ActionAuras_DB.iconSize;
 
+		if ActionAuras_DB.matchButtonSize == nil then
+			ActionAuras_DB.matchButtonSize = Defaults.matchButtonSize;
+		end
+		AuraDataAddon.matchButtonSize = ActionAuras_DB.matchButtonSize;
+
 		if ActionAuras_DB.countdownSize == nil then
 			ActionAuras_DB.countdownSize = 16;
 		end
@@ -2486,6 +2522,52 @@ end
 
 local anchorQueued = false;
 
+local sizeMatchInUse = false;
+local sizeHookedButtons = {};
+
+local editModeActive = false;
+local bartenderUnlocked = false;
+local function IsAnchoringSuspended()
+	return editModeActive or bartenderUnlocked;
+end
+AuraDataAddon.IsAnchoringSuspended = IsAnchoringSuspended;
+
+local function OnMatchedButtonSizeChanged()
+	if sizeMatchInUse then
+		QueueAnchorUpdate();
+	end
+end
+
+local function ApplyButtonSizeMatch(container, A, button, isAdvanced)
+	local matched;
+	if A.matchButtonSize and not isAdvanced then
+		sizeMatchInUse = true;
+		if not sizeHookedButtons[button] and button.HookScript then
+			sizeHookedButtons[button] = true;
+			button:HookScript("OnSizeChanged", OnMatchedButtonSizeChanged);
+		end
+		matched = GetMatchedButtonSize(button, container);
+	end
+	container.aaMatchedSize = matched;
+
+	local size = matched or A.iconSize;
+	container:SetSize(size, size);
+
+	if container.isActionAurasContainer then
+		for _, auraButton in ipairs(activeAuraButtons) do
+			local applied = auraButton.aaAppliedSize;
+			if auraButton.aaContainer == container and (not applied or math.abs(applied - size) > 0.01) then
+				if AreRestrictionsActive() then
+					pendingButtonRefresh = true;
+					SchedulePendingFlush();
+				else
+					SetAuraButtonSize(auraButton, size);
+				end
+			end
+		end
+	end
+end
+
 local function ApplyAnchors()
 	anchorQueued = false;
 	if AuraDataAddon.RefreshReminders then
@@ -2511,8 +2593,15 @@ local function ApplyAnchors()
 	end
 
 	wipe(targetContainers);
+	sizeMatchInUse = false;
+	local suspended = IsAnchoringSuspended();
 	for _, record in ipairs(trackedRecords) do
-		local button = record.isAdvanced and AcquireAdvancedAnchor(record) or record.foundButton;
+		local button;
+		if record.isAdvanced then
+			button = AcquireAdvancedAnchor(record);
+		elseif not suspended then
+			button = record.foundButton;
+		end
 		if button then
 			local container = record.container;
 			if not container then
@@ -2531,6 +2620,7 @@ local function ApplyAnchors()
 			else
 				container:SetPoint("CENTER", button, "CENTER", A.auraX, A.auraY);
 			end
+			ApplyButtonSizeMatch(container, A, button, record.isAdvanced);
 			record.anchoredTo = button;
 
 			if AuraDataAddon.Reminders_OnRecordAnchored then
@@ -2558,6 +2648,40 @@ function QueueAnchorUpdate()
 	RunNextFrame(ApplyAnchors);
 end
 
+function AuraDataAddon.RefreshButtonSizeMatch()
+	if AuraDataAddon.RefreshAuraSize then
+		AuraDataAddon.RefreshAuraSize();
+	end
+	QueueAnchorUpdate();
+end
+
+local function SetBarLayoutEditing(isEditMode, isBartender)
+	if isEditMode ~= nil then editModeActive = isEditMode; end
+	if isBartender ~= nil then bartenderUnlocked = isBartender; end
+	QueueAnchorUpdate();
+end
+
+if EventRegistry then
+	EventRegistry:RegisterCallback("EditMode.Enter", function() SetBarLayoutEditing(true); end, AuraDataAddon);
+	EventRegistry:RegisterCallback("EditMode.Exit", function() SetBarLayoutEditing(false); end, AuraDataAddon);
+end
+
+--calamity happens when entering bartender's edit mode thingy
+local bartenderHooked = false;
+local function TryHookBartender()
+	local bartender = _G.Bartender4;
+	if bartenderHooked or type(bartender) ~= "table" or type(bartender.Unlock) ~= "function" or type(bartender.Lock) ~= "function" then
+		return;
+	end
+	bartenderHooked = true;
+	local function Sync()
+		SetBarLayoutEditing(nil, bartender.Locked == false);
+	end
+	hooksecurefunc(bartender, "Unlock", Sync);
+	hooksecurefunc(bartender, "Lock", Sync);
+	Sync();
+end
+
 local BAR_ADDON_PREFIXES = { "Bartender4", "Dominos", "ElvUI", "EllesmereUI", "EUICoreStandaloneActionBars", "ConsolePort", "DaylightUI" };
 local LATE_BUTTON_DELAYS = { 1, 5 };
 
@@ -2581,13 +2705,16 @@ anchorFrame:RegisterEvent("UPDATE_SHAPESHIFT_FORM");
 anchorFrame:RegisterEvent("EDIT_MODE_LAYOUTS_UPDATED");
 anchorFrame:RegisterEvent("GAME_PAD_ACTIVE_CHANGED");
 anchorFrame:RegisterEvent("UPDATE_BINDINGS"); -- ConsolePort makes its slots as the gamepad bindings come in
+anchorFrame:RegisterEvent("UI_SCALE_CHANGED");
 anchorFrame:RegisterEvent("ADDON_LOADED");
 anchorFrame:SetScript("OnEvent", function(_, event, arg1)
 	if event == "ADDON_LOADED" then
 		if IsBarAddon(arg1) then
+			TryHookBartender();
 			QueueAnchorUpdate();
 		end
 	elseif event == "PLAYER_ENTERING_WORLD" then
+		TryHookBartender();
 		QueueAnchorUpdate();
 		for _, delay in ipairs(LATE_BUTTON_DELAYS) do
 			C_Timer.After(delay, QueueAnchorUpdate);
