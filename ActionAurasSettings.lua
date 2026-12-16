@@ -3123,6 +3123,36 @@ end
 local LDB = LibStub and LibStub("LibDataBroker-1.1", true);
 local LDBIcon = LibStub and LibStub("LibDBIcon-1.0", true);
 
+local ICON_PATH = "Interface\\AddOns\\ActionAuras\\Texture\\ActionAurasIcon_Small.png";
+
+local function HandleLauncherClick(button)
+	if button == "LeftButton" then
+		AuraSettingsFrame_Toggle();
+	end
+end
+
+local function ShowLauncherTooltip(tooltip, includeDragHint)
+	tooltip:AddLine(L["ActionAuras"]);
+	tooltip:AddLine(string.format(L["LeftClick_Value"], L["ToggleSettings"]), 0.8, 0.8, 0.8);
+	if includeDragHint then
+		tooltip:AddLine(L["MinimapDrag"], 0.8, 0.8, 0.8);
+	end
+end
+
+function ActionAuras_OnAddonCompartmentClick(addonName, buttonName, menuButtonFrame)
+	HandleLauncherClick(buttonName);
+end
+
+function ActionAuras_OnAddonCompartmentEnter(addonName, menuButtonFrame)
+	GameTooltip:SetOwner(menuButtonFrame, "ANCHOR_LEFT");
+	ShowLauncherTooltip(GameTooltip, false);
+	GameTooltip:Show();
+end
+
+function ActionAuras_OnAddonCompartmentLeave(addonName, menuButtonFrame)
+	GameTooltip:Hide();
+end
+
 local function SetupMinimapButton()
 	if not LDB or not LDBIcon then
 		return;

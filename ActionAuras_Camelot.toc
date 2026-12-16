@@ -5,6 +5,9 @@
 ## Notes: Aura frames placed on their associated action buttons, and other features like aura reminders.
 ## IconTexture: Interface/AddOns/ActionAuras/Texture/ActionAurasIcon_Small.png
 ## SavedVariables: ActionAuras_DB, ActionAuraProfiles_DB, ActionAurasAccount_DB
+## AddonCompartmentFunc: ActionAuras_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: ActionAuras_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: ActionAuras_OnAddonCompartmentLeave
 ## X-Curse-Project-ID: 1718056
 ## X-WoWI-ID: 
 ## X-Wago-ID: 4N2bJ4NL
