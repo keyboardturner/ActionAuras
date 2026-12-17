@@ -1,5 +1,9 @@
 [Full Changelog & Previous Releases](https://github.com/keyboardturner/ActionAuras/releases)
 
+# 0.0.1d
+
+Added some more calamity prevention for moving a frame with the edit mode versions of bartender + dominos (these are still mostly untested for long term gameplay/combat since i don't really use these addons)
+
 # 0.0.1c
 
 Possibly fix Bartender totem issue
