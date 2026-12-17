@@ -2577,8 +2577,9 @@ local sizeHookedButtons = {};
 
 local editModeActive = false;
 local bartenderUnlocked = false;
+local dominosUnlocked = false;
 local function IsAnchoringSuspended()
-	return editModeActive or bartenderUnlocked;
+	return editModeActive or bartenderUnlocked or dominosUnlocked;
 end
 AuraDataAddon.IsAnchoringSuspended = IsAnchoringSuspended;
 
@@ -2708,9 +2709,10 @@ function AuraDataAddon.RefreshButtonSizeMatch()
 	QueueAnchorUpdate();
 end
 
-local function SetBarLayoutEditing(isEditMode, isBartender)
+local function SetBarLayoutEditing(isEditMode, isBartender, isDominos)
 	if isEditMode ~= nil then editModeActive = isEditMode; end
 	if isBartender ~= nil then bartenderUnlocked = isBartender; end
+	if isDominos ~= nil then dominosUnlocked = isDominos; end
 	QueueAnchorUpdate();
 end
 
@@ -2719,21 +2721,60 @@ if EventRegistry then
 	EventRegistry:RegisterCallback("EditMode.Exit", function() SetBarLayoutEditing(false); end, AuraDataAddon);
 end
 
---calamity happens when entering bartender's edit mode thingy
-local bartenderHooked = false;
-local function TryHookBartender()
-	local bartender = _G.Bartender4;
-	if bartenderHooked or type(bartender) ~= "table" or type(bartender.Unlock) ~= "function" or type(bartender.Lock) ~= "function" then
-		return;
+local addonCompat = {};
+
+local function RegisterAddonCompat(addonName, hook)
+	local entry = { name = addonName, done = false };
+	function entry.attempt()
+		if not entry.done and hook() then
+			entry.done = true;
+		end
 	end
-	bartenderHooked = true;
+	table.insert(addonCompat, entry);
+	EventUtil.ContinueOnAddOnLoaded(addonName, entry.attempt);
+end
+
+local function RetryAddonCompat()
+	for _, entry in ipairs(addonCompat) do
+		if not entry.done and C_AddOns.IsAddOnLoaded(entry.name) then
+			entry.attempt();
+		end
+	end
+end
+
+--calamity happens when entering bartender's edit mode thingy
+local function HookBartender()
+	local bartender = _G.Bartender4;
+	if type(bartender) ~= "table" or type(bartender.Unlock) ~= "function" or type(bartender.Lock) ~= "function" then
+		return false;
+	end
 	local function Sync()
 		SetBarLayoutEditing(nil, bartender.Locked == false);
 	end
 	hooksecurefunc(bartender, "Unlock", Sync);
 	hooksecurefunc(bartender, "Lock", Sync);
 	Sync();
+	return true;
 end
+RegisterAddonCompat("Bartender4", HookBartender);
+
+local dominosListener = {};
+local function HookDominos()
+	local aceAddon = _G.LibStub and _G.LibStub("AceAddon-3.0", true);
+	local dominos = aceAddon and aceAddon:GetAddon("Dominos", true);
+	if type(dominos) ~= "table" or type(dominos.RegisterCallback) ~= "function" or type(dominos.Locked) ~= "function" then
+		return false;
+	end
+
+	local function Sync()
+		SetBarLayoutEditing(nil, nil, not dominos:Locked());
+	end
+	dominos.RegisterCallback(dominosListener, "CONFIG_MODE_ENABLED", Sync);
+	dominos.RegisterCallback(dominosListener, "CONFIG_MODE_DISABLED", Sync);
+	Sync();
+	return true;
+end
+RegisterAddonCompat("Dominos", HookDominos);
 
 local BAR_ADDON_PREFIXES = { "Bartender4", "Dominos", "ElvUI", "EllesmereUI", "EUICoreStandaloneActionBars", "ConsolePort", "DaylightUI" };
 local LATE_BUTTON_DELAYS = { 1, 5 };
@@ -2763,11 +2804,10 @@ anchorFrame:RegisterEvent("ADDON_LOADED");
 anchorFrame:SetScript("OnEvent", function(_, event, arg1)
 	if event == "ADDON_LOADED" then
 		if IsBarAddon(arg1) then
-			TryHookBartender();
 			QueueAnchorUpdate();
 		end
 	elseif event == "PLAYER_ENTERING_WORLD" then
-		TryHookBartender();
+		RetryAddonCompat();
 		QueueAnchorUpdate();
 		for _, delay in ipairs(LATE_BUTTON_DELAYS) do
 			C_Timer.After(delay, QueueAnchorUpdate);
