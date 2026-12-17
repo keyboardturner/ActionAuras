@@ -1,5 +1,9 @@
 [Full Changelog & Previous Releases](https://github.com/keyboardturner/ActionAuras/releases)
 
+# 0.0.1c
+
+Possibly fix Bartender totem issue
+
 # 0.0.1b
 
 Fix some calamities that happen with Bartender

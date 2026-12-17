@@ -1629,9 +1629,27 @@ local function StartCastTimer(record)
 	if not (record.isCastTimer and timer) then return; end
 	local duration = GetEntryCastDuration(record.auraEntry);
 	if not duration then return; end
+	local now = GetTime();
+	record.timerStart, record.timerDuration = now, duration;
 	timer:Show();
-	timer.Cooldown:SetCooldown(GetTime(), duration);
+	timer.Cooldown:SetCooldown(now, duration);
 	Sounds.TimerStarted(timer, record);
+end
+
+local function RestoreCastTimer(record)
+	local timer = record.container;
+	if not (record.isCastTimer and timer and record.timerStart) then return; end
+	local remaining = record.timerStart + record.timerDuration - GetTime();
+	if remaining <= 0 then
+		record.timerStart, record.timerDuration = nil, nil;
+		return;
+	end
+	timer:Show();
+	timer.Cooldown:SetCooldown(record.timerStart, record.timerDuration);
+	if record.isTotem then
+		timer.soundEntry = record.auraEntry;
+		timer.soundActive = true;
+	end
 end
 
 --[[
@@ -1677,11 +1695,31 @@ local function ClearSpellTimers(spellID)
 	local records = recordsBySpellID[spellID];
 	if not records then return; end
 	for _, record in ipairs(records) do
-		if record.isCastTimer and record.container then
-			Sounds.TimerEnded(record.container);
-			record.container.Cooldown:Clear();
-			record.container:Hide();
+		if record.isCastTimer then
+			record.timerStart, record.timerDuration = nil, nil;
+			if record.container then
+				Sounds.TimerEnded(record.container);
+				record.container.Cooldown:Clear();
+				record.container:Hide();
+			end
 		end
+	end
+end
+
+local TOTEM_DUPLICATE_WINDOW = 0.5;
+local totemOwnerSince = {};
+local lastUnclaimedTotemEvent = {};
+
+local function ClaimTotemSlot(slot, spellID)
+	local previous = totemSlotOwners[slot];
+	if previous and previous ~= spellID then
+		ClearSpellTimers(previous);
+	end
+	totemSlotOwners[slot] = spellID;
+	totemOwnerSince[slot] = GetTime();
+	lastUnclaimedTotemEvent[slot] = nil;
+	if debugAA then
+		print("ActionAuras: totem slot " .. slot .. " created by spell " .. spellID);
 	end
 end
 
@@ -1689,6 +1727,7 @@ local function ReleaseTotemSlot(slot)
 	local owner = totemSlotOwners[slot];
 	if owner then
 		totemSlotOwners[slot] = nil;
+		totemOwnerSince[slot] = nil;
 		ClearSpellTimers(owner);
 	end
 end
@@ -1702,6 +1741,11 @@ end
 
 local function OnTotemCast(spellID, totemSlot)
 	PrunePendingTotems();
+	local early = totemSlot and lastUnclaimedTotemEvent[totemSlot];
+	if early and (GetTime() - early) <= TOTEM_DUPLICATE_WINDOW then
+		ClaimTotemSlot(totemSlot, spellID);
+		return;
+	end
 	table.insert(pendingTotemCasts, { spellID = spellID, slot = totemSlot, time = GetTime() });
 end
 
@@ -1729,15 +1773,21 @@ totemFrame:SetScript("OnEvent", function(_, _, slot)
 	PrunePendingTotems();
 	local pending = TakePendingTotem(slot);
 	if pending then
-		local previous = totemSlotOwners[slot];
-		if previous and previous ~= pending.spellID then
-			ClearSpellTimers(previous);
-		end
-		totemSlotOwners[slot] = pending.spellID;
+		ClaimTotemSlot(slot, pending.spellID);
+		return;
+	end
+
+	local now = GetTime();
+	local since = totemOwnerSince[slot];
+	if totemSlotOwners[slot] and since and (now - since) <= TOTEM_DUPLICATE_WINDOW then
 		if debugAA then
-			print("ActionAuras: totem slot " .. slot .. " created by spell " .. pending.spellID);
+			print("ActionAuras: totem slot " .. slot .. " duplicate event ignored");
 		end
 		return;
+	end
+
+	if not totemSlotOwners[slot] then
+		lastUnclaimedTotemEvent[slot] = now;
 	end
 
 	if debugAA then
@@ -2611,6 +2661,9 @@ local function ApplyAnchors()
 					container = AcquireAuraContainer(record.auraEntry);
 				end
 				record.container = container;
+				if record.isCastTimer then
+					RestoreCastTimer(record);
+				end
 			end
 			container:ClearAllPoints();
 			local A = AuraDataAddon.ResolveAppearance(GetEntryProfileName(record.auraEntry));
