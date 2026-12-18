@@ -261,9 +261,33 @@ local function GetEntryFirstAuraID(entry)
 	return nil;
 end
 
+local MAX_MIN_STACKS = 999;
+local function GetEntryMinStacks(auraEntry)
+	if type(auraEntry) ~= "table" then return nil; end
+	local n = tonumber(auraEntry.minStacks);
+	if n and n >= 2 then
+		return math.min(math.floor(n), MAX_MIN_STACKS);
+	end
+	return nil;
+end
+AuraDataAddon.GetEntryMinStacks = GetEntryMinStacks;
+AuraDataAddon.MAX_MIN_STACKS = MAX_MIN_STACKS;
+
+local stackFormatters = {};
+local function GetStackFormatter(minStacks)
+	local formatter = stackFormatters[minStacks];
+	if not formatter then
+		formatter = C_StringUtil.CreateNumericRuleFormatter();
+		formatter:AddBreakpoint({ threshold = 0, format = "" });
+		formatter:AddBreakpoint({ threshold = minStacks, format = "%d" });
+		stackFormatters[minStacks] = formatter;
+	end
+	return formatter;
+end
+
 local function GetStyleKey(auraEntry)
 	local showsIcon = type(auraEntry) == "table" and auraEntry.advanced == true and auraEntry.advIcon == true;
-	return tostring(GetEntryProfileName(auraEntry)) .. "|" .. tostring(GetEntryFirstAuraID(auraEntry)) .. "|" .. tostring(showsIcon);
+	return tostring(GetEntryProfileName(auraEntry)) .. "|" .. tostring(GetEntryFirstAuraID(auraEntry)) .. "|" .. tostring(showsIcon) .. "|" .. tostring(GetEntryMinStacks(auraEntry));
 end
 
 local function FindOwningContainer(frame)
@@ -440,6 +464,75 @@ function AuraDataAddon.ApplyTextureToButton(button, appearance)
 			AuraDataAddon.ApplySwipeTexture(button.Cooldown, config, appearance);
 		end
 	end
+
+	AuraDataAddon.ApplyStackGate(button, appearance);
+end
+
+--[[
+	a statusBar is bound with SetApplicationBar using min = N-1 and max = N. it is empty below N stacks
+	and completely full at N or more. its fill texture is the visible aura graphic, so the graphic only appears once N stacks are reached.
+	while gated the cooldown swipe/countdown, the pandemic overlay, and the plain icon texture are suppressed
+	since those can't be conditioned on stacks
+]]
+function AuraDataAddon.ApplyStackGate(button, AA)
+	if not button or not button.AuraIconTexture or not button.Cooldown then return; end
+	AA = AA or AuraDataAddon.GetButtonAppearance(button);
+
+	local container = button.aaContainer;
+	local entry = container and container.auraEntry;
+	local minStacks = GetEntryMinStacks(entry);
+	local bar = button.StackGateBar;
+
+	if not minStacks then
+		if bar then
+			bar:Hide();
+		end
+		if button.aaStackGated then
+			button.aaStackGated = nil;
+			button.AuraIconTexture:SetAlpha(1);
+			if button.PandemicOverlay then button.PandemicOverlay:SetAlpha(1); end
+			if button.SpellIcon then button.SpellIcon:SetAlpha(1); end
+			button.Cooldown:SetDrawSwipe(true);
+			button.Cooldown:SetHideCountdownNumbers(AA.hideCountdownNumbers or AA.showStacksInsteadOfDuration);
+		end
+		return;
+	end
+
+	button.aaStackGated = true;
+
+	if not bar then
+		bar = CreateFrame("StatusBar", nil, button);
+		bar:SetAllPoints(button.AuraIconTexture);
+		bar:SetFrameLevel(button:GetFrameLevel() + 1);
+		button.Cooldown:SetFrameLevel(bar:GetFrameLevel() + 1);
+		button.StackGateBar = bar;
+	end
+	bar:Show();
+
+	local showsIcon = type(entry) == "table" and entry.advanced == true and entry.advIcon == true and not AA.useTrackedTexture;
+	local asset, desaturate;
+	if AA.useTrackedTexture or showsIcon then
+		asset = GetTrackedAuraTexture(button) or (showsIcon and 134400 or 136081);
+		desaturate = AA.useTrackedTexture and AA.desaturateTexture or false;
+	else
+		local config = AuraDataAddon.GetCurrentTextureConfig(AA);
+		asset = config.atlas or config.texture;
+		desaturate = AA.desaturateTexture;
+	end
+	bar:SetStatusBarTexture(asset);
+	local barTexture = bar:GetStatusBarTexture();
+	if barTexture then
+		barTexture:SetDesaturated(desaturate);
+		barTexture:SetVertexColor(AA.NormalColor:GetRGBA());
+	end
+
+	button:SetApplicationBar(bar, { minApplications = minStacks - 1, maxApplications = minStacks });
+
+	button.AuraIconTexture:SetAlpha(0);
+	if button.PandemicOverlay then button.PandemicOverlay:SetAlpha(0); end
+	if button.SpellIcon then button.SpellIcon:SetAlpha(0); end
+	button.Cooldown:SetDrawSwipe(false);
+	button.Cooldown:SetHideCountdownNumbers(true);
 end
 
 function AuraDataAddon.RefreshAuraOffset()
@@ -498,14 +591,20 @@ function AuraDataAddon.ApplyStackText(button, AA)
 			button.StackText = fs;
 		end
 		AuraDataAddon.StyleStackText(button);
-		if not button.aaStacksBound then
-			button:SetApplicationCount(button.StackText, {});
+		local minStacks = GetEntryMinStacks(button.aaContainer and button.aaContainer.auraEntry);
+		if not button.aaStacksBound or button.aaStacksMin ~= minStacks then
+			if button.aaStacksBound then
+				button:ClearApplicationCount();
+			end
+			button:SetApplicationCount(button.StackText, minStacks and { formatter = GetStackFormatter(minStacks) } or {});
 			button.aaStacksBound = true;
+			button.aaStacksMin = minStacks;
 		end
 		button.StackText:Show();
 	elseif button.aaStacksBound then
 		button:ClearApplicationCount();
 		button.aaStacksBound = nil;
+		button.aaStacksMin = nil;
 		if button.StackText then
 			button.StackText:SetText("");
 			button.StackText:Hide();
@@ -560,6 +659,7 @@ local function ApplyFullAppearance(button, AA)
 
 	AuraDataAddon.ApplyStackText(button, AA);
 	ApplyAdvancedIcon(button, AA);
+	AuraDataAddon.ApplyStackGate(button, AA);
 end
 
 local function InitializeAuraButton(button)
@@ -674,6 +774,7 @@ function AuraDataAddon.RefreshActiveAuraColors()
 			button.AuraIconTexture:SetVertexColor(AA.NormalColor:GetRGBA());
 			button.PandemicOverlay:SetVertexColor(AA.PandemicColor:GetRGBA());
 			button.Cooldown:SetSwipeColor(AA.BackgroundColor:GetRGBA());
+			AuraDataAddon.ApplyStackGate(button, AA);
 		end
 	end);
 end
@@ -751,6 +852,7 @@ function AuraDataAddon.RefreshCooldownNumbers()
 			local AA = AuraDataAddon.GetButtonAppearance(button);
 			button.Cooldown:SetHideCountdownNumbers(AA.hideCountdownNumbers or AA.showStacksInsteadOfDuration);
 			AuraDataAddon.ApplyStackText(button, AA);
+			AuraDataAddon.ApplyStackGate(button, AA);
 		end
 	end);
 end
@@ -1842,6 +1944,7 @@ local IGNORED_SIGNATURE_KEYS = {
 	advY = true,
 	advScale = true,
 	advIcon = true,
+	minStacks = true,
 };
 
 local function SerializeValue(value)

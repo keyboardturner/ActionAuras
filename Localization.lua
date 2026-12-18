@@ -274,6 +274,8 @@ if LOCALE == "enUS" then
 	L["ExtraAnimation_TT"] = "An constant animation on the aura such as a pulse, flash, or fade."
 	L["ReminderSoundWhenShown_TT"] = "Plays a sound when this reminder's alert appears."
 	L["ReminderSoundWhenHidden_TT"] = "Plays a sound when this reminder's alert disappears."
+	L["ShowAtStacks"] = "Show At Stacks"
+	L["ShowAtStacksDesc"] = "Only show this aura once it reaches the specified stacks. Leave blank to always show."
 
 
 	--ActionAurasSettings
@@ -620,6 +622,8 @@ if LOCALE == "esMX" then
 	L["ExtraAnimation_TT"] = "Una animación constante del aura, como un pulso, destello o desvanecimiento."
 	L["ReminderSoundWhenShown_TT"] = "Reproduce un sonido cuando aparece la alerta de este recordatorio."
 	L["ReminderSoundWhenHidden_TT"] = "Reproduce un sonido cuando desaparece la alerta de este recordatorio."
+	L["ShowAtStacks"] = "Mostrar con acumulaciones"
+	L["ShowAtStacksDesc"] = "Mostrar este aura solo cuando alcance el número de acumulaciones especificado. Déjalo en blanco para mostrarlo siempre."
 
 	--ActionAurasSettings
 
@@ -966,6 +970,8 @@ if LOCALE == "esES" then
 	L["ExtraAnimation_TT"] = "Una animación constante del aura, como un pulso, destello o desvanecimiento."
 	L["ReminderSoundWhenShown_TT"] = "Reproduce un sonido cuando aparece la alerta de este recordatorio."
 	L["ReminderSoundWhenHidden_TT"] = "Reproduce un sonido cuando desaparece la alerta de este recordatorio."
+	L["ShowAtStacks"] = "Mostrar con acumulaciones"
+	L["ShowAtStacksDesc"] = "Mostrar este aura solo cuando alcance el número de acumulaciones especificado. Déjalo en blanco para mostrarlo siempre."
 
 	--ActionAurasSettings
 
@@ -1312,6 +1318,8 @@ if LOCALE == "deDE" then
 	L["ExtraAnimation_TT"] = "Eine fortlaufende Animation der Aura, z. B. ein Impuls, Aufblitzen oder Ausblenden."
 	L["ReminderSoundWhenShown_TT"] = "Spielt einen Ton ab, wenn der Alarm dieser Erinnerung erscheint."
 	L["ReminderSoundWhenHidden_TT"] = "Spielt einen Ton ab, wenn der Alarm dieser Erinnerung verschwindet."
+	L["ShowAtStacks"] = "Ab Stapelanzahl anzeigen"
+	L["ShowAtStacksDesc"] = "Diese Aura erst anzeigen, wenn sie die angegebene Stapelanzahl erreicht. Leer lassen, um sie immer anzuzeigen."
 
 	--ActionAurasSettings
 
@@ -1658,6 +1666,8 @@ if LOCALE == "frFR" then
 	L["ExtraAnimation_TT"] = "Une animation continue de l’aura, comme une pulsation, un flash ou un fondu."
 	L["ReminderSoundWhenShown_TT"] = "Joue un son lorsque l’alerte de ce rappel apparaît."
 	L["ReminderSoundWhenHidden_TT"] = "Joue un son lorsque l’alerte de ce rappel disparaît."
+	L["ShowAtStacks"] = "Afficher à partir de charges"
+	L["ShowAtStacksDesc"] = "N’afficher cette aura qu’une fois qu’elle atteint le nombre de charges indiqué. Laisser vide pour toujours l’afficher."
 
 	--ActionAurasSettings
 
@@ -2004,6 +2014,8 @@ if LOCALE == "itIT" then
 	L["ExtraAnimation_TT"] = "Un'animazione costante dell'aura, come un impulso, un lampo o una dissolvenza."
 	L["ReminderSoundWhenShown_TT"] = "Riproduce un suono quando appare l'avviso di questo promemoria."
 	L["ReminderSoundWhenHidden_TT"] = "Riproduce un suono quando scompare l'avviso di questo promemoria."
+	L["ShowAtStacks"] = "Mostra al raggiungimento delle cariche"
+	L["ShowAtStacksDesc"] = "Mostra quest'aura solo quando raggiunge il numero di cariche specificato. Lascia vuoto per mostrarla sempre."
 
 	--ActionAurasSettings
 
@@ -2350,6 +2362,8 @@ if LOCALE == "ptBR" then
 	L["ExtraAnimation_TT"] = "Uma animação contínua da aura, como pulso, clarão ou desvanecimento."
 	L["ReminderSoundWhenShown_TT"] = "Reproduz um som quando o alerta deste lembrete aparece."
 	L["ReminderSoundWhenHidden_TT"] = "Reproduz um som quando o alerta deste lembrete desaparece."
+	L["ShowAtStacks"] = "Exibir a partir de acúmulos"
+	L["ShowAtStacksDesc"] = "Exibe esta aura somente quando atingir a quantidade de acúmulos especificada. Deixe em branco para exibi-la sempre."
 
 	--ActionAurasSettings
 
@@ -2698,6 +2712,8 @@ if LOCALE == "ruRU" then
 	L["ExtraAnimation_TT"] = "Постоянная анимация ауры, например пульсация, вспышка или затухание."
 	L["ReminderSoundWhenShown_TT"] = "Воспроизводит звук при появлении оповещения этого напоминания."
 	L["ReminderSoundWhenHidden_TT"] = "Воспроизводит звук при исчезновении оповещения этого напоминания."
+	L["ShowAtStacks"] = "Показывать при достижении зарядов"
+	L["ShowAtStacksDesc"] = "Показывать эту ауру, только когда она достигнет указанного количества зарядов. Оставьте поле пустым, чтобы показывать её всегда."
 
 	--ActionAurasSettings
 
@@ -3044,6 +3060,8 @@ if LOCALE == "koKR" then
 	L["ExtraAnimation_TT"] = "맥동, 섬광 또는 페이드와 같은 오라의 지속 애니메이션입니다."
 	L["ReminderSoundWhenShown_TT"] = "이 알림의 알림 표시가 나타날 때 소리를 재생합니다."
 	L["ReminderSoundWhenHidden_TT"] = "이 알림의 알림 표시가 사라질 때 소리를 재생합니다."
+	L["ShowAtStacks"] = "중첩 수에 도달하면 표시"
+	L["ShowAtStacksDesc"] = "지정한 중첩 수에 도달한 경우에만 이 오라를 표시합니다. 항상 표시하려면 비워 두세요."
 
 	--ActionAurasSettings
 
@@ -3390,6 +3408,8 @@ if LOCALE == "zhCN" then
 	L["ExtraAnimation_TT"] = "光环上的持续动画，例如脉冲、闪光或淡出。"
 	L["ReminderSoundWhenShown_TT"] = "此提醒的警示出现时播放声音。"
 	L["ReminderSoundWhenHidden_TT"] = "此提醒的警示消失时播放声音。"
+	L["ShowAtStacks"] = "达到层数时显示"
+	L["ShowAtStacksDesc"] = "仅当此光环达到指定层数时才显示。留空则始终显示。"
 
 	--ActionAurasSettings
 
@@ -3736,6 +3756,8 @@ if LOCALE == "zhTW" then
 	L["ExtraAnimation_TT"] = "光環上的持續動畫，例如脈衝、閃光或淡出。"
 	L["ReminderSoundWhenShown_TT"] = "此提醒的警示出現時播放音效。"
 	L["ReminderSoundWhenHidden_TT"] = "此提醒的警示消失時播放音效。"
+	L["ShowAtStacks"] = "達到層數時顯示"
+	L["ShowAtStacksDesc"] = "僅在此光環達到指定層數時才顯示。留白則一律顯示。"
 
 	--ActionAurasSettings
 
