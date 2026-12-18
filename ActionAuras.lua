@@ -2043,6 +2043,17 @@ local function SyncDefaultsIntoDB()
 	MergeNewDefaults(ActionAuras_DB.itemData, AuraDataAddon.DefaultItemData, "item", seen);
 end
 
+local COLOR_KEYS = {
+	NormalColor = true,
+	PandemicColor = true,
+	BackgroundColor = true,
+	countdownColor = true,
+};
+
+local DEFAULTS_NOT_SAVED = {
+	texturePath = true,
+};
+
 local initFrame = CreateFrame("Frame");
 initFrame:RegisterEvent("ADDON_LOADED");
 initFrame:SetScript("OnEvent", function(self, event, addonName)
@@ -2050,116 +2061,24 @@ initFrame:SetScript("OnEvent", function(self, event, addonName)
 		if debugAA then print("ActionAuras: ADDON_LOADED received for " .. addonName); end
 		ActionAuras_DB = ActionAuras_DB or {};
 
-		if ActionAuras_DB.NormalColor == nil then
-			ActionAuras_DB.NormalColor = CopyTable(Defaults.NormalColor);
-		end
-		AuraDataAddon.NormalColor = CreateColor(
-			ActionAuras_DB.NormalColor.r,
-			ActionAuras_DB.NormalColor.g,
-			ActionAuras_DB.NormalColor.b,
-			ActionAuras_DB.NormalColor.a
-		);
+		for key, default in pairs(Defaults) do
+			if not DEFAULTS_NOT_SAVED[key] then
+				if ActionAuras_DB[key] == nil then
+					if type(default) == "table" then
+						ActionAuras_DB[key] = CopyTable(default);
+					else
+						ActionAuras_DB[key] = default;
+					end
+				end
 
-		if ActionAuras_DB.PandemicColor == nil then
-			ActionAuras_DB.PandemicColor = CopyTable(Defaults.PandemicColor);
+				local value = ActionAuras_DB[key];
+				if COLOR_KEYS[key] then
+					AuraDataAddon[key] = CreateColor(value.r, value.g, value.b, value.a);
+				else
+					AuraDataAddon[key] = value;
+				end
+			end
 		end
-		AuraDataAddon.PandemicColor = CreateColor(
-			ActionAuras_DB.PandemicColor.r,
-			ActionAuras_DB.PandemicColor.g,
-			ActionAuras_DB.PandemicColor.b,
-			ActionAuras_DB.PandemicColor.a
-		);
-
-		if ActionAuras_DB.BackgroundColor == nil then
-			ActionAuras_DB.BackgroundColor = CopyTable(Defaults.BackgroundColor);
-		end
-		AuraDataAddon.BackgroundColor = CreateColor(
-			ActionAuras_DB.BackgroundColor.r,
-			ActionAuras_DB.BackgroundColor.g,
-			ActionAuras_DB.BackgroundColor.b,
-			ActionAuras_DB.BackgroundColor.a
-		);
-
-		if ActionAuras_DB.countdownColor == nil then
-			ActionAuras_DB.countdownColor = CopyTable(Defaults.countdownColor);
-		end
-		AuraDataAddon.countdownColor = CreateColor(
-			ActionAuras_DB.countdownColor.r,
-			ActionAuras_DB.countdownColor.g,
-			ActionAuras_DB.countdownColor.b,
-			ActionAuras_DB.countdownColor.a
-		);
-
-		if ActionAuras_DB.textureKey == nil then
-			ActionAuras_DB.textureKey = Defaults.textureKey;
-		end
-		AuraDataAddon.textureKey = ActionAuras_DB.textureKey;
-
-		if ActionAuras_DB.useTrackedTexture == nil then
-			ActionAuras_DB.useTrackedTexture = Defaults.useTrackedTexture;
-		end
-		AuraDataAddon.useTrackedTexture = ActionAuras_DB.useTrackedTexture;
-
-		if ActionAuras_DB.auraX == nil then
-			ActionAuras_DB.auraX = Defaults.auraX;
-		end
-		AuraDataAddon.auraX = ActionAuras_DB.auraX;
-
-		if ActionAuras_DB.auraY == nil then
-			ActionAuras_DB.auraY = Defaults.auraY;
-		end
-		AuraDataAddon.auraY = ActionAuras_DB.auraY;
-
-		if ActionAuras_DB.desaturateTexture == nil then
-			ActionAuras_DB.desaturateTexture = Defaults.desaturateTexture;
-		end
-		AuraDataAddon.desaturateTexture = ActionAuras_DB.desaturateTexture;
-
-		if ActionAuras_DB.iconSize == nil then
-			ActionAuras_DB.iconSize = 45;
-		end
-		AuraDataAddon.iconSize = ActionAuras_DB.iconSize;
-
-		if ActionAuras_DB.matchButtonSize == nil then
-			ActionAuras_DB.matchButtonSize = Defaults.matchButtonSize;
-		end
-		AuraDataAddon.matchButtonSize = ActionAuras_DB.matchButtonSize;
-
-		if ActionAuras_DB.countdownSize == nil then
-			ActionAuras_DB.countdownSize = 16;
-		end
-		AuraDataAddon.countdownSize = ActionAuras_DB.countdownSize;
-
-		if ActionAuras_DB.countdownX == nil then
-			ActionAuras_DB.countdownX = 0;
-		end
-		AuraDataAddon.countdownX = ActionAuras_DB.countdownX;
-
-		if ActionAuras_DB.countdownY == nil then
-			ActionAuras_DB.countdownY = 0;
-		end
-		AuraDataAddon.countdownY = ActionAuras_DB.countdownY;
-
-		if ActionAuras_DB.countdownColor == nil then
-			ActionAuras_DB.countdownColor = { r = 1.0, g = 1.0, b = 1.0, a = 1.0 };
-		end
-		AuraDataAddon.countdownColor = CreateColor(
-			ActionAuras_DB.countdownColor.r,
-			ActionAuras_DB.countdownColor.g,
-			ActionAuras_DB.countdownColor.b,
-			ActionAuras_DB.countdownColor.a
-		);
-		AuraDataAddon.iconSize = ActionAuras_DB.iconSize;
-
-		if ActionAuras_DB.hideCountdownNumbers == nil then
-			ActionAuras_DB.hideCountdownNumbers = true;
-		end
-		AuraDataAddon.hideCountdownNumbers = ActionAuras_DB.hideCountdownNumbers;
-
-		if ActionAuras_DB.showStacksInsteadOfDuration == nil then
-			ActionAuras_DB.showStacksInsteadOfDuration = Defaults.showStacksInsteadOfDuration;
-		end
-		AuraDataAddon.showStacksInsteadOfDuration = ActionAuras_DB.showStacksInsteadOfDuration;
 
 		ActionAuras_DB.auraAnchor = nil;
 
