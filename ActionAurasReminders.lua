@@ -22,6 +22,7 @@ local GCD_SPELL_ID = 61304; -- not in Forever
 local READY_MARGIN = 0.2;
 local ANTS_ATLAS = "VisualAlert_Ants_Flipbook";
 local GLOW_ATLAS = "UI-CooldownManager-VisualAlert-Glow";
+local IsForever = AuraDataAddon.IsForever;
 
 local ALERT_STYLES = {
 	{ key = "MarchingAnts", name = L["MarchingAnts"], atlas = "VisualAlert_Ants_Flipbook", rows = 6, columns = 5, frames = 30, duration = 1 },
@@ -255,6 +256,46 @@ local function IsEntryUsable(entry)
 		end
 	end
 	return false;
+end
+
+local function GetCurrentSpecKey()
+	if IsForever then
+		return C_SpecializationInfo.GetActiveSpecGroup() or 1;
+	end
+	local index = C_SpecializationInfo.GetSpecialization();
+	if not index then
+		return nil;
+	end
+	return (C_SpecializationInfo.GetSpecializationInfo(index));
+end
+
+local function GetSpecChoices()
+	local choices = {};
+	if IsForever then
+		choices[1] = { key = 1, name = TALENT_SPEC_PRIMARY };
+		choices[2] = { key = 2, name = TALENT_SPEC_SECONDARY };
+		return choices;
+	end
+	local count = C_SpecializationInfo.GetNumSpecializations and C_SpecializationInfo.GetNumSpecializations() or 4;
+	for index = 1, count do
+		local specID, name = C_SpecializationInfo.GetSpecializationInfo(index);
+		if specID and type(name) == "string" and name ~= "" then
+			choices[#choices + 1] = { key = specID, name = name };
+		end
+	end
+	return choices;
+end
+
+local function HasSpecFilter(entry)
+	return type(entry) == "table" and type(entry.specs) == "table" and next(entry.specs) ~= nil;
+end
+
+local function IsEntryEnabledForSpec(entry)
+	if not HasSpecFilter(entry) then
+		return true;
+	end
+	local key = GetCurrentSpecKey();
+	return key ~= nil and entry.specs[key] == true;
 end
 
 local function BuildPresenceConfig(entry)
@@ -910,7 +951,7 @@ local function ApplyReminders()
 	local used = {};
 
 	for _, entry in ipairs(GetReminderList()) do
-		if IsEntryUsable(entry) then
+		if IsEntryUsable(entry) and IsEntryEnabledForSpec(entry) then
 			local isItem = entry.actionType == "item";
 			local button = (isItem and byItem or bySpell)[entry.actionID];
 			if suspended then
@@ -1040,7 +1081,12 @@ eventFrame:RegisterEvent("SPELL_UPDATE_CHARGES");
 eventFrame:RegisterEvent("BAG_UPDATE_COOLDOWN");
 eventFrame:RegisterEvent("BAG_UPDATE_DELAYED");
 eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED");
-eventFrame:SetScript("OnEvent", function(_, event)
+eventFrame:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED");
+eventFrame:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED");
+eventFrame:SetScript("OnEvent", function(_, event, arg1)
+	if event == "PLAYER_SPECIALIZATION_CHANGED" and arg1 ~= "player" then
+		return;
+	end
 	if event == "ACTIONBAR_UPDATE_COOLDOWN" or event == "SPELL_UPDATE_COOLDOWN"
 		or event == "SPELL_UPDATE_CHARGES" or event == "BAG_UPDATE_COOLDOWN" then
 		QueueReadyUpdate();
@@ -1077,7 +1123,7 @@ local EDITOR_GAP = 3;
 local EDITOR_ICON_SIZE = 32;
 local PREVIEW_SIZE = 44;
 local CONTENT_WIDTH = EDITOR_WIDTH - 42;
-local CONTENT_HEIGHT = 720;
+local CONTENT_HEIGHT = 780;
 local UNKNOWN_ICON = 134400;
 
 function GetActionDisplay(entry)
@@ -1574,9 +1620,19 @@ local function CreateReminderEditor(settingsFrame, owner)
 	combatCheckbox:SetPoint("TOPLEFT", sourceCheckbox, "BOTTOMLEFT", 0, -2);
 	CreateTooltipHook(combatCheckbox, L["OnlyInCombatDesc"]);
 
+	-- specialization filter
+	local specLabel = CreateLabel(content, L["EnabledForSpec"]);
+	specLabel:SetPoint("TOPLEFT", combatCheckbox, "BOTTOMLEFT", 6, -10);
+
+	local specDropdown = CreateFrame("DropdownButton", nil, content, "WowStyle1DropdownTemplate");
+	specDropdown:SetPoint("TOPLEFT", specLabel, "BOTTOMLEFT", 0, -4);
+	specDropdown:SetWidth(EDITOR_WIDTH - 50);
+	specDropdown:SetDefaultText(L["Any"]);
+	HookTooltip(specDropdown, L["EnabledForSpec_TT"]);
+
 	-- advanced mode
 	local advancedCheckbox = CreateCheckbox(content, L["AdvancedMode"]);
-	advancedCheckbox:SetPoint("TOPLEFT", combatCheckbox, "BOTTOMLEFT", 0, -2);
+	advancedCheckbox:SetPoint("TOPLEFT", specDropdown, "BOTTOMLEFT", -6, -10);
 	CreateTooltipHook(advancedCheckbox, L["AdvancedModeReminderDesc"]);
 
 	local advancedRow = CreateFrame("Frame", nil, content);
@@ -1838,6 +1894,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 		disableCheckbox:SetChecked(entry.disabled and true or false);
 		typeDropdown:GenerateMenu();
 		unitDropdown:GenerateMenu();
+		specDropdown:GenerateMenu();
 		alertDropdown:GenerateMenu();
 		animDropdown:GenerateMenu();
 		self:RefreshAlertControls();
@@ -1971,6 +2028,69 @@ local function CreateReminderEditor(settingsFrame, owner)
 				end
 			);
 			end
+		end
+	end);
+
+	local function IsSpecSelected(key)
+		local entry = editor.entry;
+		return entry ~= nil and type(entry.specs) == "table" and entry.specs[key] == true;
+	end
+
+	local function ToggleSpec(key)
+		local entry = editor.entry;
+		if not entry then
+			return;
+		end
+		if type(entry.specs) ~= "table" then
+			entry.specs = {};
+		end
+		if entry.specs[key] then
+			entry.specs[key] = nil;
+		else
+			entry.specs[key] = true;
+		end
+		if next(entry.specs) == nil then
+			entry.specs = nil;
+		end
+		Changed();
+	end
+
+	local function ClearSpecs()
+		local entry = editor.entry;
+		if entry then
+			entry.specs = nil;
+			Changed();
+		end
+	end
+
+	specDropdown:SetSelectionText(function()
+		local entry = editor.entry;
+		if not entry or not HasSpecFilter(entry) then
+			return L["Any"];
+		end
+		local names = {};
+		for _, choice in ipairs(GetSpecChoices()) do
+			if entry.specs[choice.key] then
+				names[#names + 1] = choice.name;
+			end
+		end
+		if #names == 0 then
+			return NONE;
+		end
+		return table.concat(names, ", ");
+	end);
+
+	specDropdown:SetupMenu(function(_, root)
+		local any = root:CreateCheckbox(L["Any"],
+			function() return not HasSpecFilter(editor.entry); end,
+			ClearSpecs
+		);
+		any:SetSelectionIgnored();
+		for _, choice in ipairs(GetSpecChoices()) do
+			root:CreateCheckbox(choice.name,
+				function() return IsSpecSelected(choice.key); end,
+				function() ToggleSpec(choice.key); end
+			);
 		end
 	end);
 
