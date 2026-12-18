@@ -887,7 +887,27 @@ end
 
 function AuraCustomizationFrameMixin:GetMinStacks()
 	local dbEntry = self.entry and self.entry.dbEntry;
-	return dbEntry and AuraDataAddon.GetEntryMinStacks(dbEntry) or nil;
+	local n = dbEntry and tonumber(dbEntry.minStacks);
+	return n and n >= 1 and math.min(math.floor(n), AuraDataAddon.MAX_MIN_STACKS) or nil;
+end
+
+function AuraCustomizationFrameMixin:GetStackOp()
+	local dbEntry = self.entry and self.entry.dbEntry;
+	return AuraDataAddon.GetEntryStackOp(dbEntry);
+end
+
+function AuraCustomizationFrameMixin:SetStackOp(op)
+	if self.suppressEvents or not self.entry then return; end
+
+	local dbEntry = self:EnsureDBEntry();
+	if not dbEntry then return; end
+
+	dbEntry.stackOp = (op ~= ">=") and op or nil;
+
+	self:RefreshMinStacksUI();
+	if self.owner then
+		self.owner:RefreshEntryVisuals();
+	end
 end
 
 function AuraCustomizationFrameMixin:SetMinStacks(value)
@@ -897,7 +917,7 @@ function AuraCustomizationFrameMixin:SetMinStacks(value)
 	if not dbEntry then return; end
 
 	local n = tonumber(value);
-	if n and n >= 2 then
+	if n and n >= 1 then
 		dbEntry.minStacks = math.min(math.floor(n), AuraDataAddon.MAX_MIN_STACKS);
 	else
 		dbEntry.minStacks = nil;
@@ -912,7 +932,7 @@ end
 function AuraCustomizationFrameMixin:OnMinStacksEditBoxChanged()
 	if self.suppressEvents or not self.entry then return; end
 	local value = tonumber(strtrim(self.MinStacksEditBox:GetText() or ""));
-	local normalized = (value and value >= 2) and math.min(math.floor(value), AuraDataAddon.MAX_MIN_STACKS) or nil;
+	local normalized = (value and value >= 1) and math.min(math.floor(value), AuraDataAddon.MAX_MIN_STACKS) or nil;
 	if normalized ~= self:GetMinStacks() then
 		self:SetMinStacks(normalized);
 	else
@@ -926,10 +946,14 @@ function AuraCustomizationFrameMixin:RefreshMinStacksUI()
 	local available = self.entry ~= nil and (self:IsTotemEntry() or not self:IsCustomDurationSelected());
 	self.MinStacksLabel:SetShown(available);
 	self.MinStacksEditBox:SetShown(available);
-	if available and not self.MinStacksEditBox:HasFocus() then
-		local current = self:GetMinStacks();
-		self.MinStacksEditBox:SetText(current and tostring(current) or "");
-		self.MinStacksEditBox:SetCursorPosition(0);
+	self.StackOpDropdown:SetShown(available);
+	if available then
+		self.StackOpDropdown:GenerateMenu();
+		if not self.MinStacksEditBox:HasFocus() then
+			local current = self:GetMinStacks();
+			self.MinStacksEditBox:SetText(current and tostring(current) or "");
+			self.MinStacksEditBox:SetCursorPosition(0);
+		end
 	end
 end
 
@@ -1900,9 +1924,23 @@ local function CreateCustomizationFrame(parent)
 	SetupSoundDropdown(soundShownDropdown, "soundShown");
 	SetupSoundDropdown(soundHiddenDropdown, "soundHidden");
 
+	local stackOpDropdown = CreateFrame("DropdownButton", nil, customizationFrame, "WowStyle1DropdownTemplate");
+	stackOpDropdown:SetWidth(60);
+	stackOpDropdown:SetPoint("TOPLEFT", soundShownDropdown, "BOTTOMLEFT", 0, -10);
+	stackOpDropdown:SetupMenu(function(_, rootDescription)
+		for _, op in ipairs(AuraDataAddon.STACK_OPS) do
+			rootDescription:CreateRadio(op,
+				function() return customizationFrame:GetStackOp() == op; end,
+				function() customizationFrame:SetStackOp(op); end
+			);
+		end
+	end);
+	customizationFrame.StackOpDropdown = stackOpDropdown;
+	HookTooltip(stackOpDropdown, L["ShowAtStacksDesc"]);
+
 	local minStacksEditBox = CreateFrame("EditBox", nil, customizationFrame, "InputBoxTemplate");
 	minStacksEditBox:SetSize(40, 20);
-	minStacksEditBox:SetPoint("TOPLEFT", soundShownDropdown, "BOTTOMLEFT", 0, -14);
+	minStacksEditBox:SetPoint("LEFT", stackOpDropdown, "RIGHT", 12, 0);
 	minStacksEditBox:SetAutoFocus(false);
 	minStacksEditBox:SetMaxLetters(3);
 	minStacksEditBox:SetNumeric(true);

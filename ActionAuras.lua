@@ -262,32 +262,57 @@ local function GetEntryFirstAuraID(entry)
 end
 
 local MAX_MIN_STACKS = 999;
-local function GetEntryMinStacks(auraEntry)
+local STACK_OPS = { ">=", ">", "<=", "<" };
+local STACK_OP_SET = { [">="] = true, [">"] = true, ["<="] = true, ["<"] = true };
+
+local function GetEntryStackOp(auraEntry)
+	local op = type(auraEntry) == "table" and auraEntry.stackOp;
+	return STACK_OP_SET[op] and op or ">=";
+end
+
+local function GetEntryStackGate(auraEntry)
 	if type(auraEntry) ~= "table" then return nil; end
 	local n = tonumber(auraEntry.minStacks);
-	if n and n >= 2 then
-		return math.min(math.floor(n), MAX_MIN_STACKS);
+	if not n then return nil; end
+	n = math.min(math.floor(n), MAX_MIN_STACKS);
+	local op = GetEntryStackOp(auraEntry);
+	if op == ">=" then
+		if n >= 2 then return "min", n; end
+	elseif op == ">" then
+		if n >= 1 then return "min", n + 1; end
+	elseif op == "<=" then
+		if n >= 1 then return "max", n; end
+	elseif op == "<" then
+		if n >= 2 then return "max", n - 1; end
 	end
 	return nil;
 end
-AuraDataAddon.GetEntryMinStacks = GetEntryMinStacks;
+AuraDataAddon.GetEntryStackGate = GetEntryStackGate;
+AuraDataAddon.GetEntryStackOp = GetEntryStackOp;
+AuraDataAddon.STACK_OPS = STACK_OPS;
 AuraDataAddon.MAX_MIN_STACKS = MAX_MIN_STACKS;
 
 local stackFormatters = {};
-local function GetStackFormatter(minStacks)
-	local formatter = stackFormatters[minStacks];
+local function GetStackFormatter(mode, n)
+	local key = mode .. n;
+	local formatter = stackFormatters[key];
 	if not formatter then
 		formatter = C_StringUtil.CreateNumericRuleFormatter();
-		formatter:AddBreakpoint({ threshold = 0, format = "" });
-		formatter:AddBreakpoint({ threshold = minStacks, format = "%d" });
-		stackFormatters[minStacks] = formatter;
+		if mode == "max" then
+			formatter:AddBreakpoint({ threshold = 0, format = "%d" });
+			formatter:AddBreakpoint({ threshold = n + 1, format = "" });
+		else
+			formatter:AddBreakpoint({ threshold = 0, format = "" });
+			formatter:AddBreakpoint({ threshold = n, format = "%d" });
+		end
+		stackFormatters[key] = formatter;
 	end
 	return formatter;
 end
 
 local function GetStyleKey(auraEntry)
 	local showsIcon = type(auraEntry) == "table" and auraEntry.advanced == true and auraEntry.advIcon == true;
-	return tostring(GetEntryProfileName(auraEntry)) .. "|" .. tostring(GetEntryFirstAuraID(auraEntry)) .. "|" .. tostring(showsIcon) .. "|" .. tostring(GetEntryMinStacks(auraEntry));
+	return tostring(GetEntryProfileName(auraEntry)) .. "|" .. tostring(GetEntryFirstAuraID(auraEntry)) .. "|" .. tostring(showsIcon) .. "|" .. table.concat({ GetEntryStackGate(auraEntry) }, ":");
 end
 
 local function FindOwningContainer(frame)
@@ -480,10 +505,10 @@ function AuraDataAddon.ApplyStackGate(button, AA)
 
 	local container = button.aaContainer;
 	local entry = container and container.auraEntry;
-	local minStacks = GetEntryMinStacks(entry);
+	local mode, gateN = GetEntryStackGate(entry);
 	local bar = button.StackGateBar;
 
-	if not minStacks then
+	if not mode then
 		if bar then
 			bar:Hide();
 		end
@@ -519,14 +544,48 @@ function AuraDataAddon.ApplyStackGate(button, AA)
 		asset = config.atlas or config.texture;
 		desaturate = AA.desaturateTexture;
 	end
-	bar:SetStatusBarTexture(asset);
-	local barTexture = bar:GetStatusBarTexture();
-	if barTexture then
-		barTexture:SetDesaturated(desaturate);
-		barTexture:SetVertexColor(AA.NormalColor:GetRGBA());
-	end
+	local barTexture;
+	if mode == "min" then
+		if bar.InvertClip then bar.InvertClip:Hide(); end
+		bar:SetStatusBarTexture(asset);
+		barTexture = bar:GetStatusBarTexture();
+		if barTexture then
+			barTexture:SetDesaturated(desaturate);
+			barTexture:SetVertexColor(AA.NormalColor:GetRGBA());
+		end
+		button:SetApplicationBar(bar, { minApplications = gateN - 1, maxApplications = gateN });
+	else
+		bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8");
+		barTexture = bar:GetStatusBarTexture();
+		if barTexture then
+			barTexture:SetVertexColor(0, 0, 0, 0);
+		end
 
-	button:SetApplicationBar(bar, { minApplications = minStacks - 1, maxApplications = minStacks });
+		local clip = bar.InvertClip;
+		if not clip then
+			clip = CreateFrame("Frame", nil, bar);
+			clip:SetClipsChildren(true);
+			clip.Graphic = clip:CreateTexture(nil, "ARTWORK");
+			clip.Graphic:SetAllPoints(bar);
+			bar.InvertClip = clip;
+		end
+		clip:ClearAllPoints();
+		clip:SetPoint("TOPLEFT", barTexture, "TOPRIGHT", 0, 0);
+		clip:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 0, 0);
+		clip:SetFrameLevel(bar:GetFrameLevel() + 1);
+		clip:Show();
+
+		local graphic = clip.Graphic;
+		if type(asset) == "string" and C_Texture.GetAtlasInfo(asset) then
+			graphic:SetAtlas(asset);
+		else
+			graphic:SetTexture(asset);
+		end
+		graphic:SetDesaturated(desaturate);
+		graphic:SetVertexColor(AA.NormalColor:GetRGBA());
+
+		button:SetApplicationBar(bar, { minApplications = gateN, maxApplications = gateN + 1 });
+	end
 
 	button.AuraIconTexture:SetAlpha(0);
 	if button.PandemicOverlay then button.PandemicOverlay:SetAlpha(0); end
@@ -591,14 +650,15 @@ function AuraDataAddon.ApplyStackText(button, AA)
 			button.StackText = fs;
 		end
 		AuraDataAddon.StyleStackText(button);
-		local minStacks = GetEntryMinStacks(button.aaContainer and button.aaContainer.auraEntry);
-		if not button.aaStacksBound or button.aaStacksMin ~= minStacks then
+		local mode, n = GetEntryStackGate(button.aaContainer and button.aaContainer.auraEntry);
+		local gateKey = mode and (mode .. n) or false;
+		if not button.aaStacksBound or button.aaStacksMin ~= gateKey then
 			if button.aaStacksBound then
 				button:ClearApplicationCount();
 			end
-			button:SetApplicationCount(button.StackText, minStacks and { formatter = GetStackFormatter(minStacks) } or {});
+			button:SetApplicationCount(button.StackText, mode and { formatter = GetStackFormatter(mode, n) } or {});
 			button.aaStacksBound = true;
-			button.aaStacksMin = minStacks;
+			button.aaStacksMin = gateKey;
 		end
 		button.StackText:Show();
 	elseif button.aaStacksBound then
@@ -1945,6 +2005,7 @@ local IGNORED_SIGNATURE_KEYS = {
 	advScale = true,
 	advIcon = true,
 	minStacks = true,
+	stackOp = true,
 };
 
 local function SerializeValue(value)

@@ -1,5 +1,9 @@
 [Full Changelog & Previous Releases](https://github.com/keyboardturner/ActionAuras/releases)
 
+# 0.0.1f
+
+Added "Show at Stacks" option, allowing the user to specify the amount of stacks the aura will be shown at.
+
 # 0.0.1e
 
 Added specialization selection dropdown to Reminder entry customizer
