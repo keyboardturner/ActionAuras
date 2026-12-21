@@ -25,7 +25,7 @@ local Defaults = {
 	auraX = 0,
 	auraY = 0,
 	frameStrata = "MEDIUM",
-	frameLevel = 15,
+	frameLevel = 500,
 };
 AuraDataAddon.Defaults = Defaults;
 
