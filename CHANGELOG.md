@@ -1,5 +1,9 @@
 [Full Changelog & Previous Releases](https://github.com/keyboardturner/ActionAuras/releases)
 
+# 0.0.1g
+
+Added "Frame Strata" and "Frame Level" options, allowing the user to change the rendered layer an aura is placed (defaulted MEDIUM at level 15, so it generally shouldn't overlap things like the map, bags, or other frames).
+
 # 0.0.1f
 
 Added "Show at Stacks" option, allowing the user to specify the amount of stacks the aura will be shown at.
