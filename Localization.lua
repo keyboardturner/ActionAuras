@@ -123,6 +123,10 @@ if LOCALE == "enUS" then
 	L["CountdownXOffset_TT"] = "Moves the countdown text horizontally. Negative values move it to the left."
 	L["CountdownYOffset_TT"] = "Moves the countdown text vertically. Negative values move it down."
 	L["CountdownColor_TT"] = "The color of the countdown text."
+	L["FrameStrata"] = "Frame Strata"
+	L["FrameStrata_TT"] = "The layer the aura frames are rendered on."
+	L["FrameLevel"] = "Frame Level"
+	L["FrameLevel_TT"] = "Rendered order within the same strata. Higher levels are on top.\n\n(0 - 10000)"
 
 	-- InitializeAppearanceTab
 	L["Auras"] = "Auras"
@@ -474,6 +478,10 @@ if LOCALE == "esMX" then
 	L["CountdownXOffset_TT"] = "Mueve el texto de cuenta regresiva horizontalmente. Los valores negativos lo desplazan hacia la izquierda."
 	L["CountdownYOffset_TT"] = "Mueve el texto de cuenta regresiva verticalmente. Los valores negativos lo desplazan hacia abajo."
 	L["CountdownColor_TT"] = "El color del texto de cuenta regresiva."
+	L["FrameStrata"] = "Estrato del marco"
+	L["FrameStrata_TT"] = "La capa en la que se muestran los marcos de aura."
+	L["FrameLevel"] = "Nivel del marco"
+	L["FrameLevel_TT"] = "Orden de visualización dentro del mismo estrato. Los niveles más altos aparecen encima.\n\n(0 - 10000)"
 
 	-- InitializeAppearanceTab
 	L["Auras"] = "Auras"
@@ -822,6 +830,10 @@ if LOCALE == "esES" then
 	L["CountdownXOffset_TT"] = "Mueve el texto de cuenta atrás horizontalmente. Los valores negativos lo desplazan hacia la izquierda."
 	L["CountdownYOffset_TT"] = "Mueve el texto de cuenta atrás verticalmente. Los valores negativos lo desplazan hacia abajo."
 	L["CountdownColor_TT"] = "El color del texto de cuenta atrás."
+	L["FrameStrata"] = "Estrato del marco"
+	L["FrameStrata_TT"] = "La capa en la que se muestran los marcos de aura."
+	L["FrameLevel"] = "Nivel del marco"
+	L["FrameLevel_TT"] = "Orden de visualización dentro del mismo estrato. Los niveles más altos aparecen encima.\n\n(0 - 10000)"
 
 	-- InitializeAppearanceTab
 	L["Auras"] = "Auras"
@@ -1170,6 +1182,10 @@ if LOCALE == "deDE" then
 	L["CountdownXOffset_TT"] = "Verschiebt den Countdown-Text horizontal. Negative Werte verschieben ihn nach links."
 	L["CountdownYOffset_TT"] = "Verschiebt den Countdown-Text vertikal. Negative Werte verschieben ihn nach unten."
 	L["CountdownColor_TT"] = "Die Farbe des Countdown-Texts."
+	L["FrameStrata"] = "Rahmenebene"
+	L["FrameStrata_TT"] = "Die Ebene, auf der die Aurarahmen dargestellt werden."
+	L["FrameLevel"] = "Rahmenstufe"
+	L["FrameLevel_TT"] = "Darstellungsreihenfolge innerhalb derselben Rahmenebene. Höhere Stufen liegen weiter oben.\n\n(0 - 10000)"
 
 	-- InitializeAppearanceTab
 	L["Auras"] = "Auren"
@@ -1518,6 +1534,10 @@ if LOCALE == "frFR" then
 	L["CountdownXOffset_TT"] = "Déplace le texte du compte à rebours horizontalement. Les valeurs négatives le déplacent vers la gauche."
 	L["CountdownYOffset_TT"] = "Déplace le texte du compte à rebours verticalement. Les valeurs négatives le déplacent vers le bas."
 	L["CountdownColor_TT"] = "La couleur du texte du compte à rebours."
+	L["FrameStrata"] = "Strate du cadre"
+	L["FrameStrata_TT"] = "La couche sur laquelle les cadres d’aura sont affichés."
+	L["FrameLevel"] = "Niveau du cadre"
+	L["FrameLevel_TT"] = "Ordre d’affichage au sein d’une même strate. Les niveaux les plus élevés sont affichés au-dessus.\n\n(0 - 10000)"
 
 	-- InitializeAppearanceTab
 	L["Auras"] = "Auras"
@@ -1866,6 +1886,10 @@ if LOCALE == "itIT" then
 	L["CountdownXOffset_TT"] = "Sposta orizzontalmente il testo del conto alla rovescia. I valori negativi lo spostano a sinistra."
 	L["CountdownYOffset_TT"] = "Sposta verticalmente il testo del conto alla rovescia. I valori negativi lo spostano verso il basso."
 	L["CountdownColor_TT"] = "Il colore del testo del conto alla rovescia."
+	L["FrameStrata"] = "Strato del riquadro"
+	L["FrameStrata_TT"] = "Il livello su cui vengono visualizzati i riquadri delle aure."
+	L["FrameLevel"] = "Livello del riquadro"
+	L["FrameLevel_TT"] = "Ordine di visualizzazione all'interno dello stesso strato. I livelli più alti vengono visualizzati sopra.\n\n(0 - 10000)"
 
 	-- InitializeAppearanceTab
 	L["Auras"] = "Aure"
@@ -2214,6 +2238,10 @@ if LOCALE == "ptBR" then
 	L["CountdownXOffset_TT"] = "Move o texto da contagem regressiva horizontalmente. Valores negativos movem o texto para a esquerda."
 	L["CountdownYOffset_TT"] = "Move o texto da contagem regressiva verticalmente. Valores negativos movem o texto para baixo."
 	L["CountdownColor_TT"] = "A cor do texto da contagem regressiva."
+	L["FrameStrata"] = "Camada do quadro"
+	L["FrameStrata_TT"] = "A camada em que os quadros de aura são renderizados."
+	L["FrameLevel"] = "Nível do quadro"
+	L["FrameLevel_TT"] = "Ordem de renderização dentro da mesma camada. Níveis mais altos ficam por cima.\n\n(0 - 10000)"
 
 	-- InitializeAppearanceTab
 	L["Auras"] = "Auras"
@@ -2564,6 +2592,10 @@ if LOCALE == "ruRU" then
 	L["CountdownXOffset_TT"] = "Перемещает текст обратного отсчёта по горизонтали. Отрицательные значения сдвигают его влево."
 	L["CountdownYOffset_TT"] = "Перемещает текст обратного отсчёта по вертикали. Отрицательные значения сдвигают его вниз."
 	L["CountdownColor_TT"] = "Цвет текста обратного отсчёта."
+	L["FrameStrata"] = "Слой рамки"
+	L["FrameStrata_TT"] = "Слой, на котором отображаются рамки аур."
+	L["FrameLevel"] = "Уровень рамки"
+	L["FrameLevel_TT"] = "Порядок отображения в пределах одного слоя. Более высокие уровни находятся поверх остальных.\n\n(0 - 10000)"
 
 	-- InitializeAppearanceTab
 	L["Auras"] = "Ауры"
@@ -2912,6 +2944,10 @@ if LOCALE == "koKR" then
 	L["CountdownXOffset_TT"] = "카운트다운 텍스트를 가로로 이동합니다. 음수 값은 왼쪽으로 이동합니다."
 	L["CountdownYOffset_TT"] = "카운트다운 텍스트를 세로로 이동합니다. 음수 값은 아래로 이동합니다."
 	L["CountdownColor_TT"] = "카운트다운 텍스트의 색상입니다."
+	L["FrameStrata"] = "프레임 계층"
+	L["FrameStrata_TT"] = "오라 프레임이 렌더링되는 계층입니다."
+	L["FrameLevel"] = "프레임 레벨"
+	L["FrameLevel_TT"] = "동일한 계층 내에서의 렌더링 순서입니다. 레벨이 높을수록 위에 표시됩니다.\n\n(0 - 10000)"
 
 	-- InitializeAppearanceTab
 	L["Auras"] = "오라"
@@ -3260,6 +3296,10 @@ if LOCALE == "zhCN" then
 	L["CountdownXOffset_TT"] = "水平移动倒计时文本。负值会将其向左移动。"
 	L["CountdownYOffset_TT"] = "垂直移动倒计时文本。负值会将其向下移动。"
 	L["CountdownColor_TT"] = "倒计时文本的颜色。"
+	L["FrameStrata"] = "框体层级"
+	L["FrameStrata_TT"] = "光环框体所处的渲染层。"
+	L["FrameLevel"] = "框体等级"
+	L["FrameLevel_TT"] = "同一层级内的渲染顺序。等级越高，显示位置越靠上。\n\n(0 - 10000)"
 
 	-- InitializeAppearanceTab
 	L["Auras"] = "光环"
@@ -3608,6 +3648,10 @@ if LOCALE == "zhTW" then
 	L["CountdownXOffset_TT"] = "水平移動倒數計時文字。負值會將文字向左移動。"
 	L["CountdownYOffset_TT"] = "垂直移動倒數計時文字。負值會將文字向下移動。"
 	L["CountdownColor_TT"] = "倒數計時文字的色彩。"
+	L["FrameStrata"] = "框架層級"
+	L["FrameStrata_TT"] = "光環框架所處的渲染層。"
+	L["FrameLevel"] = "框架等級"
+	L["FrameLevel_TT"] = "同一層級內的渲染順序。等級越高，顯示位置越上層。\n\n(0 - 10000)"
 
 	-- InitializeAppearanceTab
 	L["Auras"] = "光環"

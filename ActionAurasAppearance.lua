@@ -585,6 +585,70 @@ local function InitializeAppearanceSlider(button, data)
 	button.slider.isInitializing = false;
 end
 
+local function InitializeAppearanceEditBox(button, data)
+	button:SetHeight(30);
+	button:SetScript("OnEnter", AppearanceRow_OnEnter);
+	button:SetScript("OnLeave", GameTooltip_Hide);
+	if not button.editBox then
+		button.editBox = CreateFrame("EditBox", nil, button, "InputBoxTemplate");
+		button.editBox:SetSize(60, 20);
+		button.editBox:SetPoint("RIGHT", button, "RIGHT", -16, 0);
+		button.editBox:SetAutoFocus(false);
+		button.editBox:SetNumeric(true);
+		button.editBox:SetMaxLetters(5);
+		button.editBox:SetJustifyH("CENTER");
+
+		button.editLabel = button:CreateFontString(nil, "OVERLAY", "GameTooltipText");
+		button.editLabel:SetPoint("LEFT", button, "LEFT", 25, 0);
+		button.editLabel:SetPoint("RIGHT", button.editBox, "LEFT", -10, 0);
+		button.editLabel:SetJustifyH("LEFT");
+		button.editLabel:SetTextColor(1, 1, 1);
+		HookAppearanceTooltip(button, button.editBox);
+	end
+	local editBox = button.editBox;
+	editBox:Show();
+	button.editLabel:Show();
+	button.editLabel:SetText(data.label);
+
+	local function GetCurrent()
+		return tonumber(data.getValue and data.getValue() or data.defaultValue);
+	end
+
+	local function ShowCurrent()
+		editBox:SetText(tostring(GetCurrent() or ""));
+		editBox:SetCursorPosition(0);
+	end
+
+	local function Commit()
+		local value = tonumber(editBox:GetText());
+		if value then
+			value = math.floor(value);
+			if data.min then value = math.max(data.min, value); end
+			if data.max then value = math.min(data.max, value); end
+			if value ~= GetCurrent() then
+				if data.setValue then
+					data.setValue(value);
+				end
+				if data.callback then
+					data.callback(value);
+				end
+			end
+		end
+		ShowCurrent();
+	end
+
+	editBox:SetScript("OnEnterPressed", function(self)
+		Commit();
+		self:ClearFocus();
+	end);
+	editBox:SetScript("OnEditFocusLost", Commit);
+	editBox:SetScript("OnEscapePressed", function(self)
+		ShowCurrent();
+		self:ClearFocus();
+	end);
+	ShowCurrent();
+end
+
 local function InitializeAppearanceColorSwatch(button, data)
 	button:SetHeight(30);
 	button:SetScript("OnEnter", AppearanceRow_OnEnter);
@@ -732,6 +796,11 @@ local function AppearanceRowInitializer(button, data)
 		button.swatch:Hide();
 		button.label:Hide();
 	end
+	if button.editBox then
+		button.editBox:ClearFocus();
+		button.editBox:Hide();
+		button.editLabel:Hide();
+	end
 	if button.headerLabel then
 		button.headerLabel:Hide();
 	end
@@ -742,6 +811,8 @@ local function AppearanceRowInitializer(button, data)
 		InitializeAppearanceDropdown(button, data);
 	elseif data.type == "slider" then
 		InitializeAppearanceSlider(button, data);
+	elseif data.type == "editbox" then
+		InitializeAppearanceEditBox(button, data);
 	elseif data.type == "color" then
 		InitializeAppearanceColorSwatch(button, data);
 	elseif data.type == "header" then
@@ -921,6 +992,39 @@ local function CreateAppearanceOptionsContainer(parent)
 				ActionAuras_DB.BackgroundColor = { r = c.r, g = c.g, b = c.b, a = c.a };
 			end,
 			defaultColor = AuraDataAddon.Defaults.BackgroundColor,
+		},
+		{
+			type = "dropdown",
+			label = L["FrameStrata"],
+			tooltip = L["FrameStrata_TT"],
+			defaultValue = AuraDataAddon.Defaults.frameStrata,
+			options = function()
+				local opts = {};
+				for _, strata in ipairs(AuraDataAddon.FRAME_STRATA) do
+					table.insert(opts, { text = strata, value = strata });
+				end
+				return opts;
+			end,
+			getValue = function() return (AuraDataAddon.GetFrameLayering(AuraDataAddon.frameStrata)); end,
+			setValue = function(val)
+				AuraDataAddon.frameStrata = val;
+				ActionAuras_DB.frameStrata = val;
+				AuraDataAddon.RefreshFrameLayering();
+			end,
+		},
+		{
+			type = "editbox",
+			label = L["FrameLevel"],
+			tooltip = L["FrameLevel_TT"],
+			min = AuraDataAddon.FRAME_LEVEL_MIN,
+			max = AuraDataAddon.FRAME_LEVEL_MAX,
+			defaultValue = AuraDataAddon.Defaults.frameLevel,
+			getValue = function() return AuraDataAddon.frameLevel; end,
+			setValue = function(val)
+				AuraDataAddon.frameLevel = val;
+				ActionAuras_DB.frameLevel = val;
+				AuraDataAddon.RefreshFrameLayering();
+			end,
 		},
 		{
 			type = "header",

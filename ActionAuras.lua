@@ -24,8 +24,34 @@ local Defaults = {
 	countdownY = 0,
 	auraX = 0,
 	auraY = 0,
+	frameStrata = "MEDIUM",
+	frameLevel = 15,
 };
 AuraDataAddon.Defaults = Defaults;
+
+AuraDataAddon.FRAME_STRATA = { "BACKGROUND", "LOW", "MEDIUM", "HIGH", "DIALOG", "FULLSCREEN", "FULLSCREEN_DIALOG", "TOOLTIP" };
+AuraDataAddon.FRAME_LEVEL_MIN = 1;
+AuraDataAddon.FRAME_LEVEL_MAX = 10000;
+
+local VALID_STRATA = {};
+for _, strata in ipairs(AuraDataAddon.FRAME_STRATA) do
+	VALID_STRATA[strata] = true;
+end
+
+function AuraDataAddon.GetFrameLayering(strata, level)
+	if not VALID_STRATA[strata] then
+		strata = Defaults.frameStrata;
+	end
+	level = math.floor(tonumber(level) or Defaults.frameLevel);
+	level = math.max(AuraDataAddon.FRAME_LEVEL_MIN, math.min(AuraDataAddon.FRAME_LEVEL_MAX, level));
+	return strata, level;
+end
+
+function AuraDataAddon.ApplyFrameLayering(frame, strata, level)
+	strata, level = AuraDataAddon.GetFrameLayering(strata, level);
+	frame:SetFrameStrata(strata);
+	frame:SetFrameLevel(level);
+end
 
 local DEFAULT_UNIT = "player";
 AuraDataAddon.iconSize = 45;
@@ -43,6 +69,8 @@ AuraDataAddon.countdownY = 0;
 AuraDataAddon.showStacksInsteadOfDuration = false;
 AuraDataAddon.auraX = 0;
 AuraDataAddon.auraY = 0;
+AuraDataAddon.frameStrata = Defaults.frameStrata;
+AuraDataAddon.frameLevel = Defaults.frameLevel;
 
 local Cooldown_Textures = {
 	{
@@ -2752,6 +2780,7 @@ local function ApplyAnchors()
 			container:ClearAllPoints();
 			local A = AuraDataAddon.ResolveAppearance(GetEntryProfileName(record.auraEntry));
 			container:SetScale(record.isAdvanced and GetAdvancedScale(record.auraEntry) or 1);
+			AuraDataAddon.ApplyFrameLayering(container, A.frameStrata, A.frameLevel);
 			if record.isAdvanced then
 				container:SetPoint("CENTER", button, "CENTER", 0, 0);
 			else
@@ -2783,6 +2812,10 @@ function QueueAnchorUpdate()
 	end
 	anchorQueued = true;
 	RunNextFrame(ApplyAnchors);
+end
+
+function AuraDataAddon.RefreshFrameLayering()
+	QueueAnchorUpdate();
 end
 
 function AuraDataAddon.RefreshButtonSizeMatch()

@@ -21,6 +21,8 @@ local APPEARANCE_KEYS = {
 	"countdownColor",
 	"auraX",
 	"auraY",
+	"frameStrata",
+	"frameLevel",
 };
 
 local COLOR_KEYS = {

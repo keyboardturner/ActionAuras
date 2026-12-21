@@ -1014,6 +1014,8 @@ local function ApplyReminders()
 					target = button;
 				end
 
+				AuraDataAddon.ApplyFrameLayering(part.clip, entry.frameStrata, entry.frameLevel);
+
 				local alertKey = NormalizeAlertKey(entry.alert);
 				local alertSignature = GetAlertSignature(entry);
 				if part.button ~= button or part.target ~= target then
@@ -1123,7 +1125,7 @@ local EDITOR_GAP = 3;
 local EDITOR_ICON_SIZE = 32;
 local PREVIEW_SIZE = 44;
 local CONTENT_WIDTH = EDITOR_WIDTH - 42;
-local CONTENT_HEIGHT = 780;
+local CONTENT_HEIGHT = 860;
 local UNKNOWN_ICON = 134400;
 
 function GetActionDisplay(entry)
@@ -1768,8 +1770,28 @@ local function CreateReminderEditor(settingsFrame, owner)
 	soundHiddenDropdown:SetWidth(SOUND_DROPDOWN_WIDTH);
 	HookTooltip(soundHiddenDropdown, L["ReminderSoundWhenHidden_TT"]);
 
+	-- frame strata / level
+	local strataLabel = CreateLabel(content, L["FrameStrata"]);
+	strataLabel:SetPoint("TOPLEFT", soundShownDropdown, "BOTTOMLEFT", 0, -14);
+
+	local strataDropdown = CreateFrame("DropdownButton", nil, content, "WowStyle1DropdownTemplate");
+	strataDropdown:SetPoint("TOPLEFT", strataLabel, "BOTTOMLEFT", 0, -4);
+	strataDropdown:SetWidth(EDITOR_WIDTH - 50);
+	HookTooltip(strataDropdown, L["FrameStrata_TT"]);
+
+	local levelLabel = CreateLabel(content, L["FrameLevel"]);
+	levelLabel:SetPoint("TOPLEFT", strataDropdown, "BOTTOMLEFT", 0, -12);
+
+	local levelEdit = CreateFrame("EditBox", nil, content, "InputBoxTemplate");
+	levelEdit:SetSize(56, 20);
+	levelEdit:SetPoint("LEFT", levelLabel, "RIGHT", 10, 0);
+	levelEdit:SetAutoFocus(false);
+	levelEdit:SetNumeric(true);
+	levelEdit:SetMaxLetters(5);
+	CreateTooltipHook(levelEdit, L["FrameLevel_TT"]);
+
 	local disableCheckbox = CreateCheckbox(content, L["DisableReminder"]);
-	disableCheckbox:SetPoint("TOPLEFT", soundShownDropdown, "BOTTOMLEFT", -6, -10);
+	disableCheckbox:SetPoint("TOPLEFT", levelLabel, "BOTTOMLEFT", -6, -12);
 	CreateTooltipHook(disableCheckbox, L["DisableTracking_TT"]);
 
 	local deleteButton = CreateFrame("Button", nil, editor, "UIPanelButtonTemplate");
@@ -1821,6 +1843,24 @@ local function CreateReminderEditor(settingsFrame, owner)
 		local scale = GetEntryScale(entry);
 		sizeSlider:SetValue(scale);
 		sizeValue:SetText(string.format("%d%%", scale));
+
+		self.suppress = wasSuppressed;
+	end
+
+	function editor:RefreshLayerControls()
+		local entry = self.entry;
+		if not entry then
+			return;
+		end
+		local wasSuppressed = self.suppress;
+		self.suppress = true;
+
+		local _, level = AuraDataAddon.GetFrameLayering(entry.frameStrata, entry.frameLevel);
+		if not levelEdit:HasFocus() then
+			levelEdit:SetText(tostring(level));
+			levelEdit:SetCursorPosition(0);
+		end
+		strataDropdown:GenerateMenu();
 
 		self.suppress = wasSuppressed;
 	end
@@ -1898,6 +1938,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 		alertDropdown:GenerateMenu();
 		animDropdown:GenerateMenu();
 		self:RefreshAlertControls();
+		self:RefreshLayerControls();
 		soundShownDropdown:GenerateMenu();
 		soundHiddenDropdown:GenerateMenu();
 		self:RefreshHeader();
@@ -2283,6 +2324,48 @@ local function CreateReminderEditor(settingsFrame, owner)
 		end
 	end);
 
+	strataDropdown:SetupMenu(function(_, root)
+		for _, strata in ipairs(AuraDataAddon.FRAME_STRATA) do
+			root:CreateRadio(strata,
+				function() return editor.entry and AuraDataAddon.GetFrameLayering(editor.entry.frameStrata) == strata; end,
+				function()
+					if editor.entry then
+						editor.entry.frameStrata = strata;
+						QueueApply();
+					end
+				end
+			);
+		end
+	end);
+
+	local function ApplyFrameLevel()
+		local entry = editor.entry;
+		if editor.suppress or not entry then
+			return;
+		end
+		local typed = tonumber(levelEdit:GetText());
+		if typed then
+			local _, level = AuraDataAddon.GetFrameLayering(entry.frameStrata, typed);
+			local _, current = AuraDataAddon.GetFrameLayering(entry.frameStrata, entry.frameLevel);
+			if level ~= current then
+				entry.frameLevel = level;
+				QueueApply();
+			end
+		end
+		levelEdit:ClearFocus();
+		editor:RefreshLayerControls();
+	end
+	levelEdit:SetScript("OnEnterPressed", ApplyFrameLevel);
+	levelEdit:SetScript("OnEditFocusLost", ApplyFrameLevel);
+	levelEdit:SetScript("OnEscapePressed", function(eb)
+		local entry = editor.entry;
+		if entry then
+			local _, level = AuraDataAddon.GetFrameLayering(entry.frameStrata, entry.frameLevel);
+			eb:SetText(tostring(level));
+		end
+		eb:ClearFocus();
+	end);
+
 	local function SetupSoundDropdown(dropdown, field)
 		dropdown:SetupMenu(function(_, root)
 			root:SetScrollMode(300);
@@ -2461,6 +2544,7 @@ local function CreateReminderEditor(settingsFrame, owner)
 		advancedXEdit:ClearFocus();
 		advancedYEdit:ClearFocus();
 		advancedScaleEdit:ClearFocus();
+		levelEdit:ClearFocus();
 		editor.IconPicker:Hide();
 		AuraDataAddon.SetAdvancedUnlocked(nil);
 	end);
