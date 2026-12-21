@@ -2,7 +2,7 @@
 
 # 0.0.1g
 
-Added "Frame Strata" and "Frame Level" options, allowing the user to change the rendered layer an aura is placed (defaulted MEDIUM at level 15, so it generally shouldn't overlap things like the map, bags, or other frames).
+Added "Frame Strata" and "Frame Level" options, allowing the user to change the rendered layer an aura is placed (defaulted MEDIUM at level 500, so it generally shouldn't overlap things like the map, bags, or other frames).
 
 # 0.0.1f
 
