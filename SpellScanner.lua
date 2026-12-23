@@ -15,6 +15,7 @@ local DEFAULT_OPTIONS = {
 	buffs = true,
 	actionBars = true,
 	inventory = true,
+	cooldownViewer = true,
 
 	includePassives = true,
 	includeOffSpec = false,
@@ -58,7 +59,7 @@ local function NewResult()
 		list = {},
 		variantCount = 0,
 		pendingItems = {}, -- [itemID] = true
-		counts = { spellbook = 0, buff = 0, actionbar = 0, bag = 0, equipped = 0 },
+		counts = { spellbook = 0, cooldown = 0, buff = 0, actionbar = 0, bag = 0, equipped = 0 },
 	};
 end
 
@@ -116,6 +117,7 @@ local function AddEntry(result, name, source, spellID, itemID, iconID, rankText,
 	variant.iconID = variant.iconID or iconID;
 	variant.itemID = variant.itemID or itemID;
 	variant.levelLearned = variant.levelLearned or levelLearned;
+	return variant;
 end
 
 local function SpellInfo(spellID)
@@ -191,6 +193,64 @@ local function ScanSpellbook(result, opts)
 		local numPetSpells = C_SpellBook.HasPetSpells();
 		if numPetSpells and numPetSpells > 0 then
 			ScanBank(result, opts, Enum.SpellBookSpellBank.Pet, 1, numPetSpells);
+		end
+	end
+end
+
+local COOLDOWN_CATEGORIES = {
+	"Essential",
+	"Utility",
+	"TrackedBuff",
+	"TrackedBar",
+	"EquipSlotEssential",
+	"EquipSlotTracked",
+	"SpecAgnosticEssential",
+	"SpecAgnosticTracked",
+};
+
+local function AddCooldownSpell(result, spellID, isLinked)
+	if not spellID or issecretvalue(spellID) or spellID <= 0 then
+		return;
+	end
+
+	local name, icon = SpellInfo(spellID);
+	local variant = AddEntry(result, name, "cooldown", spellID, nil, icon);
+
+	if variant and isLinked and not variant.isPrimary then
+		variant.isLinked = true;
+	elseif variant then
+		variant.isPrimary = true;
+	end
+end
+
+local function ScanCooldownViewer(result, opts)
+	if not C_CooldownViewer or not Enum.CooldownViewerCategory then
+		return;
+	end
+
+	local infos = {};
+	for _, categoryName in ipairs(COOLDOWN_CATEGORIES) do
+		local category = Enum.CooldownViewerCategory[categoryName];
+		if category then
+			local cooldownIDs = C_CooldownViewer.GetCooldownViewerCategorySet(category, opts.includeFuture and true or false);
+			for _, cooldownID in ipairs(cooldownIDs or {}) do
+				local info = C_CooldownViewer.GetCooldownViewerCooldownInfo(cooldownID);
+				if info and not (CDM_HIDE_INVISIBLE_ITEMS and info.isInvisible) then
+					infos[#infos + 1] = info;
+				end
+			end
+		end
+	end
+
+	for _, info in ipairs(infos) do
+		AddCooldownSpell(result, info.spellID);
+		AddCooldownSpell(result, info.overrideSpellID);
+		AddCooldownSpell(result, info.overrideTooltipSpellID);
+	end
+
+	for _, info in ipairs(infos) do
+		for _, spellID in ipairs(info.linkedSpellIDs or {}) do
+			AddCooldownSpell(result, spellID, true);
 		end
 	end
 end
@@ -305,6 +365,9 @@ function SpellScanner.Scan(options)
 	if opts.spellbook then
 		ScanSpellbook(result, opts);
 	end
+	if opts.cooldownViewer then
+		ScanCooldownViewer(result, opts);
+	end
 	if opts.buffs then
 		ScanBuffs(result);
 	end
@@ -383,6 +446,7 @@ local ARROW_OPEN = "charactercreate-customize-backbutton";
 
 local CATEGORIES = {
 	{ source = "spellbook", title = L["Scanner_Spellbook"] },
+	{ source = "cooldown", title = L["Scanner_CooldownManager"] },
 	{ source = "buff", title = L["Scanner_Buffs"] },
 	{ source = "actionbar", title = L["Scanner_ActionBars"] },
 	{ source = "bag", title = L["Scanner_Bags"] },
@@ -568,6 +632,9 @@ local function InitRow(row, data)
 	if data.kind == "spell" and variant.itemID then
 		detail = detail .. " - " .. L["Scanner_ItemEffect"];
 	end
+	if data.kind == "spell" and variant.isLinked then
+		detail = detail .. " - " .. L["Scanner_LinkedSpell"];
+	end
 	row.Detail:SetText(detail);
 
 	local isChosen = activeButton and activeButton.config.isChosen;
@@ -665,6 +732,27 @@ local function OpenPicker(button)
 	picker:Raise();
 
 	Rescan(false);
+end
+
+if C_CooldownViewer then
+	local watcher = CreateFrame("Frame");
+	for _, event in ipairs({ "COOLDOWN_VIEWER_DATA_LOADED", "COOLDOWN_VIEWER_TABLE_HOTFIXED", "COOLDOWN_VIEWER_SPELL_OVERRIDE_UPDATED" }) do
+		if C_EventUtils.IsEventValid(event) then
+			watcher:RegisterEvent(event);
+		end
+	end
+
+	local queued = false;
+	watcher:SetScript("OnEvent", function()
+		if queued or not activeButton then return; end
+		queued = true;
+		C_Timer.After(0.2, function()
+			queued = false;
+			if activeButton then
+				Rescan(true);
+			end
+		end);
+	end);
 end
 
 function SpellScanner.AttachButton(editBox, config)

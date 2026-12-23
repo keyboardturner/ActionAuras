@@ -355,6 +355,7 @@ if LOCALE == "enUS" then
 	L["Scanner_ChooseSpell"] = "Choose a Spell."
 	L["Scanner_ItemEffect"] = "Item Effect"
 	L["Scanner_Button_TT"] = "Browse your spells and items."
+	L["Scanner_LinkedSpell"] = "Linked Spell"
 
 	-- global strings
 	L["None"] = NONE -- None
@@ -394,6 +395,7 @@ if LOCALE == "enUS" then
 	L["Scanner_Equipped"] = EQUIPPED
 	L["Scanner_Refresh"] = REFRESH
 	L["Scanner_NoResults"] = QUEST_LOG_NO_RESULTS
+	L["Scanner_CooldownManager"] = COOLDOWN_VIEWER_LABEL -- Cooldown Manager
 	L["minimap"] = string.lower(MINIMAP_LABEL) -- minimap
 
 
@@ -706,6 +708,7 @@ if LOCALE == "esMX" then
 	L["Scanner_ChooseSpell"] = "Elige un hechizo."
 	L["Scanner_ItemEffect"] = "Efecto del objeto"
 	L["Scanner_Button_TT"] = "Explora tus hechizos y objetos."
+	L["Scanner_LinkedSpell"] = "Hechizo vinculado"
 
 
 
@@ -747,6 +750,7 @@ if LOCALE == "esMX" then
 	L["Scanner_Equipped"] = EQUIPPED
 	L["Scanner_Refresh"] = REFRESH
 	L["Scanner_NoResults"] = QUEST_LOG_NO_RESULTS
+	L["Scanner_CooldownManager"] = COOLDOWN_VIEWER_LABEL -- Cooldown Manager
 	L["minimap"] = string.lower(MINIMAP_LABEL) -- minimap
 
 return end
@@ -1058,6 +1062,7 @@ if LOCALE == "esES" then
 	L["Scanner_ChooseSpell"] = "Elige un hechizo."
 	L["Scanner_ItemEffect"] = "Efecto del objeto"
 	L["Scanner_Button_TT"] = "Explora tus hechizos y objetos."
+	L["Scanner_LinkedSpell"] = "Hechizo vinculado"
 
 
 
@@ -1099,6 +1104,7 @@ if LOCALE == "esES" then
 	L["Scanner_Equipped"] = EQUIPPED
 	L["Scanner_Refresh"] = REFRESH
 	L["Scanner_NoResults"] = QUEST_LOG_NO_RESULTS
+	L["Scanner_CooldownManager"] = COOLDOWN_VIEWER_LABEL -- Cooldown Manager
 	L["minimap"] = string.lower(MINIMAP_LABEL) -- minimap
 
 return end
@@ -1410,6 +1416,7 @@ if LOCALE == "deDE" then
 	L["Scanner_ChooseSpell"] = "Wähle einen Zauber."
 	L["Scanner_ItemEffect"] = "Gegenstandseffekt"
 	L["Scanner_Button_TT"] = "Durchsuche deine Zauber und Gegenstände."
+	L["Scanner_LinkedSpell"] = "Verknüpfter Zauber"
 
 
 
@@ -1451,6 +1458,7 @@ if LOCALE == "deDE" then
 	L["Scanner_Equipped"] = EQUIPPED
 	L["Scanner_Refresh"] = REFRESH
 	L["Scanner_NoResults"] = QUEST_LOG_NO_RESULTS
+	L["Scanner_CooldownManager"] = COOLDOWN_VIEWER_LABEL -- Cooldown Manager
 	L["minimap"] = string.lower(MINIMAP_LABEL) -- minimap
 
 return end
@@ -1762,6 +1770,7 @@ if LOCALE == "frFR" then
 	L["Scanner_ChooseSpell"] = "Choisissez un sort."
 	L["Scanner_ItemEffect"] = "Effet de l’objet"
 	L["Scanner_Button_TT"] = "Parcourez vos sorts et vos objets."
+	L["Scanner_LinkedSpell"] = "Sort lié"
 
 
 
@@ -1803,6 +1812,7 @@ if LOCALE == "frFR" then
 	L["Scanner_Equipped"] = EQUIPPED
 	L["Scanner_Refresh"] = REFRESH
 	L["Scanner_NoResults"] = QUEST_LOG_NO_RESULTS
+	L["Scanner_CooldownManager"] = COOLDOWN_VIEWER_LABEL -- Cooldown Manager
 	L["minimap"] = string.lower(MINIMAP_LABEL) -- minimap
 
 return end
@@ -2114,6 +2124,7 @@ if LOCALE == "itIT" then
 	L["Scanner_ChooseSpell"] = "Scegli un incantesimo."
 	L["Scanner_ItemEffect"] = "Effetto dell'oggetto"
 	L["Scanner_Button_TT"] = "Sfoglia i tuoi incantesimi e oggetti."
+	L["Scanner_LinkedSpell"] = "Incantesimo collegato"
 
 
 
@@ -2155,6 +2166,7 @@ if LOCALE == "itIT" then
 	L["Scanner_Equipped"] = EQUIPPED
 	L["Scanner_Refresh"] = REFRESH
 	L["Scanner_NoResults"] = QUEST_LOG_NO_RESULTS
+	L["Scanner_CooldownManager"] = COOLDOWN_VIEWER_LABEL -- Cooldown Manager
 	L["minimap"] = string.lower(MINIMAP_LABEL) -- minimap
 
 return end
@@ -2466,6 +2478,7 @@ if LOCALE == "ptBR" then
 	L["Scanner_ChooseSpell"] = "Escolha um feitiço."
 	L["Scanner_ItemEffect"] = "Efeito do item"
 	L["Scanner_Button_TT"] = "Navegue pelos seus feitiços e itens."
+	L["Scanner_LinkedSpell"] = "Feitiço vinculado"
 
 
 
@@ -2507,6 +2520,7 @@ if LOCALE == "ptBR" then
 	L["Scanner_Equipped"] = EQUIPPED
 	L["Scanner_Refresh"] = REFRESH
 	L["Scanner_NoResults"] = QUEST_LOG_NO_RESULTS
+	L["Scanner_CooldownManager"] = COOLDOWN_VIEWER_LABEL -- Cooldown Manager
 	L["minimap"] = string.lower(MINIMAP_LABEL) -- minimap
 
 -- Note that the EU Portuguese WoW client also
@@ -2820,6 +2834,7 @@ if LOCALE == "ruRU" then
 	L["Scanner_ChooseSpell"] = "Выберите заклинание."
 	L["Scanner_ItemEffect"] = "Эффект предмета"
 	L["Scanner_Button_TT"] = "Просмотр ваших заклинаний и предметов."
+	L["Scanner_LinkedSpell"] = "Связанное заклинание"
 
 
 
@@ -2861,6 +2876,7 @@ if LOCALE == "ruRU" then
 	L["Scanner_Equipped"] = EQUIPPED
 	L["Scanner_Refresh"] = REFRESH
 	L["Scanner_NoResults"] = QUEST_LOG_NO_RESULTS
+	L["Scanner_CooldownManager"] = COOLDOWN_VIEWER_LABEL -- Cooldown Manager
 	L["minimap"] = string.lower(MINIMAP_LABEL) -- minimap
 
 return end
@@ -3172,6 +3188,7 @@ if LOCALE == "koKR" then
 	L["Scanner_ChooseSpell"] = "주문을 선택하세요."
 	L["Scanner_ItemEffect"] = "아이템 효과"
 	L["Scanner_Button_TT"] = "주문과 아이템을 찾아봅니다."
+	L["Scanner_LinkedSpell"] = "연결된 주문"
 
 
 
@@ -3213,6 +3230,7 @@ if LOCALE == "koKR" then
 	L["Scanner_Equipped"] = EQUIPPED
 	L["Scanner_Refresh"] = REFRESH
 	L["Scanner_NoResults"] = QUEST_LOG_NO_RESULTS
+	L["Scanner_CooldownManager"] = COOLDOWN_VIEWER_LABEL -- Cooldown Manager
 	L["minimap"] = string.lower(MINIMAP_LABEL) -- minimap
 
 return end
@@ -3524,6 +3542,7 @@ if LOCALE == "zhCN" then
 	L["Scanner_ChooseSpell"] = "选择一个法术。"
 	L["Scanner_ItemEffect"] = "物品效果"
 	L["Scanner_Button_TT"] = "浏览你的法术和物品。"
+	L["Scanner_LinkedSpell"] = "关联法术"
 
 
 
@@ -3565,6 +3584,7 @@ if LOCALE == "zhCN" then
 	L["Scanner_Equipped"] = EQUIPPED
 	L["Scanner_Refresh"] = REFRESH
 	L["Scanner_NoResults"] = QUEST_LOG_NO_RESULTS
+	L["Scanner_CooldownManager"] = COOLDOWN_VIEWER_LABEL -- Cooldown Manager
 	L["minimap"] = string.lower(MINIMAP_LABEL) -- minimap
 
 return end
@@ -3876,6 +3896,7 @@ if LOCALE == "zhTW" then
 	L["Scanner_ChooseSpell"] = "選擇一個法術。"
 	L["Scanner_ItemEffect"] = "物品效果"
 	L["Scanner_Button_TT"] = "瀏覽你的法術和物品。"
+	L["Scanner_LinkedSpell"] = "連結法術"
 
 
 
@@ -3917,6 +3938,7 @@ if LOCALE == "zhTW" then
 	L["Scanner_Equipped"] = EQUIPPED
 	L["Scanner_Refresh"] = REFRESH
 	L["Scanner_NoResults"] = QUEST_LOG_NO_RESULTS
+	L["Scanner_CooldownManager"] = COOLDOWN_VIEWER_LABEL -- Cooldown Manager
 	L["minimap"] = string.lower(MINIMAP_LABEL) -- minimap
 
 return end
