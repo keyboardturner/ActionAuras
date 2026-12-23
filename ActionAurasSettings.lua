@@ -1021,6 +1021,40 @@ function AuraCustomizationFrameMixin:GetPremadeDuration()
 	return (value and value > 0) and value or nil;
 end
 
+function AuraCustomizationFrameMixin:RefreshAnySourceUI()
+	if not self.AnySourceCheckbox then return; end
+
+	local entry = self.entry;
+	local customTimer = entry ~= nil and entry.itemID == nil and self:IsCustomDurationSelected();
+	local available = entry ~= nil and not customTimer and not self:IsTotemEntry();
+	local anchor = customTimer and self.DurationEditBox or self.AuraEditBox;
+
+	self.AnySourceCheckbox:SetShown(available);
+	self.AnySourceCheckbox:ClearAllPoints();
+	self.DisableCheckbox:ClearAllPoints();
+	if available then
+		local dbEntry = entry.dbEntry;
+		self.AnySourceCheckbox:SetChecked((dbEntry and dbEntry.anySource) and true or false);
+		self.AnySourceCheckbox:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", -6, -6);
+		self.DisableCheckbox:SetPoint("TOPLEFT", self.AnySourceCheckbox, "BOTTOMLEFT", 0, 2);
+	else
+		self.DisableCheckbox:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", -6, -8);
+	end
+end
+
+function AuraCustomizationFrameMixin:SetAnySource(anySource)
+	if self.suppressEvents or not self.entry then return; end
+
+	local dbEntry = self:EnsureDBEntry();
+	if not dbEntry then return; end
+
+	dbEntry.anySource = anySource and true or nil;
+
+	if self.owner then
+		self.owner:RefreshEntryVisuals();
+	end
+end
+
 function AuraCustomizationFrameMixin:RefreshDurationUI()
 	if not self.DurationDropdown then return; end
 
@@ -1034,10 +1068,7 @@ function AuraCustomizationFrameMixin:RefreshDurationUI()
 		if self.AuraListBtn then self.AuraListBtn:Show(); end
 		if self.AuraLabel then self.AuraLabel:Show(); end
 		if self.AuraEditBox then self.AuraEditBox:Show(); end
-		if self.DisableCheckbox then
-			self.DisableCheckbox:ClearAllPoints();
-			self.DisableCheckbox:SetPoint("TOPLEFT", self.AuraEditBox, "BOTTOMLEFT", -6, -8);
-		end
+		self:RefreshAnySourceUI();
 		self.ProfileLabel:ClearAllPoints();
 		self.ProfileLabel:SetPoint("TOPLEFT", self.DisableCheckbox, "BOTTOMLEFT", 6, -12);
 		self:RefreshTotemSlotUI();
@@ -1073,15 +1104,7 @@ function AuraCustomizationFrameMixin:RefreshDurationUI()
 		self.DurationUnit:SetShown(isCustomSelected);
 	end
 
-	if self.DisableCheckbox then
-		self.DisableCheckbox:ClearAllPoints();
-		if isCustomSelected then
-			self.DisableCheckbox:SetPoint("TOPLEFT", self.DurationEditBox, "BOTTOMLEFT", -6, -8);
-		else
-			self.DisableCheckbox:SetPoint("TOPLEFT", self.AuraEditBox, "BOTTOMLEFT", -6, -8);
-		end
-	end
-
+	self:RefreshAnySourceUI();
 	self.DurationHint:ClearAllPoints();
 	self.DurationHint:SetPoint("TOPLEFT", self.DurationDropdown, "BOTTOMLEFT", 0, -4);
 	self.DurationHint:SetPoint("RIGHT", self, "RIGHT", -16, 0);
@@ -1553,6 +1576,17 @@ local function CreateCustomizationFrame(parent)
 	end);
 	customizationFrame.AuraEditBox = auraEditBox;
 	AuraDataAddon.SpellScanner.AttachButton(auraEditBox, auraPickerConfig);
+
+	local anySourceCheckbox = CreateFrame("CheckButton", nil, customizationFrame, "UICheckButtonTemplate");
+	anySourceCheckbox:SetSize(24, 24);
+	anySourceCheckbox.Text = anySourceCheckbox:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	anySourceCheckbox.Text:SetPoint("LEFT", anySourceCheckbox, "RIGHT", 4, 0);
+	anySourceCheckbox.Text:SetText(L["CountAurasAnySource"]);
+	anySourceCheckbox:SetScript("OnClick", function(self)
+		customizationFrame:SetAnySource(self:GetChecked());
+	end);
+	customizationFrame.AnySourceCheckbox = anySourceCheckbox;
+	HookTooltip(anySourceCheckbox, L["PlayerPetAurasOnlyDesc"]);
 
 	local disableCheckbox = CreateFrame("CheckButton", nil, customizationFrame, "UICheckButtonTemplate");
 	disableCheckbox:SetSize(24, 24);
