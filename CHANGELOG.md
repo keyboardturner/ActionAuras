@@ -1,5 +1,9 @@
 [Full Changelog & Previous Releases](https://github.com/keyboardturner/ActionAuras/releases)
 
+# 0.0.1h
+
+Added "Any Source" option to Auras (and not just reminders)
+
 # 0.0.1g
 
 Added "Frame Strata" and "Frame Level" options, allowing the user to change the rendered layer an aura is placed (defaulted MEDIUM at level 500, so it generally shouldn't overlap things like the map, bags, or other frames).
