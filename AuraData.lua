@@ -2817,34 +2817,55 @@ local DefaultSpellData = {
 			classes = { 11 },
 		},
 	},
+	--thanks to curseforge user_8pi5i8h5ywinh8wd for pointing out the broken lacerate ranks
 	{
-		[414644] = {			-- Lacerate (Rank 1)
-			auras = { 414644 },
+		[1328617] = {			-- Lacerate (Rank 1)
+			auras = { 1328617 },
 			unit = "target",
 			classes = { 11 },
 			forever = true,
 			rank = 1,
-			basespell = 414644,
+			basespell = 1328617,
 		},
 	},
 	{
-		[1235826] = {			-- Lacerate (Rank 2)
-			auras = { 1235826 },
+		[1328616] = {			-- Lacerate (Rank 2)
+			auras = { 1328616 },
 			unit = "target",
 			classes = { 11 },
 			forever = true,
 			rank = 2,
-			basespell = 414644,
+			basespell = 1328617,
 		},
 	},
 	{
-		[1235827] = {			-- Lacerate (Rank 3)
-			auras = { 1235827 },
+		[414644] = {			-- Lacerate (Rank 3)
+			auras = { 414644 },
 			unit = "target",
 			classes = { 11 },
 			forever = true,
 			rank = 3,
-			basespell = 414644,
+			basespell = 1328617,
+		},
+	},
+	{
+		[1235826] = {			-- Lacerate (Rank 4)
+			auras = { 1235826 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+			rank = 4,
+			basespell = 1328617,
+		},
+	},
+	{
+		[1235827] = {			-- Lacerate (Rank 5)
+			auras = { 1235827 },
+			unit = "target",
+			classes = { 11 },
+			forever = true,
+			rank = 5,
+			basespell = 1328617,
 		},
 	},
 

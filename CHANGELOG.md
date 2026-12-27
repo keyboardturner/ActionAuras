@@ -1,5 +1,9 @@
 [Full Changelog & Previous Releases](https://github.com/keyboardturner/ActionAuras/releases)
 
+# 0.0.1j
+
+Fixed up Forever druid's broken lacerate ranks in preset data
+
 # 0.0.1i
 
 Added "Any Source" option to Auras (and not just reminders)
